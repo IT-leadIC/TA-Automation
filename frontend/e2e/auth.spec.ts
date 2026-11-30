@@ -11,7 +11,7 @@ test("an anonymous visitor is sent to the sign-in page", async ({ page }) => {
 
 test("a wrong password shows a generic message", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Work email").fill("nobody@leadic.test");
+  await page.getByLabel("Work email").fill("nobody@leadic.example");
   await page.getByLabel("Password", { exact: true }).fill("Wrong-Password-1");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText("Email or password is incorrect");

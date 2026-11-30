@@ -159,7 +159,7 @@ def test_send_safely_swallows_and_logs_failures(caplog: pytest.LogCaptureFixture
 
 def test_file_mailer_writes_eml_and_keeps_links_out_of_the_log(tmp_path, caplog) -> None:  # type: ignore[no-untyped-def]
     with caplog.at_level(logging.WARNING):
-        FileMailer(str(tmp_path), "no-reply@leadic.test").send(
+        FileMailer(str(tmp_path), "no-reply@leadic.example").send(
             Mail("a@example.com", "Reset", "Open http://x/set-password#token=TOPSECRET"))
     files = list(tmp_path.glob("*.eml"))
     assert len(files) == 1

@@ -124,7 +124,7 @@ def upgrade() -> None:
         "mfa_recovery_codes",
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("user_id", sa.Uuid(), nullable=False),
-        sa.Column("code_hash", sa.Text(), nullable=False),
+        sa.Column("code_hash", sa.String(64), nullable=False),  # sha256 hex, looked up by equality
         sa.Column("used_at", TSTZ, nullable=True),
         sa.Column("created_at", TSTZ, server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], name=op.f("fk_mfa_recovery_codes_user_id_users"),
@@ -132,6 +132,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_mfa_recovery_codes")),
     )
     op.create_index(op.f("ix_mfa_recovery_codes_user_id"), "mfa_recovery_codes", ["user_id"])
+    op.create_index(op.f("ix_mfa_recovery_codes_code_hash"), "mfa_recovery_codes", ["code_hash"])
 
     op.create_table(
         "password_reset_tokens",

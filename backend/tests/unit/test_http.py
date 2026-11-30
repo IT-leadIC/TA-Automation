@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.core.db import get_db
 from app.core.errors import NotAuthenticated
+from app.core.middleware import client_ip
 from app.main import create_app
 from app.modules.identity.deps import resolve_principal
 from app.modules.identity.permissions import DEFAULT_GRANTS, Role
@@ -142,3 +143,28 @@ def test_me_returns_permissions_for_an_active_session(app, client: TestClient) -
     me = client.get("/api/v1/auth/me").json()
     assert "offer.approve" in me["permissions"]
     assert "user.manage" not in me["permissions"]
+
+
+class _Req:
+    """Just enough of a Starlette request for client_ip()."""
+
+    def __init__(self, peer: str | None, forwarded: str | None = None) -> None:
+        self.client = type("Peer", (), {"host": peer})() if peer is not None else None
+        self.headers = {"x-forwarded-for": forwarded} if forwarded is not None else {}
+
+
+@pytest.mark.parametrize(
+    ("peer", "forwarded", "proxies", "expected"),
+    [
+        ("10.0.0.5", None, 1, "10.0.0.5"),                      # direct connection
+        ("172.18.0.3", "203.0.113.7", 1, "203.0.113.7"),         # via Caddy
+        ("172.18.0.3", "1.2.3.4, 203.0.113.7", 1, "203.0.113.7"),  # client-forged first hop ignored
+        ("172.18.0.3", "203.0.113.7", 0, "172.18.0.3"),          # header not trusted
+        ("172.18.0.3", "not-an-ip", 1, None),                    # garbage header: unknown, not an error
+        ("testclient", None, 1, None),                           # non-IP peer name
+        ("2001:DB8::0001", None, 1, "2001:db8::1"),               # IPv6 normalised
+        (None, None, 1, None),
+    ],
+)
+def test_client_ip_only_returns_valid_addresses(peer, forwarded, proxies, expected) -> None:  # type: ignore[no-untyped-def]
+    assert client_ip(_Req(peer, forwarded), proxies) == expected  # type: ignore[arg-type]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import logging
 import re
 import secrets
@@ -61,14 +62,26 @@ def set_csrf_cookie(response: Response, settings: Settings) -> str:
     return token
 
 
+def _valid_ip(value: str | None) -> str | None:
+    """Normalised IP address, or None. The value is stored in PostgreSQL ``inet`` columns and
+    used as a rate-limit key, so anything that is not an IP (a garbled or forged header, a
+    unix-socket peer name) is recorded as unknown rather than breaking the request."""
+    if not value:
+        return None
+    try:
+        return str(ipaddress.ip_address(value.strip().strip("[]")))
+    except ValueError:
+        return None
+
+
 def client_ip(request: Request, trusted_proxy_count: int) -> str | None:
     """Client address, trusting only the last N hops of X-Forwarded-For (our own proxies)."""
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded and trusted_proxy_count > 0:
         hops = [h.strip() for h in forwarded.split(",") if h.strip()]
         if len(hops) >= trusted_proxy_count:
-            return hops[-trusted_proxy_count]
-    return request.client.host if request.client else None
+            return _valid_ip(hops[-trusted_proxy_count])
+    return _valid_ip(request.client.host if request.client else None)
 
 
 def install_middleware(app: FastAPI, settings: Settings) -> None:

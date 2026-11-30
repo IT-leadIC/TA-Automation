@@ -1,0 +1,66 @@
+# 05 · Development Roadmap, Estimates and Progress Checklist
+
+Status legend: ☐ not started · ◐ in progress · ☑ done
+
+Estimates assume **one developer working with Claude Code**, plus LeadIC staff for reviews and UAT. Calendar time for third-party approvals (Naukri, LinkedIn, Weekday, Meta) is **outside our control** and runs in parallel; it does not block phases, because each connector ships with mock + fallback first.
+
+| Phase | Scope | Complexity | Estimate | Depends on |
+|---|---|---|---|---|
+| 1 | Discovery, architecture, DB design, roadmap | M | 1 wk | — |
+| 2 | Foundation: repo, Docker, Postgres/Redis, FastAPI + React shell, auth, MFA, RBAC, audit base, CI | L | 2–3 wk | Phase 1 approval, Docker installed |
+| 3 | Clients, requirements (manual + JD upload), assignments, targets, taxonomy seed (VLSI domains, skills, tools) | M | 2 wk | 2 |
+| 4 | Talent database: candidate master, identifiers, sources, resumes (upload, scan, text extraction), applications, stage history, search & filters | L | 3 wk | 3 |
+| 5 | Duplicate detection, review dashboard, merge/unmerge, audit trail | L | 2–3 wk | 4 |
+| 6 | AI engine: provider layer, JD parse, resume parse, redaction, scoring profiles, matching, explanations, rediscovery, eval set | XL | 4 wk | 4, 5, Q4 for live AI |
+| 7 | Sourcing: connector framework, Boolean generation, import wizard, mocks for Naukri/LinkedIn/Weekday, sourcing runs | L | 3 wk | 6 |
+| 8 | Communications: templates, outbox + approvals, SMTP/IMAP mail + `.ics` invites, WhatsApp, LinkedIn-assisted, consent checks | L | 3 wk | 4, Q13, Meta setup |
+| 9 | Pipeline: board, screening + AI questions, shortlist approval, client submissions, interviews, feedback, offers, joining | XL | 4 wk | 4, 8 (calendar) |
+| 10 | Notifications and automation rules, reminders, deadlines | M | 1.5 wk | 9 |
+| 11 | Dashboards (admin/manager/recruiter) and MIS reports + XLSX/CSV export | L | 3 wk | 9 |
+| 12 | Security hardening, SSO option, retention & DSR workflows, penetration-style review | M | 2 wk | all |
+| 13 | QA: E2E suite completion, performance test with 500k synthetic candidates, UAT support | M | 2 wk (+ continuous) | all |
+| 14 | Production deployment (Ubuntu VM on Hyper-V, Windows Server host), backups, restore test, monitoring | M | 1.5 wk | server ready (Q12) |
+| 15 | Documentation, user guides, handover, training | S | 1 wk | all |
+| | **Total** | | **≈ 35–38 weeks** | |
+
+**Earliest useful release (internal ATS without external connectors):** end of Phase 6 + the core of Phase 9 (~week 18–20). Recruiters can then manage requirements, the talent pool, de-duplication, AI matching, rediscovery and the pipeline with imports. Phases can be re-ordered to bring this forward if LeadIC prefers (Q10).
+
+## Key risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| No API access from Naukri/LinkedIn/Weekday | Sourcing stays semi-manual | Assisted mode + strong import wizard; treat live connectors as upgrades |
+| Resume formats (scanned PDFs, old `.doc`, tables) | Lower parse quality | OCR + LibreOffice conversion; recruiter correction UI; eval set from real (anonymised) resumes |
+| AI cost at volume | Budget overrun | Deterministic scoring, top-N explanations, Batches API, per-task model choice, monthly cap |
+| Personal data sent to external AI without approval | Legal/compliance | Hard gate on Q4; redaction; kill switch |
+| Wrong merges | Data integrity | Human approval for non-exact; snapshot + unmerge |
+| Recruiter adoption | Platform under-used | Early UAT with 2 recruiters from Phase 4; fast keyboard-friendly tables; import of existing Excel trackers |
+| Single server failure | Downtime | Nightly off-site backups, monthly restore tests, documented 4 h RTO |
+| Scope size | Delays | Phase gates with tests; the earliest useful release above |
+
+## Progress checklist
+
+### Phase 1 – Discovery and architecture
+- ☑ Inspect environment and existing LeadIC projects
+- ☑ Architecture document ([01](01-ARCHITECTURE.md))
+- ☑ Stack selection with justification ([01 §4](01-ARCHITECTURE.md), [06](06-DECISIONS.md))
+- ☑ Database design + ER diagrams ([02](02-DATABASE.md))
+- ☑ Integration dependencies ([03](03-INTEGRATIONS.md))
+- ☑ Security & deployment requirements ([04](04-SECURITY-DEPLOYMENT.md))
+- ☑ Roadmap and estimates (this file)
+- ☑ Stakeholder approval of Phase 1; Q1–Q4 answered 2026-11-30 ([06](06-DECISIONS.md#answers-received))
+
+### Phase 2 – Foundation
+- ☐ Install Docker Desktop (WSL2) on the dev machine
+- ☐ Monorepo skeleton, lint/format/type-check, pre-commit, CI
+- ☐ Compose: db (pgvector), redis, api, worker, scheduler, caddy, clamav
+- ☐ Config/secrets handling, `.env.example`
+- ☐ Alembic baseline: identity, audit, settings tables
+- ☐ Auth: login, logout, sessions, lockout, password reset, TOTP MFA
+- ☐ RBAC: permission catalogue, role seeds, route guard, record scoping helpers
+- ☐ Frontend shell: layout, navigation, auth flow, role-aware menus, generated API client
+- ☐ Admin: user management (create/deactivate/roles)
+- ☐ Tests: unit + integration + first Playwright login journey
+
+### Phases 3–15
+Detailed checklists are written at the start of each phase and appended here.

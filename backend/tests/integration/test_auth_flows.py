@@ -22,7 +22,8 @@ def _login(client: TestClient, email: str, password: str = PASSWORD) -> dict[str
     r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     if r.status_code == 200:
         client.headers["X-CSRF-Token"] = client.cookies["lr_csrf"]  # rotated at login
-    return {"status": str(r.status_code), **(r.json() if r.content else {})}
+    # HTTP status last: problem+json bodies carry their own numeric "status" field.
+    return {**(r.json() if r.content else {}), "status": str(r.status_code)}
 
 
 def _actions(db: DbSession) -> list[str]:

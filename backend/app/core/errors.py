@@ -50,6 +50,24 @@ class Conflict(AppError):
     status_code, code, title = 409, "conflict", "Conflict"
 
 
+class EditConflict(AppError):
+    """Optimistic locking: the record changed since the caller loaded it."""
+
+    status_code, code = 409, "edit_conflict"
+    title = "Someone else changed this record while you were editing. Reload to see their changes."
+
+
+def check_version(current: int, expected: int) -> None:
+    if current != expected:
+        raise EditConflict(extra={"current_version": current})
+
+
+class Unprocessable(AppError):
+    """Well-formed request that breaks a business rule; ``problems`` lists what to fix."""
+
+    status_code, code, title = 422, "rule_violation", "This cannot be done yet"
+
+
 class TooManyRequests(AppError):
     status_code, code, title = 429, "too_many_requests", "Too many attempts"
 

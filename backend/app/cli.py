@@ -26,6 +26,7 @@ from app.modules.identity import passwords
 from app.modules.identity.bootstrap import sync_permissions_and_roles
 from app.modules.identity.models import Role, User
 from app.modules.identity.permissions import Role as RoleCode
+from app.modules.taxonomy.service import sync_reference_data
 
 
 def _sync(db: DbSession) -> int:
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sync-permissions", help="sync permission catalogue and system roles")
+    sub.add_parser("sync-reference-data", help="add missing VLSI domains and skills (never removes any)")
     p = sub.add_parser("create-admin", help="create an administrator account")
     p.add_argument("--email", required=True)
     p.add_argument("--name", required=True)
@@ -85,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     with DbSession(get_engine()) as db:
         if args.command == "sync-permissions":
             return _sync(db)
+        if args.command == "sync-reference-data":
+            print(f"Reference data synced (added): {sync_reference_data(db)}")
+            return 0
         return _create_admin(db, args.email, args.name)
 
 

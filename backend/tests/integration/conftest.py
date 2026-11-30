@@ -24,9 +24,12 @@ from app.core.db import get_db
 from app.core.mailer import MemoryMailer, get_mailer
 from app.core.ratelimit import MemoryRateLimiter, get_rate_limiter
 from app.main import create_app
+from app.modules.files.scanner import NotScanned, get_scanner
+from app.modules.files.storage import LocalStorage, get_storage
 from app.modules.identity import passwords
 from app.modules.identity.bootstrap import sync_permissions_and_roles
 from app.modules.identity.models import Role, User
+from app.modules.taxonomy.service import sync_reference_data
 
 BACKEND = Path(__file__).resolve().parents[2]
 URL = os.environ.get("TEST_DATABASE_URL", "")
@@ -57,15 +60,21 @@ def engine() -> Iterator[Engine]:
     eng.dispose()
 
 
-TABLES = "mfa_recovery_codes, password_reset_tokens, sessions, user_roles, users, system_settings"
+TABLES = (
+    "mfa_recovery_codes, password_reset_tokens, sessions, user_roles, users, system_settings, "
+    "requirement_status_history, requirement_documents, requirement_assignments, requirement_skills, "
+    "job_requirements, stored_files, client_contacts, clients, skill_aliases, skills, vlsi_domains"
+)
 
 
 @pytest.fixture
 def db(engine: Engine) -> Iterator[DbSession]:
     with engine.begin() as conn:  # TRUNCATE bypasses the audit row trigger by design
         conn.execute(text(f"TRUNCATE audit_logs, {TABLES} CASCADE"))
+        conn.execute(text("ALTER SEQUENCE client_code_seq RESTART; ALTER SEQUENCE requirement_code_seq RESTART"))
     with DbSession(engine, expire_on_commit=False) as session:
         sync_permissions_and_roles(session)
+        sync_reference_data(session)
         yield session
 
 
@@ -75,7 +84,12 @@ def mailer() -> MemoryMailer:
 
 
 @pytest.fixture
-def client(engine: Engine, db: DbSession, mailer: MemoryMailer) -> Iterator[TestClient]:
+def storage(tmp_path: Path) -> LocalStorage:
+    return LocalStorage(str(tmp_path / "storage"))
+
+
+@pytest.fixture
+def client(engine: Engine, db: DbSession, mailer: MemoryMailer, storage: LocalStorage) -> Iterator[TestClient]:
     app = create_app()
 
     def test_db() -> Iterator[DbSession]:
@@ -86,6 +100,8 @@ def client(engine: Engine, db: DbSession, mailer: MemoryMailer) -> Iterator[Test
     app.dependency_overrides[get_db] = test_db
     app.dependency_overrides[get_mailer] = lambda: mailer
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    app.dependency_overrides[get_storage] = lambda: storage
+    app.dependency_overrides[get_scanner] = NotScanned
     with TestClient(app) as c:
         c.get("/api/v1/auth/csrf")
         c.headers["X-CSRF-Token"] = c.cookies["lr_csrf"]
@@ -97,8 +113,9 @@ PASSWORD = "Tiger-Lantern-Sail-7"
 
 @pytest.fixture
 def make_user(db: DbSession):  # type: ignore[no-untyped-def]
-    def _make(email: str, role: str, *, password: str | None = PASSWORD, active: bool = True) -> User:
-        user = User(email=email, full_name="Test Person", is_active=active,
+    def _make(email: str, role: str, *, password: str | None = PASSWORD, active: bool = True,
+              name: str = "Test Person") -> User:
+        user = User(email=email, full_name=name, is_active=active,
                     password_hash=passwords.hash_password(password) if password else None,
                     roles=[db.query(Role).filter_by(code=role).one()])
         db.add(user)

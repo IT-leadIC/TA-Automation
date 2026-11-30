@@ -13,6 +13,7 @@ case "$role" in
   api)
     alembic upgrade head
     python -m app.cli sync-permissions
+    python -m app.cli sync-reference-data
     exec uvicorn app.asgi:app --host 0.0.0.0 --port 8000 \
       --workers "${API_WORKERS:-4}" --no-server-header --no-access-log
     ;;

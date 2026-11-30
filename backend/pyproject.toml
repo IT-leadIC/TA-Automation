@@ -17,6 +17,9 @@ dependencies = [
   "cryptography>=46",
   "redis>=7",
   "celery>=5.5",
+  "python-multipart>=0.0.34",
+  "pypdf>=7.2.0",
+  "python-docx>=1.2.0",
 ]
 
 [dependency-groups]
@@ -57,6 +60,7 @@ ignore = ["S101"]  # assert is fine in tests; production code does not rely on a
 known-third-party = ["alembic"]  # the local alembic/ migrations folder is not a package
 
 [tool.ruff.lint.per-file-ignores]
+"alembic/versions/**" = ["E501"]  # long constraint names read better unwrapped
 "tests/**" = ["S105", "S106", "PT018"]  # test passwords are not secrets; compound asserts read fine
 
 [tool.mypy]

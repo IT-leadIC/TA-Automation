@@ -99,6 +99,13 @@ class Settings(BaseSettings):
     # Development only: when SMTP is not configured, emails are written here as .eml files.
     mail_outbox_dir: str = "var/outbox"
 
+    # Documents (JDs now; resumes from Phase 4). Stored outside the web root under random names.
+    storage_dir: str = "var/storage"
+    max_upload_mb: int = Field(10, ge=1, le=50)
+    # ClamAV daemon (clamd). Required in production; in development, files are marked "not scanned".
+    clamav_host: str = ""
+    clamav_port: int = 3310
+
     anthropic_api_key: str = ""
     ai_provider: str = "mock"
 
@@ -132,6 +139,8 @@ class Settings(BaseSettings):
                 problems.append("REDIS_URL is required (rate limiting and background jobs)")
             if not (self.smtp_host and self.mail_from):
                 problems.append("SMTP_HOST and MAIL_FROM are required (password reset, invites)")
+            if not self.clamav_host:
+                problems.append("CLAMAV_HOST is required (uploaded documents must be virus-scanned)")
             if not self.base_url.startswith("https://"):
                 problems.append("BASE_URL must use https:// in production")
             if problems:

@@ -83,7 +83,8 @@ def test_production_refuses_weak_or_missing_configuration() -> None:
         Settings(app_env=Environment.PRODUCTION, secret_key="short", encryption_keys="", database_url="",
                  redis_url="", base_url="http://recruit.local", smtp_host="", mail_from="")
     message = str(exc.value)
-    for expected in ("SECRET_KEY", "ENCRYPTION_KEYS", "DATABASE_URL", "REDIS_URL", "https://", "SMTP_HOST"):
+    for expected in ("SECRET_KEY", "ENCRYPTION_KEYS", "DATABASE_URL", "REDIS_URL", "https://", "SMTP_HOST",
+                     "CLAMAV_HOST"):
         assert expected in message
 
 
@@ -91,7 +92,7 @@ def test_production_accepts_complete_configuration() -> None:
     s = Settings(app_env=Environment.PRODUCTION, secret_key="x" * 40, encryption_keys=f"k1:{KEY_A}",
                  database_url="postgresql+psycopg://u:p@db/x", redis_url="redis://redis:6379/0",
                  base_url="https://recruit.leadic.local/", smtp_host="smtpout.secureserver.net",
-                 mail_from="careers@example.com")
+                 mail_from="careers@example.com", clamav_host="clamav")
     assert s.cookie_secure
     assert s.public_origin == "https://recruit.leadic.local"
     assert s.mfa_required_role_codes == frozenset({"admin", "manager"})

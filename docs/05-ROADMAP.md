@@ -63,5 +63,17 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ◐ Tests: 70 backend unit tests, **12 PostgreSQL integration tests (in CI)** and 10 frontend tests **pass**. 3 Playwright E2E tests are written but **not yet run**: they need the full stack running (Docker).
 - Defects found by the first CI runs, all fixed with regression tests: migration drift on `mfa_recovery_codes.code_hash`; Alembic's logging setup disabling app loggers; non-IP client addresses breaking sign-in (500).
 
-### Phases 3–15
+### Phase 3 – Clients, requirements, assignments (◐ started 2026-11-30, branch `phase-3-requirements`)
+- ☐ Reference data: VLSI domains/subdomains, skills, tools, protocols, methodologies with aliases (e.g. "PT" = PrimeTime). Idempotent seed; admins and managers can add entries; nothing is deleted.
+- ☐ Clients: create/edit/deactivate, contacts, account owner, requirement summary per client. Internal hiring uses a client named "LeadIC Design (Internal)" (assumption A1).
+- ☐ Job requirements: manual entry (title, client, domain/subdomain, experience and CTC ranges, locations, work mode, employment type, vacancies, priority, notice period, education, deadline, sourcing target, mandatory/preferred skills with minimum years).
+- ☐ Status workflow with history: draft → active ⇄ on hold → closed or cancelled (reopen allowed, with a reason). Activation checks completeness and requires at least one assigned recruiter.
+- ☐ Recruiter assignments: several recruiters per requirement, a lead recruiter, sourcing and submission targets; unassigning keeps the history.
+- ☐ **Record scoping:** recruiters see only requirements currently assigned to them (others return 404, so their existence isn't revealed); managers and admins see all.
+- ☐ JD upload: PDF, DOCX and TXT, checked by file content, size-limited, virus-scanned (ClamAV in production), stored outside the web root, text extracted for the manager to review. AI parsing of the JD comes in Phase 6.
+- ☐ Edit conflicts: if two people edit the same requirement or client at once, the second save is rejected with a clear message (version check) rather than silently overwriting.
+- ☐ Frontend: Clients list and detail, Requirements list (filters, "assigned to me"), requirement form, requirement detail (skills, assignments, documents, status actions, history).
+- ☐ Tests: unit (status rules, file checks, scoping), integration (CI), migration drift check.
+
+### Phases 4–15
 Detailed checklists are written at the start of each phase and appended here.

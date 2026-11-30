@@ -12,9 +12,12 @@ from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import install_middleware
+from app.modules.clients.router import router as clients_router
 from app.modules.identity.admin_router import router as admin_router
 from app.modules.identity.deps import DbDep
 from app.modules.identity.router import router as auth_router
+from app.modules.requirements.router import router as requirements_router
+from app.modules.taxonomy.router import router as taxonomy_router
 
 API_PREFIX = "/api/v1"
 
@@ -39,6 +42,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(auth_router)
     api.include_router(admin_router)
+    api.include_router(taxonomy_router)
+    api.include_router(clients_router)
+    api.include_router(requirements_router)
     app.include_router(api)
 
     @app.get("/healthz", include_in_schema=False)

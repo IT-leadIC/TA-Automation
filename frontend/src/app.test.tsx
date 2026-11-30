@@ -29,7 +29,7 @@ describe("api client", () => {
 describe("navigation", () => {
   it("shows administration only to users with the permissions", () => {
     const recruiter = visibleNav({ ...ME });
-    expect(recruiter.map((s) => s.label)).toEqual(["Overview"]);
+    expect(recruiter.map((s) => s.label)).toEqual(["Overview", "Recruitment"]);
     const admin = visibleNav({ ...ME, permissions: ["user.view", "audit.view"] });
     expect(admin.flatMap((s) => s.items.map((i) => i.label))).toContain("Audit log");
   });

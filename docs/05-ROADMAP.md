@@ -63,17 +63,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ◐ Tests: 70 backend unit tests, **12 PostgreSQL integration tests (in CI)** and 10 frontend tests **pass**. 3 Playwright E2E tests are written but **not yet run**: they need the full stack running (Docker).
 - Defects found by the first CI runs, all fixed with regression tests: migration drift on `mfa_recovery_codes.code_hash`; Alembic's logging setup disabling app loggers; non-IP client addresses breaking sign-in (500).
 
-### Phase 3 – Clients, requirements, assignments (◐ started 2026-11-30, branch `phase-3-requirements`)
-- ☐ Reference data: VLSI domains/subdomains, skills, tools, protocols, methodologies with aliases (e.g. "PT" = PrimeTime). Idempotent seed; admins and managers can add entries; nothing is deleted.
-- ☐ Clients: create/edit/deactivate, contacts, account owner, requirement summary per client. Internal hiring uses a client named "LeadIC Design (Internal)" (assumption A1).
-- ☐ Job requirements: manual entry (title, client, domain/subdomain, experience and CTC ranges, locations, work mode, employment type, vacancies, priority, notice period, education, deadline, sourcing target, mandatory/preferred skills with minimum years).
-- ☐ Status workflow with history: draft → active ⇄ on hold → closed or cancelled (reopen allowed, with a reason). Activation checks completeness and requires at least one assigned recruiter.
-- ☐ Recruiter assignments: several recruiters per requirement, a lead recruiter, sourcing and submission targets; unassigning keeps the history.
-- ☐ **Record scoping:** recruiters see only requirements currently assigned to them (others return 404, so their existence isn't revealed); managers and admins see all.
-- ☐ JD upload: PDF, DOCX and TXT, checked by file content, size-limited, virus-scanned (ClamAV in production), stored outside the web root, text extracted for the manager to review. AI parsing of the JD comes in Phase 6.
-- ☐ Edit conflicts: if two people edit the same requirement or client at once, the second save is rejected with a clear message (version check) rather than silently overwriting.
-- ☐ Frontend: Clients list and detail, Requirements list (filters, "assigned to me"), requirement form, requirement detail (skills, assignments, documents, status actions, history).
-- ☐ Tests: unit (status rules, file checks, scoping), integration (CI), migration drift check.
+### Phase 3 – Clients, requirements, assignments (☑ code complete 2026-11-30, branch `phase-3-requirements`)
+- ☑ Reference data: 12 VLSI domains with 40 subdomains, ~80 skills, tools, protocols and methodologies with aliases (e.g. "PT" = PrimeTime). Idempotent seed on every start; managers can add skills; nothing is deleted. **LeadIC recruiters should review the starter list** (`backend/app/modules/taxonomy/seed_data.py`).
+- ☑ Clients: create/edit/deactivate, contacts (primary, left-company flag), account owner, requirements per client (scoped). *The "LeadIC Design (Internal)" client (assumption A1) is created by a manager like any other client; it is not seeded.*
+- ☑ Job requirements: all fields listed in the plan; CTC is entered in lakhs and stored in rupees.
+- ☑ Status workflow with history and reasons; activation lists exactly what is missing; live requirements must stay complete.
+- ☑ Recruiter assignments: lead, sourcing and submission targets, soft unassignment, last recruiter on a live requirement cannot be removed.
+- ☑ **Record scoping:** recruiters see only current assignments (404 otherwise), including in client pages, history and document downloads.
+- ☑ JD upload: content detection, zip-bomb limits, ClamAV (required in production, now in Docker Compose), random storage names, text extraction into an empty JD field, attachment-only downloads. *Orphaned files from failed uploads are not yet cleaned up (housekeeping job, Phase 4).*
+- ☑ Edit conflicts: version check on clients and requirements, with a clear "changed by someone else" message.
+- ☑ Frontend: Clients list/detail, Requirements list (URL filters, "assigned to me", paging), requirement form with skill picker, requirement detail (status actions, recruiters, documents, history), "My requirements" on the dashboard.
+- ☑ Tests: 110 backend unit, 8 new PostgreSQL integration (CI), 18 frontend tests, all passing.
+- Defects found by CI and fixed: audit guard rejected the `code` key (now `ref`); `dict()` on a SQLAlchemy result; a test helper not completing repeat MFA sign-ins.
+- Deferred: route-level code splitting (bundle is 265 KB gzipped; split when Phase 4 adds the candidate screens).
 
 ### Phases 4–15
 Detailed checklists are written at the start of each phase and appended here.

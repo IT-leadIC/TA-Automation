@@ -22,3 +22,8 @@ Object.defineProperty(window, "matchMedia", {
 class ResizeObserverStub { observe() {} unobserve() {} disconnect() {} }
 window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 window.HTMLElement.prototype.scrollIntoView = () => {};
+// Auto-growing textareas listen for web-font loading; jsdom has no document.fonts.
+Object.defineProperty(document, "fonts", {
+  configurable: true,
+  value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() },
+});

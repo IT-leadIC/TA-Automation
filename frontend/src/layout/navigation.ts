@@ -1,4 +1,6 @@
-import { IconHistory, IconLayoutDashboard, IconUsers, type Icon } from "@tabler/icons-react";
+import {
+  IconBriefcase, IconBuildingSkyscraper, IconHistory, IconLayoutDashboard, IconUsers, type Icon,
+} from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
 export type NavItem = { label: string; to: string; icon: Icon; permission?: string };
@@ -11,6 +13,13 @@ export type NavSection = { label: string; items: NavItem[] };
  */
 export const NAV: NavSection[] = [
   { label: "Overview", items: [{ label: "Dashboard", to: "/", icon: IconLayoutDashboard }] },
+  {
+    label: "Recruitment",
+    items: [
+      { label: "Requirements", to: "/requirements", icon: IconBriefcase, permission: "requirement.view_assigned" },
+      { label: "Clients", to: "/clients", icon: IconBuildingSkyscraper, permission: "client.view" },
+    ],
+  },
   {
     label: "Administration",
     items: [

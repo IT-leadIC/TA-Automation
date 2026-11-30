@@ -80,3 +80,26 @@ export async function api<T = void>(method: Method, path: string, body?: unknown
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
 }
+
+/** Multipart file upload (the browser sets the boundary header itself). */
+export async function apiUpload<T>(path: string, file: File, field = "file"): Promise<T> {
+  const form = new FormData();
+  form.append(field, file);
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "X-CSRF-Token": await ensureCsrf() },
+      body: form,
+    });
+  } catch {
+    throw new ApiError(0, { code: "network_error", title: "Network error" });
+  }
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data as T;
+}
+
+/** URL for a file download; the session cookie authorises it. */
+export const downloadUrl = (path: string) => `${BASE}${path}`;

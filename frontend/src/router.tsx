@@ -9,8 +9,17 @@ import { LoginPage } from "./pages/auth/LoginPage";
 import { SetPasswordPage } from "./pages/auth/SetPasswordPage";
 import { SetupMfaPage } from "./pages/auth/SetupMfaPage";
 import { VerifyMfaPage } from "./pages/auth/VerifyMfaPage";
+import { ClientDetailPage } from "./pages/clients/ClientDetailPage";
+import { ClientsPage } from "./pages/clients/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { RequirementDetailPage } from "./pages/requirements/RequirementDetailPage";
+import { RequirementFormPage } from "./pages/requirements/RequirementFormPage";
+import { RequirementsPage } from "./pages/requirements/RequirementsPage";
+
+const guard = (permission: string, page: React.ReactNode) => (
+  <RequirePermission permission={permission}>{page}</RequirePermission>
+);
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <LoginPage /> },
@@ -27,8 +36,14 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "account", element: <AccountPage /> },
-      { path: "admin/users", element: <RequirePermission permission="user.view"><UsersPage /></RequirePermission> },
-      { path: "admin/audit", element: <RequirePermission permission="audit.view"><AuditPage /></RequirePermission> },
+      { path: "requirements", element: guard("requirement.view_assigned", <RequirementsPage />) },
+      { path: "requirements/new", element: guard("requirement.manage", <RequirementFormPage />) },
+      { path: "requirements/:requirementId", element: guard("requirement.view_assigned", <RequirementDetailPage />) },
+      { path: "requirements/:requirementId/edit", element: guard("requirement.manage", <RequirementFormPage />) },
+      { path: "clients", element: guard("client.view", <ClientsPage />) },
+      { path: "clients/:clientId", element: guard("client.view", <ClientDetailPage />) },
+      { path: "admin/users", element: guard("user.view", <UsersPage />) },
+      { path: "admin/audit", element: guard("audit.view", <AuditPage />) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

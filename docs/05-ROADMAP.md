@@ -50,8 +50,8 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Roadmap and estimates (this file)
 - ☑ Stakeholder approval of Phase 1; Q1–Q4 answered 2026-11-30 ([06](06-DECISIONS.md#answers-received))
 
-### Phase 2 – Foundation (◐ code complete 2026-11-30; database-backed verification pending)
-- ☐ **Install Docker Desktop (WSL2) on the dev machine**: needs a Windows administrator. Blocks running the integration and E2E suites locally (they also run in CI).
+### Phase 2 – Foundation (☑ CI green 2026-11-30 on `phase-2-foundation`, commit 1e466ca)
+- ☐ **Install Docker Desktop (WSL2) on the dev machine**: needs a Windows administrator. Needed for local development and the Playwright E2E suite. The integration suite already runs in CI.
 - ☑ Monorepo skeleton; ruff, mypy (strict), bandit, pip-audit, ESLint, `tsc`; GitHub Actions CI (`.github/workflows/ci.yml`) running both suites with PostgreSQL 17 + pgvector. *Pre-commit hooks not added; CI enforces the same checks.*
 - ☑ Compose: db (pgvector), redis, api, worker, scheduler, web (Caddy + SPA); dev compose for db/redis on 127.0.0.1. *ClamAV moved to Phase 4 (first file uploads).* *Not yet built or started: Docker is not installed.*
 - ☑ Config/secrets handling (`*_FILE` secrets, production refuses weak or missing config), `.env.example`
@@ -60,7 +60,8 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ◐ RBAC: permission catalogue, role seeds, route guards, server-side checks. *Record-scoping helpers come with the first scoped records (Phase 3 requirements). Custom-role editing UI deferred to Phase 12.*
 - ☑ Frontend shell: layout, permission-filtered navigation, full sign-in/MFA/reset flows, generated API types
 - ☑ Admin: users (invite, edit roles, deactivate/reactivate, reset MFA, resend invite, sessions), audit log viewer
-- ◐ Tests: 62 backend unit tests and 10 frontend tests **pass**; 12 PostgreSQL integration tests and 3 Playwright E2E tests are **written but not yet run** (need Docker or CI)
+- ◐ Tests: 70 backend unit tests, **12 PostgreSQL integration tests (in CI)** and 10 frontend tests **pass**. 3 Playwright E2E tests are written but **not yet run**: they need the full stack running (Docker).
+- Defects found by the first CI runs, all fixed with regression tests: migration drift on `mfa_recovery_codes.code_hash`; Alembic's logging setup disabling app loggers; non-IP client addresses breaking sign-in (500).
 
 ### Phases 3–15
 Detailed checklists are written at the start of each phase and appended here.

@@ -2,7 +2,7 @@
 
 AI-assisted recruitment and hiring automation platform for LeadIC Design Pvt. Ltd. (VLSI / semiconductor design services).
 
-**Current status:** Phase 1 approved 2026-11-30. **Phase 2 (foundation) code complete**: sign-in with two-step verification, roles and permissions, user administration and the audit log. Database-backed tests still need to run (see [docs/05-ROADMAP.md](docs/05-ROADMAP.md)).
+**Current status:** Phase 1 approved 2026-11-30. **Phase 2 (foundation) complete, CI green**: sign-in with two-step verification, roles and permissions, user administration and the audit log. Browser end-to-end tests still need the full stack running (see [docs/05-ROADMAP.md](docs/05-ROADMAP.md)).
 
 | Document | Contents |
 |---|---|

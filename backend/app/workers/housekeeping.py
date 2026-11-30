@@ -6,13 +6,15 @@ import logging
 from datetime import timedelta
 from typing import Any, cast
 
-from sqlalchemy import delete, or_
+from sqlalchemy import delete, or_, select
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session as DbSession
 
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.db import get_engine
+from app.modules.files.models import StoredFile
+from app.modules.files.storage import Storage, get_storage
 from app.modules.identity.models import PasswordResetToken, Session
 from app.workers.celery_app import celery_app
 
@@ -49,3 +51,26 @@ def purge_expired_auth_records_task() -> dict[str, int]:
         result = purge_expired_auth_records(db)
     log.info("purged expired auth records: %s", result)
     return result
+
+
+# A file is written to storage before its database row is committed; if the request then fails,
+# the file is left behind with no row. The grace period protects uploads still in progress.
+ORPHAN_GRACE = timedelta(hours=24)
+
+
+def purge_orphan_files(db: DbSession, storage: Storage) -> int:
+    known = set(db.scalars(select(StoredFile.storage_key)))
+    removed = 0
+    for key in list(storage.keys_older_than(ORPHAN_GRACE.total_seconds())):
+        if key not in known:
+            storage.delete(key)
+            removed += 1
+    return removed
+
+
+@celery_app.task(name="housekeeping.purge_orphan_files")  # type: ignore[untyped-decorator]
+def purge_orphan_files_task() -> int:
+    with DbSession(get_engine()) as db:
+        removed = purge_orphan_files(db, get_storage())
+    log.info("removed %d orphaned document files", removed)
+    return removed

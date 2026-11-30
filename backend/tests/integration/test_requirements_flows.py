@@ -5,48 +5,15 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import pyotp
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.modules.taxonomy.models import Skill, VlsiDomain
-from tests.integration.conftest import PASSWORD
+from tests.integration.conftest import sign_in
 
 pytestmark = pytest.mark.integration
-
-
-@pytest.fixture(autouse=True)
-def _recovery_codes() -> dict[str, list[str]]:
-    """Recovery codes per user, saved at MFA enrolment, for signing in again within a test."""
-    _RECOVERY.clear()
-    return _RECOVERY
-
-
-_RECOVERY: dict[str, list[str]] = {}
-
-
-def sign_in(client: TestClient, email: str) -> None:
-    """Sign in as the given user, completing MFA when the role requires it (managers, admins):
-    enrolment the first time, then a saved one-time recovery code (a TOTP code from the same
-    30-second window would be rejected as a replay)."""
-    client.cookies.clear()
-    client.get("/api/v1/auth/csrf")
-    client.headers["X-CSRF-Token"] = client.cookies["lr_csrf"]
-    r = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
-    assert r.status_code == 200, r.text
-    client.headers["X-CSRF-Token"] = client.cookies["lr_csrf"]
-    stage = r.json()["stage"]
-    if stage == "mfa_enrol":
-        secret = client.post("/api/v1/auth/mfa/enrol/start").json()["secret"]
-        done = client.post("/api/v1/auth/mfa/enrol/confirm", json={"code": pyotp.TOTP(secret).now()})
-        assert done.json()["stage"] == "active", done.text
-        _RECOVERY[email] = done.json()["recovery_codes"]
-    elif stage == "mfa_pending":
-        done = client.post("/api/v1/auth/mfa/verify", json={"recovery_code": _RECOVERY[email].pop()})
-        assert done.json()["stage"] == "active", done.text
-    assert client.get("/api/v1/auth/me").json()["stage"] == "active"
 
 
 @pytest.fixture

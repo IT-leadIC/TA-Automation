@@ -26,6 +26,7 @@ from app.modules.identity import passwords
 from app.modules.identity.bootstrap import sync_permissions_and_roles
 from app.modules.identity.models import Role, User
 from app.modules.identity.permissions import Role as RoleCode
+from app.modules.pipeline.stages import sync_stages
 from app.modules.taxonomy.service import sync_reference_data
 
 
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             return _sync(db)
         if args.command == "sync-reference-data":
             print(f"Reference data synced (added): {sync_reference_data(db)}")
+            print(f"Pipeline stages added: {sync_stages(db)}")
             return 0
         return _create_admin(db, args.email, args.name)
 

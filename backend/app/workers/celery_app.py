@@ -47,5 +47,9 @@ celery_app.conf.update(
             "task": "housekeeping.purge_expired_auth_records",
             "schedule": crontab(hour=2, minute=30),  # 02:30 IST, outside office hours
         },
+        "purge-orphan-files": {
+            "task": "housekeeping.purge_orphan_files",
+            "schedule": crontab(hour=2, minute=45),
+        },
     },
 )

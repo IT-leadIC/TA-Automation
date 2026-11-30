@@ -77,5 +77,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - Defects found by CI and fixed: audit guard rejected the `code` key (now `ref`); `dict()` on a SQLAlchemy result; a test helper not completing repeat MFA sign-ins.
 - Deferred: route-level code splitting (bundle is 265 KB gzipped; split when Phase 4 adds the candidate screens).
 
-### Phases 4–15
+### Phase 4 – Centralised talent database (◐ started 2026-11-30, branch `phase-4-talent`)
+- ☐ Candidate master profile: identity, contact, location and preferences, experience, current employer/title, VLSI domain, CTC (current/expected), notice period, availability, owner recruiter, do-not-contact, last verified. Employment history, education and skills (with years) as structured lists. Codes `CAN-000001`.
+- ☐ Identifiers normalised for matching: email (lower-case), phone (E.164, Indian numbers default to +91), LinkedIn (canonical `linkedin.com/in/<slug>`).
+- ☐ Exact-duplicate guard (ADR-009): creating a candidate whose email or LinkedIn matches an existing one is refused, with a link to the existing profile. A phone match warns and needs confirmation. Live duplicate check while typing. Fuzzy matching and merges come in Phase 5.
+- ☐ Sources: Naukri, LinkedIn, Weekday, referral, internal database, direct application, other, with external ID/URL and the requirement sourced for.
+- ☐ Resumes: upload (content check, virus scan), versioned (older versions kept), text extracted, contact details suggested from the resume text by local rules (no external AI until Phase 6).
+- ☐ **Privacy (Q6 default, ADR-017):** contact details and CTC are visible to managers and admins, the candidate's owner, and recruiters working on a requirement the candidate is in. Everyone else sees them masked and can use an audited "reveal" (valid 24 hours). Masking is applied on the server.
+- ☐ Consent records (purpose, channel, granted/withdrawn, evidence) and notes.
+- ☐ Pipeline: 23 default stages from the specification (admin-configurable later); candidate ↔ requirement applications (one per pair); stage changes with append-only history. Stages that need approval (client submission, offer release) require the approving permission; full approval workflows come in Phase 9.
+- ☐ Search: full-text (name, title, employer, skills, resume text) with boolean syntax (`"physical design" -fpga`), plus filters: domain, experience, location, notice period, skills (all of), availability, source, "my candidates".
+- ☐ Housekeeping: remove stored files that no database row references (failed uploads), after a grace period.
+- ☐ Frontend: candidate search, create/edit form (resume-first: upload and pre-fill), candidate profile (applications across requirements, resumes, notes, consent), "add to requirement", requirement pipeline view with stage changes; route-level code splitting.
+- ☐ Tests: unit (normalisation, masking rules, stage permissions, resume contact extraction), integration (CI), frontend.
+
+### Phases 5–15
 Detailed checklists are written at the start of each phase and appended here.

@@ -61,7 +61,8 @@ known-third-party = ["alembic"]  # the local alembic/ migrations folder is not a
 
 [tool.ruff.lint.per-file-ignores]
 "alembic/versions/**" = ["E501"]  # long constraint names read better unwrapped
-"tests/**" = ["S105", "S106", "PT018"]  # test passwords are not secrets; compound asserts read fine
+# Test passwords are not secrets; compound asserts and one-line request/expectation pairs read better.
+"tests/**" = ["S105", "S106", "PT018", "E501"]
 
 [tool.mypy]
 python_version = "3.13"

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 import secrets
+import time
+from collections.abc import Iterator
 from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
@@ -15,6 +17,7 @@ class Storage(Protocol):
     def put(self, data: bytes, extension: str) -> str: ...
     def get(self, key: str) -> bytes: ...
     def delete(self, key: str) -> None: ...
+    def keys_older_than(self, seconds: float) -> Iterator[str]: ...
 
 
 class LocalStorage:
@@ -47,6 +50,15 @@ class LocalStorage:
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+    def keys_older_than(self, seconds: float) -> Iterator[str]:
+        """Stored keys (including abandoned '.part' files) last modified more than ``seconds`` ago."""
+        if not self._root.exists():
+            return
+        cutoff = time.time() - seconds
+        for path in self._root.glob("*/*"):
+            if path.is_file() and path.stat().st_mtime < cutoff:
+                yield f"{path.parent.name}/{path.name}"
 
 
 @lru_cache

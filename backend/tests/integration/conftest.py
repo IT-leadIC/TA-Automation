@@ -12,6 +12,7 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
+import pyotp
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -29,6 +30,7 @@ from app.modules.files.storage import LocalStorage, get_storage
 from app.modules.identity import passwords
 from app.modules.identity.bootstrap import sync_permissions_and_roles
 from app.modules.identity.models import Role, User
+from app.modules.pipeline.stages import sync_stages
 from app.modules.taxonomy.service import sync_reference_data
 
 BACKEND = Path(__file__).resolve().parents[2]
@@ -63,18 +65,24 @@ def engine() -> Iterator[Engine]:
 TABLES = (
     "mfa_recovery_codes, password_reset_tokens, sessions, user_roles, users, system_settings, "
     "requirement_status_history, requirement_documents, requirement_assignments, requirement_skills, "
-    "job_requirements, stored_files, client_contacts, clients, skill_aliases, skills, vlsi_domains"
+    "job_requirements, stored_files, client_contacts, clients, skill_aliases, skills, vlsi_domains, "
+    "candidate_notes, candidate_status_history, candidate_applications, candidate_contact_reveals, "
+    "candidate_consents, candidate_educations, candidate_employments, candidate_skills, candidate_resumes, "
+    "candidate_sources, candidate_identifiers, candidates, pipeline_stages"
 )
+SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 
 
 @pytest.fixture
 def db(engine: Engine) -> Iterator[DbSession]:
     with engine.begin() as conn:  # TRUNCATE bypasses the audit row trigger by design
         conn.execute(text(f"TRUNCATE audit_logs, {TABLES} CASCADE"))
-        conn.execute(text("ALTER SEQUENCE client_code_seq RESTART; ALTER SEQUENCE requirement_code_seq RESTART"))
+        for seq in SEQUENCES:
+            conn.execute(text(f"ALTER SEQUENCE {seq} RESTART"))
     with DbSession(engine, expire_on_commit=False) as session:
         sync_permissions_and_roles(session)
         sync_reference_data(session)
+        sync_stages(session)
         yield session
 
 
@@ -123,3 +131,35 @@ def make_user(db: DbSession):  # type: ignore[no-untyped-def]
         return user
 
     return _make
+
+
+_RECOVERY: dict[str, list[str]] = {}
+
+
+@pytest.fixture(autouse=True)
+def _recovery_codes() -> dict[str, list[str]]:
+    """Recovery codes per user, saved at MFA enrolment, for signing in again within a test."""
+    _RECOVERY.clear()
+    return _RECOVERY
+
+
+def sign_in(client: TestClient, email: str) -> None:
+    """Sign in as the given user, completing MFA when the role requires it (managers, admins):
+    enrolment the first time, then a saved one-time recovery code (a TOTP code from the same
+    30-second window would be rejected as a replay)."""
+    client.cookies.clear()
+    client.get("/api/v1/auth/csrf")
+    client.headers["X-CSRF-Token"] = client.cookies["lr_csrf"]
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+    assert r.status_code == 200, r.text
+    client.headers["X-CSRF-Token"] = client.cookies["lr_csrf"]
+    stage = r.json()["stage"]
+    if stage == "mfa_enrol":
+        secret = client.post("/api/v1/auth/mfa/enrol/start").json()["secret"]
+        done = client.post("/api/v1/auth/mfa/enrol/confirm", json={"code": pyotp.TOTP(secret).now()})
+        assert done.json()["stage"] == "active", done.text
+        _RECOVERY[email] = done.json()["recovery_codes"]
+    elif stage == "mfa_pending":
+        done = client.post("/api/v1/auth/mfa/verify", json={"recovery_code": _RECOVERY[email].pop()})
+        assert done.json()["stage"] == "active", done.text
+    assert client.get("/api/v1/auth/me").json()["stage"] == "active"

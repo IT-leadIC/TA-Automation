@@ -162,7 +162,7 @@ def create_requirement(db: DbSession, actor: Principal, values: dict[str, Any],
     _set_skills(db, req, skills)
     _record_status(db, req, None, "draft", actor, None)
     audit.record(db, "requirement.created", actor_id=actor.user_id, entity_type="requirement", entity_id=req.id,
-                 after={"code": req.code, "client_id": str(req.client_id)}, ip=actor.ip)
+                 after={"ref": req.code, "client_id": str(req.client_id)}, ip=actor.ip)
     db.commit()
     return req
 

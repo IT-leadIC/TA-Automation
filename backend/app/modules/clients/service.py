@@ -90,7 +90,7 @@ def create_client(db: DbSession, actor: Principal, data: dict[str, Any]) -> Clie
         db.rollback()
         raise Conflict("A client with this name already exists.") from exc
     audit.record(db, "client.created", actor_id=actor.user_id, entity_type="client", entity_id=client.id,
-                 after={"code": client.code, "name": client.name}, ip=actor.ip)
+                 after={"ref": client.code, "name": client.name}, ip=actor.ip)
     db.commit()
     return client
 

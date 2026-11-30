@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from app.modules.clients import service
 from app.modules.clients.models import Client, ClientContact
 from app.modules.identity.deps import DbDep, require_permission
+from app.modules.identity.models import User
 from app.modules.identity.principal import Principal
 
 router = APIRouter(prefix="/clients", tags=["clients"])
@@ -103,6 +104,7 @@ class ClientOut(BaseModel):
     status: str
     notes: str | None
     account_owner_id: uuid.UUID | None
+    account_owner_name: str | None
     version: int
     created_at: datetime
     contacts: list[ContactOut]
@@ -116,9 +118,11 @@ def _contact_out(c: ClientContact) -> ContactOut:
 
 def _client_out(db: DbDep, principal: Principal, c: Client) -> ClientOut:
     reqs = service.client_requirements(db, principal, c.id)
+    owner = db.get(User, c.account_owner_id) if c.account_owner_id else None
     return ClientOut(
         id=c.id, code=c.code, name=c.name, industry=c.industry, website=c.website, location=c.location,
-        status=c.status, notes=c.notes, account_owner_id=c.account_owner_id, version=c.version,
+        status=c.status, notes=c.notes, account_owner_id=c.account_owner_id,
+        account_owner_name=owner.full_name if owner else None, version=c.version,
         created_at=c.created_at, contacts=[_contact_out(x) for x in c.contacts],
         requirements=[ClientRequirementOut(id=r.id, code=r.code, title=r.title, status=r.status,
                                            priority=r.priority, vacancies=r.vacancies, deadline=r.deadline,

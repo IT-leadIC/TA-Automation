@@ -93,13 +93,16 @@ def list_requirements(db: DbSession, principal: Principal, f: ListFilters, *, li
 def user_names(db: DbSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     if not ids:
         return {}
-    return dict(db.execute(select(User.id, User.full_name).where(User.id.in_(ids))).tuples())
+    # Explicit comprehension: dict(result) would treat the Result as a mapping (it has .keys()).
+    rows = db.execute(select(User.id, User.full_name).where(User.id.in_(ids))).tuples()
+    return {user_id: name for user_id, name in rows}
 
 
 def domain_names(db: DbSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     if not ids:
         return {}
-    return dict(db.execute(select(VlsiDomain.id, VlsiDomain.name).where(VlsiDomain.id.in_(ids))).tuples())
+    rows = db.execute(select(VlsiDomain.id, VlsiDomain.name).where(VlsiDomain.id.in_(ids))).tuples()
+    return {domain_id: name for domain_id, name in rows}
 
 
 def documents(db: DbSession, requirement_id: uuid.UUID) -> list[RequirementDocument]:

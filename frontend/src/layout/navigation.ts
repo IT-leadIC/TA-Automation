@@ -1,0 +1,28 @@
+import { IconHistory, IconLayoutDashboard, IconUsers, type Icon } from "@tabler/icons-react";
+import { can, type Me } from "../auth/session";
+
+export type NavItem = { label: string; to: string; icon: Icon; permission?: string };
+export type NavSection = { label: string; items: NavItem[] };
+
+/**
+ * Navigation is declared once and filtered by permission. Hiding items is only a
+ * convenience: the API enforces every permission on the server.
+ * Modules are added here as each phase delivers them (no placeholder links).
+ */
+export const NAV: NavSection[] = [
+  { label: "Overview", items: [{ label: "Dashboard", to: "/", icon: IconLayoutDashboard }] },
+  {
+    label: "Administration",
+    items: [
+      { label: "Users", to: "/admin/users", icon: IconUsers, permission: "user.view" },
+      { label: "Audit log", to: "/admin/audit", icon: IconHistory, permission: "audit.view" },
+    ],
+  },
+];
+
+export function visibleNav(me: Me | null | undefined): NavSection[] {
+  return NAV.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.permission || can(me, item.permission)),
+  })).filter((section) => section.items.length > 0);
+}

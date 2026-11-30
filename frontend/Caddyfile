@@ -1,0 +1,44 @@
+# LeadIC Recruit web entry point: HTTPS, security headers, SPA files, /api proxy.
+# SITE_ADDRESS and TLS_DIRECTIVE come from docker-compose (see deploy/docker-compose.yml).
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	tls {$TLS_DIRECTIVE}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# Uploads (resumes, JDs) arrive from Phase 3; keep the cap explicit.
+	request_body {
+		max_size 25MB
+	}
+
+	@api path /api/* /healthz /readyz
+	handle @api {
+		# Caddy replaces any client-supplied X-Forwarded-For with the real client address,
+		# so the API (TRUSTED_PROXY_COUNT=1) logs and rate-limits the true IP.
+		reverse_proxy api:8000
+	}
+
+	handle {
+		# Mantine sets inline style attributes, hence style-src 'unsafe-inline'. Scripts stay strict.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@shell not path /assets/*
+		header @shell Cache-Control "no-cache"
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

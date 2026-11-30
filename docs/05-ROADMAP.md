@@ -50,17 +50,17 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Roadmap and estimates (this file)
 - ☑ Stakeholder approval of Phase 1; Q1–Q4 answered 2026-11-30 ([06](06-DECISIONS.md#answers-received))
 
-### Phase 2 – Foundation
-- ☐ Install Docker Desktop (WSL2) on the dev machine
-- ☐ Monorepo skeleton, lint/format/type-check, pre-commit, CI
-- ☐ Compose: db (pgvector), redis, api, worker, scheduler, caddy, clamav
-- ☐ Config/secrets handling, `.env.example`
-- ☐ Alembic baseline: identity, audit, settings tables
-- ☐ Auth: login, logout, sessions, lockout, password reset, TOTP MFA
-- ☐ RBAC: permission catalogue, role seeds, route guard, record scoping helpers
-- ☐ Frontend shell: layout, navigation, auth flow, role-aware menus, generated API client
-- ☐ Admin: user management (create/deactivate/roles)
-- ☐ Tests: unit + integration + first Playwright login journey
+### Phase 2 – Foundation (◐ code complete 2026-11-30; database-backed verification pending)
+- ☐ **Install Docker Desktop (WSL2) on the dev machine**: needs a Windows administrator. Blocks running the integration and E2E suites locally (they also run in CI).
+- ☑ Monorepo skeleton; ruff, mypy (strict), bandit, pip-audit, ESLint, `tsc`; GitHub Actions CI (`.github/workflows/ci.yml`) running both suites with PostgreSQL 17 + pgvector. *Pre-commit hooks not added; CI enforces the same checks.*
+- ☑ Compose: db (pgvector), redis, api, worker, scheduler, web (Caddy + SPA); dev compose for db/redis on 127.0.0.1. *ClamAV moved to Phase 4 (first file uploads).* *Not yet built or started: Docker is not installed.*
+- ☑ Config/secrets handling (`*_FILE` secrets, production refuses weak or missing config), `.env.example`
+- ☑ Alembic baseline 0001: identity, sessions, MFA codes, reset links, audit (append-only trigger), settings. Renders offline; drift check runs in CI.
+- ☑ Auth: login, logout, server-side sessions, lockout, password reset and invitations (link token in the URL fragment), TOTP MFA with recovery codes, session rotation after MFA, emails sent after the response
+- ◐ RBAC: permission catalogue, role seeds, route guards, server-side checks. *Record-scoping helpers come with the first scoped records (Phase 3 requirements). Custom-role editing UI deferred to Phase 12.*
+- ☑ Frontend shell: layout, permission-filtered navigation, full sign-in/MFA/reset flows, generated API types
+- ☑ Admin: users (invite, edit roles, deactivate/reactivate, reset MFA, resend invite, sessions), audit log viewer
+- ◐ Tests: 62 backend unit tests and 10 frontend tests **pass**; 12 PostgreSQL integration tests and 3 Playwright E2E tests are **written but not yet run** (need Docker or CI)
 
 ### Phases 3–15
 Detailed checklists are written at the start of each phase and appended here.

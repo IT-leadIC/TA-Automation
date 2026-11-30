@@ -1,0 +1,108 @@
+"""Integration fixtures: a real PostgreSQL migrated with Alembic.
+
+Set TEST_DATABASE_URL to a DISPOSABLE database whose name ends in "_test", e.g.
+    postgresql+psycopg://recruit:recruit@localhost:5432/leadic_recruit_test
+The schema is dropped and rebuilt at the start of the run. Without the variable the whole
+integration suite is skipped (unit tests still run).
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.orm import Session as DbSession
+
+from app.core.db import get_db
+from app.core.mailer import MemoryMailer, get_mailer
+from app.core.ratelimit import MemoryRateLimiter, get_rate_limiter
+from app.main import create_app
+from app.modules.identity import passwords
+from app.modules.identity.bootstrap import sync_permissions_and_roles
+from app.modules.identity.models import Role, User
+
+BACKEND = Path(__file__).resolve().parents[2]
+URL = os.environ.get("TEST_DATABASE_URL", "")
+
+pytestmark = pytest.mark.integration
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    if not URL:
+        skip = pytest.mark.skip(reason="TEST_DATABASE_URL not set (needs a disposable PostgreSQL)")
+        for item in items:
+            if "integration" in item.nodeid:
+                item.add_marker(skip)
+
+
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    db_name = make_url(URL).database or ""
+    if not db_name.endswith("_test"):
+        pytest.exit(f"Refusing to wipe database '{db_name}': its name must end with '_test'.", returncode=2)
+    eng = create_engine(URL)
+    with eng.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.attributes["database_url"] = URL
+    command.upgrade(cfg, "head")
+    yield eng
+    eng.dispose()
+
+
+TABLES = "mfa_recovery_codes, password_reset_tokens, sessions, user_roles, users, system_settings"
+
+
+@pytest.fixture
+def db(engine: Engine) -> Iterator[DbSession]:
+    with engine.begin() as conn:  # TRUNCATE bypasses the audit row trigger by design
+        conn.execute(text(f"TRUNCATE audit_logs, {TABLES} CASCADE"))
+    with DbSession(engine, expire_on_commit=False) as session:
+        sync_permissions_and_roles(session)
+        yield session
+
+
+@pytest.fixture
+def mailer() -> MemoryMailer:
+    return MemoryMailer()
+
+
+@pytest.fixture
+def client(engine: Engine, db: DbSession, mailer: MemoryMailer) -> Iterator[TestClient]:
+    app = create_app()
+
+    def test_db() -> Iterator[DbSession]:
+        with DbSession(engine, expire_on_commit=False) as s:
+            yield s
+
+    limiter = MemoryRateLimiter()
+    app.dependency_overrides[get_db] = test_db
+    app.dependency_overrides[get_mailer] = lambda: mailer
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    with TestClient(app) as c:
+        c.get("/api/v1/auth/csrf")
+        c.headers["X-CSRF-Token"] = c.cookies["lr_csrf"]
+        yield c
+
+
+PASSWORD = "Tiger-Lantern-Sail-7"
+
+
+@pytest.fixture
+def make_user(db: DbSession):  # type: ignore[no-untyped-def]
+    def _make(email: str, role: str, *, password: str | None = PASSWORD, active: bool = True) -> User:
+        user = User(email=email, full_name="Test Person", is_active=active,
+                    password_hash=passwords.hash_password(password) if password else None,
+                    roles=[db.query(Role).filter_by(code=role).one()])
+        db.add(user)
+        db.commit()
+        return user
+
+    return _make

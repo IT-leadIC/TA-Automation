@@ -1,0 +1,142 @@
+# LeadIC Recruit - production stack (runs in the Ubuntu VM on the Windows Server host, ADR-013).
+#   Caddy (HTTPS + SPA) -> api (FastAPI) -> PostgreSQL 17 + pgvector, Redis; Celery worker + scheduler.
+# Start:   docker compose --env-file ../.env up -d --build
+# Only Caddy publishes ports. The database and Redis are reachable from other containers only.
+# ClamAV (upload scanning) and the egress proxy are added in Phase 4 / Phase 7 when first needed.
+name: leadic-recruit
+
+x-backend-env: &backend-env
+  APP_ENV: production
+  BASE_URL: ${BASE_URL:?BASE_URL is required, e.g. https://recruit.leadic.local}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-leadic_recruit}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-leadic_recruit}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379/0
+  SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+  ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:?ENCRYPTION_KEYS is required}
+  TRUSTED_PROXY_COUNT: "1"
+  SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+  SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS:-12}
+  MFA_REQUIRED_ROLES: ${MFA_REQUIRED_ROLES:-admin,manager}
+  SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required}
+  SMTP_PORT: ${SMTP_PORT:-465}
+  SMTP_USE_SSL: ${SMTP_USE_SSL:-true}
+  SMTP_USERNAME: ${SMTP_USERNAME:?SMTP_USERNAME is required}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:?SMTP_PASSWORD is required}
+  MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is required}
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-leadic_recruit}
+      POSTGRES_USER: ${POSTGRES_USER:-leadic_recruit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --data-checksums"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}",
+              "--appendonly", "yes", "--save", "", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [backend]
+    logging: *logging
+
+  api:
+    build: ../backend
+    image: leadic-recruit-backend:latest
+    restart: unless-stopped
+    command: ["api"]
+    environment:
+      <<: *backend-env
+      API_WORKERS: ${API_WORKERS:-4}
+    volumes:
+      - documents:/data
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [backend, frontend]
+    logging: *logging
+
+  worker:
+    image: leadic-recruit-backend:latest
+    restart: unless-stopped
+    command: ["worker"]
+    environment:
+      <<: *backend-env
+      QUEUES: ${WORKER_QUEUES:-default,ai,ingest}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    volumes:
+      - documents:/data
+    depends_on:
+      api: { condition: service_healthy }  # api runs the migrations first
+    networks: [backend, frontend]  # outbound: SMTP, Claude API (allow-list proxy from Phase 7)
+    logging: *logging
+
+  scheduler:
+    image: leadic-recruit-backend:latest
+    restart: unless-stopped
+    command: ["scheduler"]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [backend]
+    logging: *logging
+
+  web:
+    build: ../frontend
+    image: leadic-recruit-web:latest
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-recruit.leadic.local}
+      # "internal" = Caddy's own CA (install its root certificate on office PCs once),
+      # or set TLS_DIRECTIVE to "/certs/fullchain.pem /certs/privkey.pem" for a company certificate.
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE:-internal}
+    ports:
+      # Bind to the VM's LAN address only (set LAN_BIND_IP); never expose to the internet.
+      - "${LAN_BIND_IP:-0.0.0.0}:443:443"
+      - "${LAN_BIND_IP:-0.0.0.0}:80:80"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+      - ./certs:/certs:ro
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [frontend]
+    logging: *logging
+
+networks:
+  backend:
+    internal: true    # db and redis have no route out; api/worker reach SMTP etc. via the frontend network
+  frontend: {}
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  documents: {}
+  caddydata: {}
+  caddyconfig: {}

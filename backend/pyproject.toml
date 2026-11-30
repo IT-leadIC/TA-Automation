@@ -1,0 +1,69 @@
+[project]
+name = "leadic-recruit-api"
+version = "0.1.0"
+description = "LeadIC Recruit - recruitment and hiring automation platform (API, workers)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.165,<0.166",
+  "uvicorn[standard]>=0.38",
+  "pydantic>=2.12",
+  "pydantic-settings>=2.11",
+  "email-validator>=2.3",
+  "sqlalchemy>=2.0.44,<2.1",
+  "alembic>=1.17",
+  "psycopg[binary]>=3.2",
+  "argon2-cffi>=25.1",
+  "pyotp>=2.9",
+  "cryptography>=46",
+  "redis>=7",
+  "celery>=5.5",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9",
+  "pytest-cov>=7",
+  "httpx>=0.28",
+  "ruff>=0.14",
+  "mypy>=1.18",
+  "bandit>=1.8",
+  "pip-audit>=2.9",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: needs a real PostgreSQL (TEST_DATABASE_URL); skipped when it is not set",
+]
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "DTZ", "PT"]
+ignore = ["S101"]  # assert is fine in tests; production code does not rely on assert
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]  # the local alembic/ migrations folder is not a package
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "PT018"]  # test passwords are not secrets; compound asserts read fine
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pyotp.*", "celery.*"]
+ignore_missing_imports = true

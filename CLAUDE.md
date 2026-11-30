@@ -13,6 +13,12 @@ Read `docs/05-ROADMAP.md` (progress checklist) and `docs/06-DECISIONS.md` (ADRs,
 - Secrets only via environment/secret files; nothing hard-coded. Every schema change is a new Alembic migration.
 - Default Claude model `claude-opus-5-5` via the official `anthropic` SDK with structured outputs; per-task model is admin-configurable.
 
+## Working notes (dev PC)
+- No `uv` on PATH: use `py -m uv sync` in `backend/`; run tools from `backend/.venv/Scripts/`. Do not call bare `python` (it opens the Windows Store stub and hangs).
+- Docker is not installed yet (needs a Windows admin), so PostgreSQL integration tests and Playwright E2E cannot run locally; CI runs them. Do not start ad-hoc database servers.
+- TypeScript is pinned to 5.9 (typescript-eslint / openapi-typescript compatibility). Regenerate `frontend/src/api/schema.d.ts` after any API change (see README "Checks").
+- Every new module: add its models import to `backend/app/models.py`, a new Alembic revision, permission codes in `permissions.py`, and nav entries in `frontend/src/layout/navigation.ts` (only for delivered pages).
+
 ## Related but separate projects (do not modify from here)
 - `Desktop\leadic-hr-portal`: Node letter generator (offer/appointment letters).
 - `Desktop\leadic-operations`: Flask/Postgres ops portal; source of the Docker/Caddy/backup conventions.

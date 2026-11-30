@@ -1,0 +1,28 @@
+# Development helpers: only PostgreSQL and Redis, published on 127.0.0.1 (this PC only),
+# so the API runs with `uvicorn --reload` and tests run against a real database.
+#
+#   docker compose -f deploy/docker-compose.dev.yml up -d
+#   set TEST_DATABASE_URL=postgresql+psycopg://recruit:recruit-dev@127.0.0.1:55432/leadic_recruit_test
+#
+# The credentials below are development-only placeholders for a database that holds no real data.
+name: leadic-recruit-dev
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: recruit
+      POSTGRES_PASSWORD: recruit-dev
+      POSTGRES_DB: leadic_recruit_dev
+    command: ["postgres", "-c", "fsync=off", "-c", "full_page_writes=off"]  # dev speed; never in production
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - ./dev-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+      - devpg:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]
+
+volumes:
+  devpg: {}

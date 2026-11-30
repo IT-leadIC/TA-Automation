@@ -93,7 +93,7 @@ Principles:
 | AI provider | **Anthropic Claude API** (official `anthropic` Python SDK) behind a provider interface | Structured outputs (`output_config.format` / `messages.parse`) give schema-validated JSON for JD and resume extraction; long context; Batches API (50% cost) for bulk re-scoring. | Hard-wiring one vendor: avoided by the interface (ADR-006). |
 | Embeddings | **Local model** (sentence-transformers, e.g. `bge-small-en-v1.5`, 384-dim; final pick after evaluation in Phase 6) | Embedding every resume externally would send the whole talent pool outside the company. A local CPU model keeps it in-house and is fast enough at this scale. | External embedding APIs (privacy, recurring cost). |
 | Frontend | **React 19 + TypeScript + Vite** single-page app | Rich interactive screens (pipeline board, duplicate compare, tables). Static build served by Caddy: no Node server in production. | **Next.js**: SSR/server components add a second server runtime with no benefit for an authenticated internal tool (ADR-003). Plain JS (current portals): does not scale to this UI size. |
-| UI kit | **Mantine 8** + **TanStack Table** + **TanStack Query** + React Router | Mantine ships accessible forms, date pickers, modals, notifications and charts in one coherent, maintained library; TanStack Table handles large virtualised candidate grids. | MUI (heavier, opinionated look); shadcn/ui (copy-in components: more code to own); Tailwind-only (slow for a data-heavy app). |
+| UI kit | **Mantine 9** + **TanStack Table** + **TanStack Query** + React Router 8 | Mantine ships accessible forms, date pickers, modals, notifications and charts in one coherent, maintained library; TanStack Table handles large virtualised candidate grids. | MUI (heavier, opinionated look); shadcn/ui (copy-in components: more code to own); Tailwind-only (slow for a data-heavy app). |
 | API client | `openapi-typescript` generated types from FastAPI's schema | One source of truth; compile-time breakage when the API changes. | Hand-written types. |
 | Reverse proxy | **Caddy 2** | Automatic HTTPS (internal CA or company certificate), simple config; already used by `leadic-operations`. | nginx (more config), IIS (Windows-only). |
 | Virus scanning | **ClamAV** container | Resumes come from outside; every upload/import is scanned before parsing. | — |
@@ -101,7 +101,7 @@ Principles:
 | Testing | pytest (+ testcontainers Postgres), Vitest + Testing Library, **Playwright** E2E | Real Postgres in tests (pgvector/trigram behaviour cannot be mocked faithfully). | SQLite in tests: behaviour differs. |
 | Packaging | **Docker Compose** | Same as ops portal; one command deploy; isolated network; DB never published. | Kubernetes: unjustified operational load for one server. |
 
-Version pins are fixed in Phase 2 (lock files: `uv.lock`, `package-lock.json`).
+Version pins are fixed by the lock files (`backend/uv.lock`, `frontend/package-lock.json`). As installed in Phase 2: FastAPI 0.165, SQLAlchemy 2.0, Celery 5, React 19.3, React Router 8.5, Mantine 9.8, TanStack Query 5, Vite 8, Vitest 5. **TypeScript is pinned to 5.9** because typescript-eslint and openapi-typescript do not yet support TypeScript 6/7. Revisit when they do.
 
 ---
 

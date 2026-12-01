@@ -631,3 +631,16 @@ def approve_batch(batch_id: uuid.UUID, actor: CanApproveMessages, db: DbDep, tra
     for cid in approved:
         comms.deliver_due(db, transport, only=cid)
     return BatchApprovalOut(approved=len(approved), skipped=skipped)
+
+
+class InterviewerOptionOut(BaseModel):
+    id: uuid.UUID
+    full_name: str
+
+
+@router.get("/interviewers", response_model=list[InterviewerOptionOut])
+def interviewer_options(_: Annotated[Principal, Depends(require_permission("interview.manage"))],
+                        db: DbDep) -> list[InterviewerOptionOut]:
+    """Active colleagues who can be named as interviewers (names only)."""
+    users = db.scalars(select(User).where(User.is_active.is_(True)).order_by(User.full_name))
+    return [InterviewerOptionOut(id=u.id, full_name=u.full_name) for u in users]

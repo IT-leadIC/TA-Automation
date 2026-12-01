@@ -213,6 +213,7 @@ class CommOut(BaseModel):
     from_address: str | None
     invite: dict[str, Any] | None
     opt_out: bool
+    bulk_batch_id: uuid.UUID | None
     scheduled_for: datetime | None
     sent_at: datetime | None
     error: str | None
@@ -241,7 +242,8 @@ def _comms_out(db: DbDep, principal: Principal, items: list[Communication]) -> l
             requirement_id=i.requirement_id, requirement_title=reqs.get(i.requirement_id) if i.requirement_id else None,
             channel=i.channel, direction=i.direction, purpose=i.purpose, status=i.status, subject=i.subject,
             body=i.body, ai_drafted=i.ai_drafted, to_address=to_addr, from_address=from_addr, invite=i.invite,
-            opt_out=i.opt_out, scheduled_for=i.scheduled_for, sent_at=i.sent_at, error=i.error,
+            opt_out=i.opt_out, bulk_batch_id=i.bulk_batch_id, scheduled_for=i.scheduled_for, sent_at=i.sent_at,
+            error=i.error,
             review_note=i.review_note, created_by_name=users.get(i.created_by) if i.created_by else None,
             approved_by_name=users.get(i.approved_by) if i.approved_by else None, created_at=i.created_at))
     return out

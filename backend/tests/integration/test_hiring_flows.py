@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.modules.comms.transport import MemoryTransport
+from app.modules.taxonomy.models import Skill, VlsiDomain
 from tests.integration.conftest import sign_in
 
 pytestmark = pytest.mark.integration
@@ -18,7 +20,7 @@ ADMIN, MANAGER, RAVI = "asha.admin@leadic.example", "meera.manager@leadic.exampl
 
 
 @pytest.fixture
-def setup(make_user, client: TestClient) -> dict[str, Any]:  # type: ignore[no-untyped-def]
+def setup(make_user, client: TestClient, db: DbSession) -> dict[str, Any]:  # type: ignore[no-untyped-def]
     users = {"admin": make_user(ADMIN, "admin", name="Asha Admin"),
              "manager": make_user(MANAGER, "manager", name="Meera Manager"),
              "ravi": make_user(RAVI, "recruiter", name="Ravi Recruiter")}
@@ -29,9 +31,12 @@ def setup(make_user, client: TestClient) -> dict[str, Any]:  # type: ignore[no-u
     cl = client.post("/api/v1/clients", json={"name": "Acme Silicon"}).json()
     contact = client.post(f"/api/v1/clients/{cl['id']}/contacts", json={
         "name": "Priya Hiring", "email": "priya@acme.example", "is_primary": True}).json()
-    req = client.post("/api/v1/requirements", json={"title": "Senior STA Engineer", "client_id": cl["id"]}).json()
+    req = client.post("/api/v1/requirements", json={
+        "title": "Senior STA Engineer", "client_id": cl["id"], "exp_min": 4, "exp_max": 8,
+        "domain_id": _id(db, VlsiDomain, code="physical-design"),
+        "skills": [{"skill_id": _id(db, Skill, name="PrimeTime"), "importance": "mandatory"}]}).json()
     client.post(f"/api/v1/requirements/{req['id']}/assignments", json={"recruiter_id": str(users["ravi"].id)})
-    client.post(f"/api/v1/requirements/{req['id']}/status", json={"status": "active"})
+    assert client.post(f"/api/v1/requirements/{req['id']}/status", json={"status": "active"}).status_code == 200
 
     sign_in(client, RAVI)
     c = client.post("/api/v1/candidates", json={"full_name": "Kiran Rao", "primary_email": "kiran@example.com",
@@ -42,6 +47,10 @@ def setup(make_user, client: TestClient) -> dict[str, Any]:  # type: ignore[no-u
     app = client.post(f"/api/v1/requirements/{req['id']}/applications",
                       json={"candidate_id": c["id"], "origin": "sourced"}).json()
     return {"users": users, "req": req, "candidate": c, "app": app, "contact": contact}
+
+
+def _id(db: DbSession, model: Any, **where: Any) -> str:
+    return str(db.scalars(select(model.id).filter_by(**where)).one())
 
 
 def _overview(client: TestClient, app_id: str) -> dict[str, Any]:

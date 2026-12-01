@@ -54,7 +54,7 @@ test("a recruiter adds a candidate, screens them and asks for shortlist approval
   await add.getByLabel("Candidate").fill("Kiran");
   await page.getByRole("option", { name: /Kiran Rao/ }).click();
   await add.getByRole("button", { name: "Add" }).click();
-  await expect(page.getByText("Kiran Rao")).toBeVisible();
+  await expect(page.getByText("Kiran Rao").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Open" }).first().click();
   const drawer = page.getByRole("dialog");
@@ -69,13 +69,13 @@ test("a recruiter adds a candidate, screens them and asks for shortlist approval
 test("the manager approves the shortlist and reads the reports", async ({ page }) => {
   await signIn(page, MANAGER, CODES[1]);
   await page.getByRole("link", { name: "Approvals" }).click();
-  await expect(page.getByText("Kiran Rao")).toBeVisible();
+  await expect(page.getByText("Kiran Rao").first()).toBeVisible();
   await noSeriousAccessibilityProblems(page);
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Nothing is waiting for you.")).toBeVisible();
 
   await page.goto("/reports?report=conversion");
-  await expect(page.getByRole("cell", { name: "Shortlisted" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Shortlisted", exact: true })).toBeVisible();
   const excel = page.getByRole("link", { name: "Excel" });
   await expect(excel).toHaveAttribute("href", /\/api\/v1\/reports\/conversion\/export\?format=xlsx/);
   const download = page.waitForEvent("download");

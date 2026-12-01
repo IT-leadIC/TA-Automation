@@ -122,5 +122,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - Where to find it: requirement page → "Matches in the LeadIC database" (scores, warnings, Explain, Add); requirement and candidate edit forms → "Suggest from JD" / "Suggest from resume"; Administration → AI and matching.
 - Turning live AI on: set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in the server environment, restart, then check the budget on the AI and matching page. Without them, built-in rules are used and nothing leaves the server.
 
-### Phases 7–15
+### Phase 7 – Sourcing (☑ code complete 2026-12-01, branch `phase-7-sourcing`)
+- ☑ Connector framework (ADR-010): Naukri, LinkedIn and Weekday in *assisted* mode by default; an admin can switch each one off. *Live* mode is refused until a connector is written from the platform's official API documentation (none exists yet: no API access is confirmed). *Test* mode gives sample profiles and is refused in production. No scraping and no browser automation.
+- ☑ Search strings built locally from the requirement: a strict Boolean string (title variants AND each mandatory skill with its aliases), a broader one, keywords, and filters to set (experience, locations, notice, good-to-have skills). Copy buttons; no AI cost.
+- ☑ Sourcing runs: recruiters record each search they ran (platform, string, profiles found, note); the run list shows what was imported from it.
+- ☑ Import wizard, spreadsheets: Excel .xlsx or CSV (detected by content; formulas never evaluated; hardened XML parsing; up to 2,000 rows). Columns are matched by common header names and the last mapping used for that source; the recruiter confirms. Experience ("5 Year(s) 6 Month(s)"), CTC ("12.5 Lacs", "1.2 Cr") and notice ("15 Days or less") are converted; unknown skills are left out.
+- ☑ Import wizard, resumes: several files or one ZIP (up to 100). Each file is virus-checked and stored; contacts and a name are read locally. The recruiter corrects names or skips files before importing.
+- ☑ Every import needs the user's confirmation that LeadIC may use the data under the platform's terms (recorded in the audit log).
+- ☑ Per-row outcome (*new*, *already in database*, *duplicate review*, *not imported*, *skipped*). Exact email or LinkedIn matches update the existing profile: a new source, blank fields filled, a new resume version; nothing is overwritten. Everything else is created and goes through duplicate detection, so look-alikes are flagged for review and never merged. Invalid emails or mobiles are dropped with a note.
+- ☑ Optionally add everyone imported to the requirement's pipeline (origin *sourced*); do-not-contact profiles are not added.
+- ☑ Rows import in chunks driven by the browser, with a progress bar; an interrupted import continues where it stopped (ADR-019). Raw row data is deleted once a row is processed.
+- ☑ Admin → Sourcing platforms; Recruitment → Imports (history); requirement page → External sourcing card.
+- ☑ Tests: search strings, cell parsing, spreadsheet and ZIP limits, name guessing (unit); imports, attach-vs-create, duplicate flagging, resume bundles, connector modes (integration); import review and run, platform settings (frontend).
+- Not covered yet: AI-refined search strings (local strings cover the need for now); per-connector quota and health tracking arrives with the first live connector; old .doc/.xls files must be saved as .docx/.xlsx first.
+
+### Phases 8–15
 Detailed checklists are written at the start of each phase and appended here.

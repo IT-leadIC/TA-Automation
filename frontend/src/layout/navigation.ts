@@ -1,5 +1,5 @@
 import {
-  IconBriefcase, IconBuildingSkyscraper, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBriefcase, IconBuildingSkyscraper, IconFileImport, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
@@ -18,6 +18,7 @@ export const NAV: NavSection[] = [
     items: [
       { label: "Requirements", to: "/requirements", icon: IconBriefcase, permission: "requirement.view_assigned" },
       { label: "Candidates", to: "/candidates", icon: IconUserSearch, permission: "candidate.view" },
+      { label: "Imports", to: "/imports", icon: IconFileImport, permission: "sourcing.run" },
       { label: "Duplicates", to: "/duplicates", icon: IconCopy, permission: "duplicate.review" },
       { label: "Clients", to: "/clients", icon: IconBuildingSkyscraper, permission: "client.view" },
     ],
@@ -27,6 +28,7 @@ export const NAV: NavSection[] = [
     items: [
       { label: "Users", to: "/admin/users", icon: IconUsers, permission: "user.view" },
       { label: "Audit log", to: "/admin/audit", icon: IconHistory, permission: "audit.view" },
+      { label: "Sourcing platforms", to: "/admin/integrations", icon: IconPlugConnected, permission: "integration.manage" },
       { label: "AI and matching", to: "/admin/ai", icon: IconSparkles, permission: "ai.manage" },
     ],
   },

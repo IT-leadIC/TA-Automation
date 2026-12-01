@@ -88,6 +88,11 @@ export async function api<T = void>(method: Method, path: string, body?: unknown
 export async function apiUpload<T>(path: string, file: File, field = "file"): Promise<T> {
   const form = new FormData();
   form.append(field, file);
+  return apiForm<T>(path, form);
+}
+
+/** POST multipart form data (several files, or files with other fields). */
+export async function apiForm<T>(path: string, form: FormData): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {

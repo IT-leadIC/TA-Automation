@@ -7,7 +7,8 @@ import { IconAlertCircle, IconArrowLeft } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { ApiError, api } from "../../api/client";
+import { ApiError, api, type Schemas } from "../../api/client";
+import { AISuggestButton, SkillChips, type SuggestionRow } from "../../components/AISuggestions";
 import { keys, type Requirement, useClientOptions, useDomains } from "../../api/queries";
 import { can, useMe } from "../../auth/session";
 import { ErrorState, errorMessage } from "../../components/ErrorState";
@@ -128,6 +129,20 @@ function FormBody({ initial, existing }: { initial: Form; existing?: Requirement
               </Button>
             )}
           </Alert>
+        )}
+
+        {existing && (
+          <Group justify="space-between" wrap="wrap">
+            <Text size="sm" c="dimmed">
+              Read the saved job description and suggest the fields below. You choose what to keep.
+            </Text>
+            <AISuggestButton<Schemas["JdSuggestionOut"]>
+              label="Suggest from JD"
+              path={`/requirements/${existing.id}/ai/parse-jd`}
+              disabledReason={existing.jd_text ? undefined : "Save a job description (or upload the JD) first"}
+              rows={(s) => jdRows(s, form, domains.data ?? [])}
+              onApply={(s, keep) => setForm((f) => applyJd(f, s, keep))} />
+          </Group>
         )}
 
         <Card withBorder padding="lg">
@@ -279,4 +294,61 @@ export function RequirementFormPage() {
       <FormBody key={existing.data.version} initial={fromRequirement(existing.data)} existing={existing.data} />
     </>
   );
+}
+
+// --- AI suggestions from the JD ------------------------------------------------------------------
+type JdSuggestion = Schemas["JdSuggestionOut"];
+
+function jdRows(s: JdSuggestion, f: Form, domains: { id: string; name: string; subdomains: { id: string; name: string }[] }[]): SuggestionRow[] {
+  const e = s.extraction;
+  const rows: SuggestionRow[] = [];
+  const domainName = (id: string | null) =>
+    domains.flatMap((d) => [d, ...d.subdomains]).find((d) => d.id === id)?.name;
+  if (e.title) rows.push({ key: "title", label: "Job title", value: e.title, current: f.title });
+  if (e.exp_min_years !== null || e.exp_max_years !== null) {
+    rows.push({ key: "exp", label: "Experience", value: `${e.exp_min_years ?? "?"}–${e.exp_max_years ?? "?"} yrs`,
+      current: f.exp_min !== null ? `${f.exp_min}–${f.exp_max ?? "?"} yrs` : undefined });
+  }
+  if (e.ctc_min_lakh !== null || e.ctc_max_lakh !== null) {
+    rows.push({ key: "ctc", label: "CTC (₹ lakh)", value: `${e.ctc_min_lakh ?? "?"}–${e.ctc_max_lakh ?? "?"}`,
+      current: f.ctc_min_lakh !== null ? `${f.ctc_min_lakh}–${f.ctc_max_lakh ?? "?"}` : undefined });
+  }
+  if (e.locations.length) rows.push({ key: "locations", label: "Locations", value: e.locations.join(", "), current: f.locations.join(", ") });
+  if (e.work_mode) rows.push({ key: "work_mode", label: "Work mode", value: WORK_MODE[e.work_mode], current: WORK_MODE[f.work_mode] });
+  if (e.education) rows.push({ key: "education", label: "Education", value: e.education, current: f.education });
+  if (e.notice_max_days !== null) rows.push({ key: "notice", label: "Max. notice (days)", value: e.notice_max_days, current: f.notice_max_days });
+  if (s.domain_id) {
+    rows.push({ key: "domain", label: "VLSI domain", value: [domainName(s.domain_id), domainName(s.subdomain_id)].filter(Boolean).join(" · "),
+      current: domainName(f.domain_id) });
+  }
+  if (s.skills.length) {
+    rows.push({ key: "skills", label: "Skills (added to the list)", value: <SkillChips items={s.skills} />,
+      current: f.skills.length ? `${f.skills.length} already listed` : undefined });
+  }
+  if (s.unknown_skills.length) {
+    rows.push({ key: "unknown", label: "Not in the skill list", value: s.unknown_skills.join(", "),
+      current: "A manager can add them with 'New skill'" });
+  }
+  return rows;
+}
+
+function applyJd(f: Form, s: JdSuggestion, keep: Set<string>): Form {
+  const e = s.extraction;
+  const next = { ...f };
+  if (keep.has("title") && e.title) next.title = e.title;
+  if (keep.has("exp")) { next.exp_min = e.exp_min_years; next.exp_max = e.exp_max_years; }
+  if (keep.has("ctc")) { next.ctc_min_lakh = e.ctc_min_lakh; next.ctc_max_lakh = e.ctc_max_lakh; }
+  if (keep.has("locations")) next.locations = Array.from(new Set([...f.locations, ...e.locations]));
+  if (keep.has("work_mode") && e.work_mode) next.work_mode = e.work_mode;
+  if (keep.has("education") && e.education) next.education = e.education;
+  if (keep.has("notice")) next.notice_max_days = e.notice_max_days;
+  if (keep.has("domain") && s.domain_id) { next.domain_id = s.domain_id; next.subdomain_id = s.subdomain_id; }
+  if (keep.has("skills")) {
+    const have = new Set(f.skills.map((x) => x.skill_id));
+    next.skills = [...f.skills, ...s.skills.filter((x) => !have.has(x.skill_id)).map((x) => ({
+      skill_id: x.skill_id, name: x.name, category: x.category,
+      importance: (x.importance === "preferred" ? "preferred" : "mandatory") as SkillRow["importance"],
+      min_years: x.years }))];
+  }
+  return next;
 }

@@ -11,6 +11,7 @@ import { api, type Schemas } from "../../api/client";
 import { type Application, candidateKeys, type PipelineStage, type Requirement, useStages } from "../../api/queries";
 import { can, useMe } from "../../auth/session";
 import { errorMessage } from "../../components/ErrorState";
+import { ScoreBadge } from "../../components/ScoreBreakdown";
 import { formatDateTime } from "../../lib/format";
 import { noticeText, num, STAGE_COLOR } from "../../lib/labels";
 
@@ -132,7 +133,7 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Candidate</Table.Th><Table.Th>Experience</Table.Th><Table.Th>Notice</Table.Th>
-              <Table.Th>Stage</Table.Th><Table.Th>Recruiter</Table.Th>
+              <Table.Th>Stage</Table.Th><Table.Th>Match</Table.Th><Table.Th>Recruiter</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -173,11 +174,12 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
                   )}
                   <Text size="xs" c="dimmed">{formatDateTime(a.stage_changed_at)}</Text>
                 </Table.Td>
+                <Table.Td>{a.match_score !== null ? <ScoreBadge score={Number(a.match_score)} /> : <Text size="xs" c="dimmed">—</Text>}</Table.Td>
                 <Table.Td><Text size="sm">{a.recruiter_name ?? "—"}</Text></Table.Td>
               </Table.Tr>
             ))}
             {rows.length === 0 && (
-              <Table.Tr><Table.Td colSpan={5}>
+              <Table.Tr><Table.Td colSpan={6}>
                 <Text size="sm" c="dimmed" ta="center" py="md">
                   {(pipeline.data ?? []).length ? "No candidates in progress." : "No candidates yet. Search the database first."}
                 </Text>

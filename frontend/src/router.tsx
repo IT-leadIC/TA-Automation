@@ -31,6 +31,7 @@ const clients = () => import("./pages/clients/ClientsPage");
 const clientDetail = () => import("./pages/clients/ClientDetailPage");
 const users = () => import("./pages/admin/UsersPage");
 const audit = () => import("./pages/admin/AuditPage");
+const aiSettings = () => import("./pages/admin/AISettingsPage");
 const duplicates = () => import("./pages/duplicates/DuplicatesPage");
 const duplicateCase = () => import("./pages/duplicates/DuplicateCasePage");
 
@@ -67,6 +68,7 @@ export const routes: RouteObject[] = [
       { path: "clients/:clientId", element: guard("client.view", page(clientDetail, "ClientDetailPage")) },
       { path: "admin/users", element: guard("user.view", page(users, "UsersPage")) },
       { path: "admin/audit", element: guard("audit.view", page(audit, "AuditPage")) },
+      { path: "admin/ai", element: guard("ai.manage", page(aiSettings, "AISettingsPage")) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

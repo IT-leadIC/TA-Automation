@@ -17,6 +17,7 @@ from app.core.errors import AppError, NotFound, Unprocessable, check_version
 from app.modules.dedupe import service as dedupe
 from app.modules.files import service as files
 from app.modules.files.extract import extract_text
+from app.modules.files.models import StoredFile
 from app.modules.files.scanner import Scanner
 from app.modules.files.storage import Storage
 from app.modules.identity.principal import Principal
@@ -349,20 +350,27 @@ def upload_resume(db: DbSession, actor: Principal, candidate_id: uuid.UUID, stor
     accepted = files.accept_upload(db, storage, scanner, data=data, filename=filename, max_bytes=max_bytes,
                                    uploaded_by=actor.user_id)
     content = extract_text(accepted.data, accepted.file.media_type)
-    latest = db.scalar(select(func.max(CandidateResume.version)).where(CandidateResume.candidate_id == c.id))
-    version = (latest or 0) + 1
-    db.execute(update(CandidateResume).where(CandidateResume.candidate_id == c.id).values(is_current=False))
-    resume = CandidateResume(candidate_id=c.id, file_id=accepted.file.id, version=version, is_current=True,
-                             extracted_text=content or None, uploaded_by=actor.user_id)
-    db.add(resume)
-    refresh_search_doc(db, c.id)
-    audit.record(db, "candidate.resume_uploaded", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
-                 after={"version": version, "file_id": str(accepted.file.id), "scan": accepted.file.scan_status},
-                 ip=actor.ip)
+    resume = attach_resume(db, actor, c.id, accepted.file, content)
     db.commit()
     db.refresh(resume)
     dedupe.scan_safely(db, c.id)
     return ResumeResult(resume, content, normalise.suggest_contacts(content))
+
+
+def attach_resume(db: DbSession, actor: Principal, candidate_id: uuid.UUID, file: StoredFile,
+                  content: str) -> CandidateResume:
+    """Make an already accepted file the candidate's current resume. The caller commits."""
+    latest = db.scalar(select(func.max(CandidateResume.version)).where(CandidateResume.candidate_id == candidate_id))
+    version = (latest or 0) + 1
+    db.execute(update(CandidateResume).where(CandidateResume.candidate_id == candidate_id).values(is_current=False))
+    resume = CandidateResume(candidate_id=candidate_id, file_id=file.id, version=version, is_current=True,
+                             extracted_text=content or None, uploaded_by=actor.user_id)
+    db.add(resume)
+    refresh_search_doc(db, candidate_id)
+    audit.record(db, "candidate.resume_uploaded", actor_id=actor.user_id, entity_type="candidate",
+                 entity_id=candidate_id, after={"version": version, "file_id": str(file.id),
+                                                "scan": file.scan_status}, ip=actor.ip)
+    return resume
 
 
 def resumes(db: DbSession, candidate_id: uuid.UUID) -> list[CandidateResume]:

@@ -11,11 +11,12 @@ from app.modules.files import models as files_models
 from app.modules.identity import models as identity_models
 from app.modules.pipeline import models as pipeline_models
 from app.modules.requirements import models as requirements_models
+from app.modules.sourcing import models as sourcing_models
 from app.modules.talent import models as talent_models
 from app.modules.taxonomy import models as taxonomy_models
 
 __all__ = [
     "Base", "ai_models", "clients_models", "dedupe_models", "files_models", "identity_models", "pipeline_models",
-    "requirements_models",
+    "requirements_models", "sourcing_models",
     "talent_models", "taxonomy_models",
 ]

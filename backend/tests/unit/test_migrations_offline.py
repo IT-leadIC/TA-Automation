@@ -32,7 +32,8 @@ def test_migrations_render_and_cover_every_model_column() -> None:
         assert match, f"table {table.name} missing from migrations"
         block = match.group(1)
         for column in table.columns:
-            line = re.search(rf"^\s*{column.name} (.*)$", block, re.M)
+            line = (re.search(rf"^\s*{column.name} (.*)$", block, re.M)
+                    or re.search(rf"ALTER TABLE {table.name} ADD COLUMN {column.name} (.*);", sql))  # later migration
             assert line, f"{table.name}.{column.name} missing"
             expected_type = column.type.compile(dialect=postgresql.dialect())
             assert line.group(1).startswith(expected_type), (

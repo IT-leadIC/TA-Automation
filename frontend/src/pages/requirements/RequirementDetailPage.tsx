@@ -14,6 +14,7 @@ import { formatDateTime } from "../../lib/format";
 import { ctcRange, EMPLOYMENT, experienceRange, num, SKILL_CATEGORY, STATUS, WORK_MODE } from "../../lib/labels";
 import { AssignmentsCard } from "./AssignmentsCard";
 import { DocumentsCard } from "./DocumentsCard";
+import { PipelineCard } from "./PipelineCard";
 import { StatusActions } from "./RequirementActions";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -143,6 +144,7 @@ export function RequirementDetailPage() {
                 <Fact label="Created">{r.created_by_name ?? "—"}, {formatDateTime(r.created_at)}</Fact>
               </SimpleGrid>
             </Card>
+            {r.status !== "draft" && <PipelineCard requirement={r} />}
             <SkillsCard r={r} />
             <Card withBorder padding="lg">
               <Title order={2} size="h5" mb="sm">Job description</Title>

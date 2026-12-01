@@ -44,3 +44,24 @@ export function useClientOptions() {
     staleTime: 60_000,
   });
 }
+
+export type Candidate = Schemas["CandidateOut"];
+export type CandidateSummary = Schemas["CandidateSummaryOut"];
+export type Application = Schemas["ApplicationOut"];
+export type PipelineStage = Schemas["PipelineStageOut"];
+
+export const candidateKeys = {
+  all: ["candidates"] as const,
+  list: (params: string) => ["candidates", "list", params] as const,
+  detail: (id: string) => ["candidates", "detail", id] as const,
+  part: (id: string, part: string) => ["candidates", "detail", id, part] as const,
+  pipeline: (requirementId: string) => ["requirements", "pipeline", requirementId] as const,
+};
+
+export function useStages() {
+  return useQuery({
+    queryKey: ["pipeline", "stages"],
+    queryFn: () => api<PipelineStage[]>("GET", "/pipeline/stages"),
+    staleTime: 10 * 60_000,
+  });
+}

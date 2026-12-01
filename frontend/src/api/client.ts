@@ -22,6 +22,8 @@ export class ApiError extends Error {
   readonly problems: string[];
   /** Field errors, when code === "validation_error". */
   readonly fieldErrors: { loc: string[]; msg: string }[];
+  /** The full problem body, for error-specific details (e.g. duplicate matches). */
+  readonly body: Record<string, unknown>;
 
   constructor(status: number, body: Record<string, unknown> | null) {
     const title = (body?.title as string) ?? "Request failed";
@@ -33,6 +35,7 @@ export class ApiError extends Error {
     this.correlationId = body?.correlation_id as string | undefined;
     this.problems = Array.isArray(body?.problems) ? (body.problems as string[]) : [];
     this.fieldErrors = Array.isArray(body?.errors) ? (body.errors as ApiError["fieldErrors"]) : [];
+    this.body = body ?? {};
   }
 
   /** One sentence suitable for showing to the user. */

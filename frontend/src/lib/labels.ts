@@ -91,3 +91,35 @@ export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+export const AVAILABILITY: Record<string, { label: string; color: string }> = {
+  immediate: { label: "Immediate joiner", color: "teal" },
+  serving_notice: { label: "Serving notice", color: "blue" },
+  open: { label: "Open to offers", color: "cyan" },
+  not_looking: { label: "Not looking", color: "gray" },
+  unknown: { label: "Availability unknown", color: "gray" },
+};
+
+export const SOURCE: Record<string, string> = {
+  naukri: "Naukri",
+  linkedin: "LinkedIn",
+  weekday: "Weekday",
+  referral: "Employee referral",
+  internal: "LeadIC database",
+  direct: "Direct application",
+  other: "Other",
+};
+
+/** Pipeline stage colours by category (stage names come from the server and can be renamed). */
+export const STAGE_COLOR: Record<string, string> = {
+  open: "gray",
+  active: "blue",
+  success: "teal",
+  closed_negative: "red",
+  closed_neutral: "orange",
+};
+
+export function noticeText(days: number | null | undefined): string {
+  if (days === null || days === undefined) return "—";
+  return days === 0 ? "Immediate" : `${days} days`;
+}

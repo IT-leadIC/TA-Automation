@@ -15,6 +15,22 @@ LeadIC Recruit runs on a **dedicated Linux server with Docker** (Ubuntu Server 2
 | Email | the GoDaddy mailbox used for system email (password resets, invitations, notifications) | — |
 | People | **IT** and the **Super admin**, who each hold a sealed copy of the secrets (§4) | — |
 
+### 1a. LeadIC's server (2026-12-01)
+
+Intel Core i5, 16 GB RAM, 1 TB disk: enough for LeadIC's team and several hundred thousand candidates. 16 GB is the minimum, so use these lighter settings in `.env`, and add RAM if the Company dashboard or `free -h` shows memory pressure:
+
+| Setting | Value |
+|---|---|
+| `BASE_URL` | `https://ta.leadic.portal` |
+| `SITE_ADDRESS` | `ta.leadic.portal` |
+| `API_WORKERS` | `2` |
+| `WORKER_CONCURRENCY` | `2` |
+
+- **DNS:** `ta.leadic.portal` is an internal name. Add an A record on the office DNS server (or the router) pointing to the server's fixed LAN address, so every office PC and the VPN resolve it. Browsers treat the name in lower case.
+- **Certificate:** use Caddy's internal certificate authority (`TLS_DIRECTIVE=internal`) and install its root certificate on office PCs (§5). A public certificate is not possible for a `.portal` name.
+- **Backups:** put them on a **second physical disk** (for example another 1 TB disk mounted at `/mnt/backup`), not on the system disk: a backup on the same disk is lost with it. Until the second disk is fitted, backups can go to `/var/backups/leadic-recruit/restic` on the system disk, but treat that as temporary and add an off-site copy (NAS or external disk, `RESTIC_COPY_REPOSITORY`).
+- **Disk layout:** with LVM, give the root volume at least 200 GB; Docker stores the database and documents under `/var/lib/docker`.
+
 ## 2. Install the operating system
 
 1. Install **Ubuntu Server 24.04 LTS**. Choose "Use an entire disk" with **LVM and encryption (LUKS)**; record the encryption passphrase in the sealed secrets (§4). Enable OpenSSH.

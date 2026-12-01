@@ -1,9 +1,9 @@
 import {
-  IconBriefcase, IconBuildingSkyscraper, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBriefcase, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
-export type NavItem = { label: string; to: string; icon: Icon; permission?: string };
+export type NavItem = { label: string; to: string; icon: Icon; permission?: string; anyOf?: string[] };
 export type NavSection = { label: string; items: NavItem[] };
 
 /**
@@ -18,6 +18,7 @@ export const NAV: NavSection[] = [
     items: [
       { label: "Requirements", to: "/requirements", icon: IconBriefcase, permission: "requirement.view_assigned" },
       { label: "Candidates", to: "/candidates", icon: IconUserSearch, permission: "candidate.view" },
+      { label: "Approvals", to: "/approvals", icon: IconChecklist, anyOf: ["shortlist.approve", "submission.approve", "offer.approve"] },
       { label: "Messages", to: "/messages", icon: IconMail, permission: "message.draft" },
       { label: "Imports", to: "/imports", icon: IconFileImport, permission: "sourcing.run" },
       { label: "Duplicates", to: "/duplicates", icon: IconCopy, permission: "duplicate.review" },
@@ -39,6 +40,6 @@ export const NAV: NavSection[] = [
 export function visibleNav(me: Me | null | undefined): NavSection[] {
   return NAV.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.permission || can(me, item.permission)),
+    items: section.items.filter((item) => (item.anyOf ? item.anyOf.some((c) => can(me, c)) : !item.permission || can(me, item.permission))),
   })).filter((section) => section.items.length > 0);
 }

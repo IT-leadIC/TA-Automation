@@ -150,5 +150,17 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Tests: placeholders, invites, reply parsing, opt-out wording, quiet hours (unit); sending, checks, approvals, mailboxes, replies, invites, manual logs, AI drafts (integration); messages, approvals, mailbox (frontend).
 - Not covered yet: WhatsApp Business API (needs Meta verification and approved templates, docs/03 item 7); bulk sending to many candidates arrives with the pipeline board (Phase 9), with manager approval and a batch cap; in-app notifications of replies come in Phase 10.
 
-### Phases 9–15
+### Phase 9 – Pipeline and hiring (☑ code complete 2026-12-01, branch `phase-9-pipeline`)
+- ☑ Application view (drawer on the pipeline and approvals pages): screening, client, interviews, offer and stage history for one candidate on one requirement.
+- ☑ Screening: AI-suggested questions written from the requirement only (no candidate data; never protected characteristics), answers, a 1–5 rating and an outcome (proceed / hold / do not proceed, the last two with a note). Moves the stage.
+- ☑ Approvals inbox for shortlists, client submissions and offers (ADR-021): a request from someone without the approving permission waits for a decision; a holder of the permission acts directly and the decision is recorded; nobody decides their own request; returning needs a note.
+- ☑ Client submissions after an approved shortlist: a factual summary without contact details (editable), the chosen resume version, CTC only if the preparer can see it, sent by email to the client contact with the resume attached or recorded as uploaded on the client's portal. Client feedback (shortlisted / on hold / not selected) moves the stage.
+- ☑ Interviews: rounds, mode, LeadIC or client interviewers, calendar invitations through the messaging outbox with all its checks; rescheduling updates the same calendar entry; cancelling sends a cancellation; feedback per interviewer (ratings, hire / no hire / hold with comments); no-shows.
+- ☑ Offers: draft → approval → released → accepted / declined (reason) / revoked; amounts hidden from people without CTC access; joining: notice period → joined or did not join. The offer letter itself is still issued outside this system (HR portal).
+- ☑ Board view of the pipeline; select several candidates to move them together or to email them (bulk email always waits for a manager, who approves the batch; candidates who cannot be contacted are left out).
+- ☑ Dashboard: upcoming interviews.
+- ☑ Tests: the full journey from screening to joined (integration), approval rules, bulk actions; approvals and the application view (frontend).
+- Not covered yet: interviewer self-service links for client interviewers (feedback is entered by the recruiter); drag-and-drop on the board; reminders for pending feedback and joining dates (Phase 10).
+
+### Phases 10–15
 Detailed checklists are written at the start of each phase and appended here.

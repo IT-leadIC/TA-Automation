@@ -4,9 +4,10 @@ import { IconAlertCircle, IconInfoCircle } from "@tabler/icons-react";
 import { type FormEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError, api } from "../api/client";
-import { useMe, useRefreshMe } from "../auth/session";
+import { can, useMe, useRefreshMe } from "../auth/session";
 import { errorMessage } from "../components/ErrorState";
 import { NewPasswordFields, passwordsReady } from "../components/NewPasswordFields";
+import { MailboxCard } from "./messages/MailboxCard";
 import { PageHeader } from "../components/PageHeader";
 import { roleLabel } from "../layout/AppLayout";
 
@@ -122,7 +123,10 @@ export function AccountPage() {
             )}
           </Card>
         </Stack>
-        <ChangePasswordCard />
+        <Stack gap="lg">
+          <ChangePasswordCard />
+          {can(me, "message.draft") && <MailboxCard email={me.email} name={me.full_name} />}
+        </Stack>
       </SimpleGrid>
     </>
   );

@@ -62,7 +62,8 @@ def test_custom_roles(client: TestClient, people: dict[str, Any]) -> None:
     sign_in(client, SANA)
     me = client.get("/api/v1/auth/me").json()
     assert set(me["permissions"]) == {"candidate.view", "sourcing.run"}
-    assert client.get("/api/v1/requirements").status_code == 403
+    assert client.get("/api/v1/requirements").json()["items"] == []  # no requirement access: nothing listed
+    assert client.get("/api/v1/admin/users").status_code == 403
 
     # A change applies on her next request, without signing in again.
     sign_in(client, ADMIN)

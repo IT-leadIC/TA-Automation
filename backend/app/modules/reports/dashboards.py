@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -12,6 +14,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.core import audit
 from app.core.clock import utcnow
+from app.core.config import get_settings
 from app.modules.ai.models import AIAnalysisResult
 from app.modules.clients.models import Client
 from app.modules.comms.models import Communication, Mailbox
@@ -28,6 +31,26 @@ from app.modules.sourcing.models import ImportBatch, ImportRow, IntegrationConfi
 from app.modules.talent.models import Candidate
 
 TARGETS_KEY = "recruiter_targets"
+BACKUP_STALE = timedelta(hours=36)
+
+
+def _ops_status(name: str) -> dict[str, Any] | None:
+    """Status files written by deploy/backup/*.sh into the documents volume (absent outside the server)."""
+    path = Path(get_settings().storage_dir).parent / "ops" / name
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def backup_health() -> dict[str, Any]:
+    b, r = _ops_status("backup-status.json"), _ops_status("restore-test-status.json")
+    last = datetime.fromisoformat(b["finished_at"].replace("Z", "+00:00")) if b and b.get("finished_at") else None
+    return {
+        "last_backup_at": last, "backup_ok": bool(b and b.get("ok") and last and utcnow() - last < BACKUP_STALE),
+        "last_restore_test_at": r.get("finished_at") if r else None, "restore_test_ok": bool(r and r.get("ok")),
+    }
 WORKING = ("active", "on_hold")
 
 
@@ -135,6 +158,7 @@ def admin(db: DbSession) -> dict[str, Any]:
             AIAnalysisResult.created_at >= week)),
         "ai_failures_7d": _count(db, select(func.count()).select_from(AIAnalysisResult).where(
             AIAnalysisResult.created_at >= week, AIAnalysisResult.status == "error")),
+        **backup_health(),
     }
     D = DuplicateReviewCase
     duplicates = {

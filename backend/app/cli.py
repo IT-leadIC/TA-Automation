@@ -36,7 +36,7 @@ def _sync(db: DbSession) -> int:
     return 0
 
 
-def _create_admin(db: DbSession, email: str, full_name: str) -> int:
+def _create_admin(db: DbSession, email: str, full_name: str, *, password_stdin: bool = False) -> int:
     settings = get_settings()
     email = email.strip().lower()
     if db.scalar(select(User.id).where(User.email == email)):
@@ -44,6 +44,14 @@ def _create_admin(db: DbSession, email: str, full_name: str) -> int:
         return 1
     sync_permissions_and_roles(db)
     while True:
+        if password_stdin:  # scripted installs: the password arrives on standard input, never as an argument
+            pw = sys.stdin.readline().rstrip("\n")
+            result = passwords.check_password_policy(
+                pw, min_length=settings.password_min_length, email=email, full_name=full_name)
+            if not result.ok:
+                print("\n".join(result.problems), file=sys.stderr)
+                return 1
+            break
         pw = getpass.getpass("Password (hidden): ")
         if pw != getpass.getpass("Repeat password: "):
             print("Passwords do not match.")
@@ -74,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("create-admin", help="create an administrator account")
     p.add_argument("--email", required=True)
     p.add_argument("--name", required=True)
+    p.add_argument("--password-stdin", action="store_true", help="read the password from standard input")
     o = sub.add_parser("export-openapi", help="write the OpenAPI schema (for frontend type generation)")
     o.add_argument("--out", required=True)
     args = parser.parse_args(argv)
@@ -92,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Reference data synced (added): {sync_reference_data(db)}")
             print(f"Pipeline stages added: {sync_stages(db)}")
             return 0
-        return _create_admin(db, args.email, args.name)
+        return _create_admin(db, args.email, args.name, password_stdin=args.password_stdin)
 
 
 if __name__ == "__main__":

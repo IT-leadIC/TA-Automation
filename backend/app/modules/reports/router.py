@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -75,6 +75,10 @@ class Health(BaseModel):
     notification_emails_failed_7d: int
     ai_calls_7d: int
     ai_failures_7d: int
+    last_backup_at: datetime | None
+    backup_ok: bool  # a successful backup in the last 36 hours
+    last_restore_test_at: datetime | None
+    restore_test_ok: bool
 
 
 class DuplicateStats(BaseModel):

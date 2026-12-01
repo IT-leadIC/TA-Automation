@@ -13465,6 +13465,38 @@
           "ai_failures_7d": {
             "type": "integer",
             "title": "Ai Failures 7D"
+          },
+          "last_backup_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Backup At"
+          },
+          "backup_ok": {
+            "type": "boolean",
+            "title": "Backup Ok"
+          },
+          "last_restore_test_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Restore Test At"
+          },
+          "restore_test_ok": {
+            "type": "boolean",
+            "title": "Restore Test Ok"
           }
         },
         "type": "object",
@@ -13476,7 +13508,11 @@
           "emails_failed_7d",
           "notification_emails_failed_7d",
           "ai_calls_7d",
-          "ai_failures_7d"
+          "ai_failures_7d",
+          "last_backup_at",
+          "backup_ok",
+          "last_restore_test_at",
+          "restore_test_ok"
         ],
         "title": "Health"
       },

@@ -21,6 +21,11 @@ ADMIN, MANAGER, RAVI = "asha.admin@leadic.example", "meera.manager@leadic.exampl
 
 @pytest.fixture
 def setup(make_user, client: TestClient, db: DbSession) -> dict[str, Any]:  # type: ignore[no-untyped-def]
+    return build_setup(make_user, client, db)
+
+
+def build_setup(make_user, client: TestClient, db: DbSession) -> dict[str, Any]:  # type: ignore[no-untyped-def]
+    """A manager's active requirement, Ravi assigned, and one candidate in its pipeline."""
     users = {"admin": make_user(ADMIN, "admin", name="Asha Admin"),
              "manager": make_user(MANAGER, "manager", name="Meera Manager"),
              "ravi": make_user(RAVI, "recruiter", name="Ravi Recruiter")}

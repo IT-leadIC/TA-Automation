@@ -40,6 +40,7 @@ from app.modules.comms.models import PURPOSES, Communication, CommunicationTempl
 from app.modules.comms.transport import Account, Outgoing, Transport, TransportError, build_email
 from app.modules.identity.models import SystemSetting, User
 from app.modules.identity.principal import Principal
+from app.modules.notifications import service as notices
 from app.modules.requirements import service as requirements
 from app.modules.requirements.models import JobRequirement
 from app.modules.talent import normalise
@@ -472,6 +473,12 @@ def send(db: DbSession, actor: Principal, comm_id: uuid.UUID) -> Communication:
     settings = load_settings(db)
     if comm.purpose in settings.approval_purposes or not actor.can("message.send") or comm.bulk_batch_id:
         comm.status, comm.submitted_at = "pending_approval", utcnow()
+        key = f"message.approval:batch:{comm.bulk_batch_id}" if comm.bulk_batch_id else f"message.approval:{comm.id}"
+        notices.notify(db, "approval", notices.users_with(db, "message.approve"),
+                       title=(f"Bulk email from {actor.full_name} needs your approval" if comm.bulk_batch_id else
+                              f"Email to {c.full_name} needs your approval"),
+                       body=f"Written by {actor.full_name}: “{comm.subject or ''}”", link="/messages", key=key,
+                       exclude=actor.user_id)
         audit.record(db, "message.submitted", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
                      after={"message_id": str(comm.id)}, ip=actor.ip)
         db.commit()
@@ -516,10 +523,22 @@ def approve(db: DbSession, approver: Principal, comm_id: uuid.UUID) -> Communica
     _raise_blocking([p for p in problems(db, approver, c, channel=comm.channel, subject=comm.subject, body=comm.body,
                                          sender_id=comm.created_by) if p.code != "no_contact_access"])
     _queue(db, comm, c, approver=approver, settings=load_settings(db))
+    _tell_author(db, comm, c, approved=True, by=approver)
     audit.record(db, "message.approved", actor_id=approver.user_id, entity_type="candidate", entity_id=c.id,
                  after={"message_id": str(comm.id)}, ip=approver.ip)
     db.commit()
     return comm
+
+
+def _tell_author(db: DbSession, comm: Communication, c: Candidate, *, approved: bool, by: Principal,
+                 note: str | None = None) -> None:
+    verdict = "approved" if approved else "returned"
+    if comm.bulk_batch_id:
+        title, key = f"Your bulk email was {verdict}", f"message.{verdict}:batch:{comm.bulk_batch_id}"
+    else:
+        title, key = f"Your email to {c.full_name} was {verdict}", f"message.{verdict}:{comm.id}"
+    notices.notify(db, "approval", [comm.created_by], title=title, link="/messages", key=key, exclude=by.user_id,
+                   body=f"By {by.full_name}." + (f" “{note}”" if note else ""))
 
 
 def reject(db: DbSession, approver: Principal, comm_id: uuid.UUID, note: str) -> Communication:
@@ -527,6 +546,7 @@ def reject(db: DbSession, approver: Principal, comm_id: uuid.UUID, note: str) ->
     if comm is None or comm.status != "pending_approval":
         raise NotFound("No message is waiting for approval with this reference.")
     comm.status, comm.review_note = "rejected", note
+    _tell_author(db, comm, _candidate(db, comm.candidate_id), approved=False, by=approver, note=note)
     audit.record(db, "message.returned", actor_id=approver.user_id, entity_type="candidate",
                  entity_id=comm.candidate_id, after={"message_id": str(comm.id)}, ip=approver.ip)
     db.commit()
@@ -680,12 +700,22 @@ def deliver_due(db: DbSession, transport: Transport, *, limit: int = 20, only: u
                 comm.status, comm.scheduled_for = "queued", utcnow() + timedelta(minutes=5 * comm.attempts)
             else:
                 comm.status = "failed"
+                _tell_failure(db, comm, c)
             db.commit()
             continue
         comm.status, comm.sent_at, comm.attempts, comm.error = "sent", utcnow(), comm.attempts + 1, None
         db.commit()
         sent += 1
     return sent
+
+
+def _tell_failure(db: DbSession, comm: Communication, c: Candidate) -> None:
+    """Integration failure: the author, and once a day the people who look after integrations."""
+    notices.notify(db, "integration.failure", [comm.created_by], title=f"Email to {c.full_name} could not be sent",
+                   body=comm.error, link="/messages", key=f"email.failed:{comm.id}")
+    notices.notify(db, "integration.failure", notices.users_with(db, "integration.manage"),
+                   title="Candidate emails are failing", body=f"Latest error: {comm.error}",
+                   link="/messages", key=f"email.failed:{utcnow().date().isoformat()}")
 
 
 def retry(db: DbSession, actor: Principal, comm_id: uuid.UUID) -> Communication:
@@ -723,6 +753,13 @@ def ingest(db: DbSession, raw: bytes, mailbox_email: str) -> Communication | Non
                           to_address=mailbox_email, message_id=r.message_id, in_reply_to=original.message_id,
                           thread_key=original.thread_key, opt_out=opt_out, sent_at=utcnow())
     db.add(reply)
+    db.flush()
+    cand = db.get(Candidate, original.candidate_id)
+    who = cand.full_name if cand else (r.from_email or "A candidate")
+    notices.notify(db, "candidate.awaiting_action", [original.created_by],
+                   title=f"{who} replied" + (" and asked not to be contacted again" if opt_out else ""),
+                   body=f"“{reply.subject or ''}”", link=f"/candidates/{original.candidate_id}",
+                   key=f"reply:{reply.id}")
     if opt_out:
         db.add(CandidateConsent(candidate_id=original.candidate_id, purpose="recruitment", channel="email",
                                 state="withdrawn", evidence=f"Email reply asked to stop ({r.message_id or 'no id'})"))
@@ -740,6 +777,9 @@ def poll_replies(db: DbSession, transport: Transport) -> int:
             got = transport.fetch(_account(mb), mb.imap_uidvalidity, mb.imap_last_uid)
         except (TransportError, AppError) as exc:
             mb.last_error = str(exc)[:300]
+            notices.notify(db, "integration.failure", [mb.user_id], title="Your mailbox could not be read",
+                           body=f"Replies are not being collected: {mb.last_error}", link="/messages",
+                           key=f"imap:{mb.id}:{utcnow().date().isoformat()}")
             db.commit()
             continue
         mb.imap_uidvalidity, mb.imap_last_uid, mb.last_polled_at, mb.last_error = (
@@ -754,6 +794,10 @@ def poll_replies(db: DbSession, transport: Transport) -> int:
             got = transport.fetch(org, state.get("uidvalidity"), state.get("last_uid"))
         except TransportError as exc:
             log.warning("company mailbox could not be read: %s", exc)
+            notices.notify(db, "integration.failure", notices.users_with(db, "integration.manage"),
+                           title="The company mailbox could not be read", body=str(exc)[:300], link="/messages",
+                           key=f"imap:org:{utcnow().date().isoformat()}")
+            db.commit()
             return stored
         value = {"uidvalidity": got.uidvalidity, "last_uid": got.last_uid}
         if row is None:

@@ -42,6 +42,7 @@ from app.modules.hiring.models import (
 )
 from app.modules.identity.models import User
 from app.modules.identity.principal import Principal
+from app.modules.notifications import service as notices
 from app.modules.pipeline import service as pipeline
 from app.modules.pipeline.models import CandidateApplication
 from app.modules.pipeline.stages import CLOSED_CATEGORIES
@@ -79,6 +80,17 @@ def _requirement(db: DbSession, app: CandidateApplication) -> JobRequirement:
     if r is None:
         raise NotFound("Requirement not found.")
     return r
+
+
+KIND_LABEL = {"shortlist": "Shortlist", "client_submission": "Client submission", "offer": "Offer"}
+
+
+def _tell(db: DbSession, type_: str, app: CandidateApplication, people: Any, headline: str, *, key: str,
+          body: str | None = None, exclude: uuid.UUID | None = None, link: str | None = None) -> None:
+    """Notify people about this application (no commit; rides the caller's transaction)."""
+    c, req = _candidate(db, app), _requirement(db, app)
+    notices.notify(db, type_, people, title=f"{headline}: {c.full_name} for {req.title}", body=body,
+                   link=link or notices.app_link(req.id, app.id), key=key, exclude=exclude)
 
 
 def _audit(db: DbSession, actor: Principal, action: str, app: CandidateApplication, **after: Any) -> None:
@@ -136,6 +148,9 @@ def _request(db: DbSession, actor: Principal, kind: str, app: CandidateApplicati
     r = ApprovalRequest(kind=kind, application_id=app.id, entity_id=entity_id, note=note, requested_by=actor.user_id)
     db.add(r)
     db.flush()
+    _tell(db, "approval", app, notices.users_with(db, APPROVER[kind]), f"{KIND_LABEL[kind]} needs your approval",
+          key=f"approval:{r.id}", body=f"Requested by {actor.full_name}." + (f" “{note}”" if note else ""),
+          exclude=actor.user_id, link="/approvals")
     return r
 
 
@@ -241,6 +256,9 @@ def decide(db: DbSession, approver: Principal, request_id: uuid.UUID, *, approve
         offer.status = "approved" if approve else "draft"
         if approve:
             offer.approved_by, offer.approved_at = approver.user_id, utcnow()
+    _tell(db, "approval", app, [r.requested_by], f"{KIND_LABEL[r.kind]} {'approved' if approve else 'returned'}",
+          key=f"approval.decided:{r.id}", body=f"By {approver.full_name}." + (f" “{note}”" if note else ""),
+          exclude=approver.user_id)
     _audit(db, approver, f"{r.kind}.{'approved' if approve else 'returned'}", app, request_id=r.id)
     db.commit()
     if r.kind == "client_submission" and approve and r.entity_id:
@@ -429,6 +447,10 @@ def client_feedback(db: DbSession, actor: Principal, submission_id: uuid.UUID, *
     target = {"shortlisted": "client_shortlisted", "rejected": "not_selected", "on_hold": "on_hold"}[outcome]
     pipeline.transition(db, actor, app, target, f"Client: {feedback}" if feedback else "Client feedback",
                         workflow=True)
+    headline = {"shortlisted": "Client shortlisted", "rejected": "Client did not select",
+                "on_hold": "Client put on hold"}[outcome]
+    _tell(db, "client.feedback", app, {sub.submitted_by, sub.created_by, app.recruiter_id}, headline,
+          key=f"client.feedback:{sub.id}:{outcome}", body=feedback, exclude=actor.user_id)
     _audit(db, actor, "submission.feedback", app, submission_id=sub.id, outcome=outcome)
     db.commit()
     return sub
@@ -492,6 +514,8 @@ def schedule_interview(db: DbSession, actor: Principal, transport: Transport, ap
     db.add(iv)
     db.flush()
     pipeline.transition(db, actor, app, "interview_scheduled", f"Round {iv.round_no} ({round_type})", workflow=True)
+    _tell(db, "interview.scheduled", app, iv.internal_user_ids, "You are interviewing", key=f"interview:{iv.id}:added",
+          body=f"Round {iv.round_no} ({round_type}), {notices.when(iv.starts_at)}.", exclude=actor.user_id)
     _audit(db, actor, "interview.scheduled", app, interview_id=iv.id, round=iv.round_no)
     db.commit()
     return iv, (_invite(db, actor, transport, iv, app) if send_invite else None)
@@ -514,6 +538,9 @@ def reschedule(db: DbSession, actor: Principal, transport: Transport, interview_
     iv.starts_at, iv.ends_at = starts_at, starts_at + timedelta(minutes=duration_minutes)
     iv.location = location if location is not None else iv.location
     iv.invite_sequence += 1  # same calendar entry, updated
+    _tell(db, "interview.scheduled", app, iv.internal_user_ids, "Interview moved",
+          key=f"interview:{iv.id}:moved:{iv.invite_sequence}", body=f"Now {notices.when(iv.starts_at)}.",
+          exclude=actor.user_id)
     _audit(db, actor, "interview.rescheduled", app, interview_id=iv.id)
     db.commit()
     return iv, (_invite(db, actor, transport, iv, app) if send_invite else None)
@@ -527,6 +554,8 @@ def cancel_interview(db: DbSession, actor: Principal, transport: Transport, inte
         raise Conflict("Only a scheduled interview can be cancelled.")
     iv.status, iv.notes = "cancelled", "\n".join(x for x in (iv.notes, f"Cancelled: {reason}") if x)
     iv.invite_sequence += 1
+    _tell(db, "interview.scheduled", app, iv.internal_user_ids, "Interview cancelled",
+          key=f"interview:{iv.id}:cancelled", body=reason, exclude=actor.user_id)
     _audit(db, actor, "interview.cancelled", app, interview_id=iv.id)
     db.commit()
     return iv, (_invite(db, actor, transport, iv, app, cancelled=True) if notify else None)
@@ -672,6 +701,9 @@ def offer_response(db: DbSession, actor: Principal, offer_id: uuid.UUID, *, acce
             raise Unprocessable("Record why the candidate declined.")
         o.status, o.decline_reason = "declined", reason
         pipeline.transition(db, actor, app, "offer_declined", f"Declined: {reason}", workflow=True)
+    detail = (f"Expected joining {o.joining_date:%d %b %Y}." if o.joining_date else None) if accepted else reason
+    _tell(db, "offer.followup", app, {o.created_by, o.approved_by}, "Offer accepted" if accepted else "Offer declined",
+          key=f"offer.answer:{o.id}", body=detail, exclude=actor.user_id)
     _audit(db, actor, "offer.answered", app, offer_id=o.id, accepted=accepted)
     db.commit()
     return o
@@ -711,6 +743,10 @@ def update_joining(db: DbSession, actor: Principal, joining_id: uuid.UUID, *, st
             raise Unprocessable("Record what happened.")
         j.status, j.confirmed_by = "no_show", actor.user_id
         pipeline.transition(db, actor, app, "withdrawn", f"Did not join: {note}", workflow=True)
+    if j.status in ("joined", "no_show"):
+        _tell(db, "joining.confirmation", app, {_offer_row.created_by, app.recruiter_id},
+              "Joined" if j.status == "joined" else "Did not join", key=f"joining.closed:{j.id}", body=note,
+              exclude=actor.user_id)
     _audit(db, actor, "joining.updated", app, joining_id=j.id, status=j.status)
     db.commit()
     return j

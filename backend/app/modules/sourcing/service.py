@@ -36,6 +36,7 @@ from app.modules.files.scanner import Scanner
 from app.modules.files.storage import Storage
 from app.modules.identity.models import SystemSetting
 from app.modules.identity.principal import Principal
+from app.modules.notifications import service as notices
 from app.modules.pipeline import service as pipeline
 from app.modules.requirements import service as requirements
 from app.modules.requirements.models import JobRequirement
@@ -609,6 +610,23 @@ def _add_to_pipeline(db: DbSession, actor: Principal, batch: ImportBatch, out: O
         out.message = f"{out.message}; not added to the pipeline: {str(exc).rstrip('.')}"
 
 
+OUTCOME_WORDS = {"created": "new profiles", "attached": "added to existing profiles", "flagged": "possible duplicates",
+                 "rejected": "not imported", "skipped": "skipped"}
+
+
+def _notify_finished(db: DbSession, batch: ImportBatch) -> None:
+    """Sourcing progress: the person who started the import, and the requirement's recruiters."""
+    got = counts(db, batch)
+    body = ", ".join(f"{got[k]} {w}" for k, w in OUTCOME_WORDS.items() if got.get(k)) or "No rows."
+    people: set[uuid.UUID | None] = {batch.created_by}
+    req = db.get(JobRequirement, batch.requirement_id) if batch.requirement_id else None
+    if req is not None and batch.add_to_pipeline:
+        people |= {a.recruiter_id for a in req.assignments if a.unassigned_at is None}
+    notices.notify(db, "sourcing.progress", people,
+                   title=f"Import finished: {batch.file_name or batch.source}" + (f" for {req.title}" if req else ""),
+                   body=body + ".", link=f"/imports/{batch.id}", key=f"import.done:{batch.id}")
+
+
 def process_next(db: DbSession, actor: Principal, storage: Storage, batch_id: uuid.UUID,
                  limit: int = CHUNK) -> ImportBatch:
     batch = get_batch(db, actor, batch_id)
@@ -644,5 +662,6 @@ def process_next(db: DbSession, actor: Principal, storage: Storage, batch_id: uu
         batch.status, batch.finished_at = "done", utcnow()
         audit.record(db, "import.finished", actor_id=actor.user_id, entity_type="import", entity_id=batch.id,
                      after=counts(db, batch), ip=actor.ip)
+        _notify_finished(db, batch)
         db.commit()
     return batch

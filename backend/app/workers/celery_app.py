@@ -21,7 +21,7 @@ _settings = get_settings()
 celery_app = Celery(
     "leadic_recruit",
     broker=_settings.redis_url or "memory://",
-    include=["app.workers.housekeeping", "app.workers.comms"],
+    include=["app.workers.housekeeping", "app.workers.comms", "app.workers.notifications"],
 )
 
 celery_app.conf.update(
@@ -58,6 +58,18 @@ celery_app.conf.update(
         "read-replies": {
             "task": "comms.poll_replies",
             "schedule": 300.0,  # every 5 minutes
+        },
+        "send-notification-emails": {
+            "task": "notifications.send_emails",
+            "schedule": 60.0,
+        },
+        "scan-reminders": {
+            "task": "notifications.scan",
+            "schedule": 900.0,  # every 15 minutes; daily notes only from 09:00 IST
+        },
+        "purge-read-notifications": {
+            "task": "notifications.purge_old",
+            "schedule": crontab(hour=3, minute=15),
         },
         "rescan-duplicates": {
             "task": "ingest.rescan_recent_duplicates",

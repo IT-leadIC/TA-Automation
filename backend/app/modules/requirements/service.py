@@ -21,6 +21,7 @@ from app.modules.files.scanner import Scanner
 from app.modules.files.storage import Storage
 from app.modules.identity.models import Permission, User, role_permissions, user_roles
 from app.modules.identity.principal import Principal
+from app.modules.notifications import service as notices
 from app.modules.requirements import rules
 from app.modules.requirements.models import (
     JobRequirement,
@@ -282,6 +283,9 @@ def assign(db: DbSession, actor: Principal, requirement_id: uuid.UUID, *, recrui
     db.flush()
     audit.record(db, "requirement.recruiter_assigned", actor_id=actor.user_id, entity_type="requirement",
                  entity_id=req.id, after={"recruiter_id": str(recruiter_id), "lead": is_lead}, ip=actor.ip)
+    notices.notify(db, "requirement.assigned", [recruiter_id], title=f"New assignment: {req.title} ({req.code})",
+                   body=f"{req.client.name}." + (" You are the lead recruiter." if is_lead else ""),
+                   link=f"/requirements/{req.id}", key=f"assigned:{assignment.id}", exclude=actor.user_id)
     db.commit()
     return assignment
 

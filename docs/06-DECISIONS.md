@@ -4,7 +4,7 @@
 
 | ID | Decision | Rationale | Status |
 |---|---|---|---|
-| ADR-001 | New standalone repository `leadic-recruit`; do not extend `leadic-hr-portal` | Different product, users and scale; HR portal has uncommitted v2 work and a single-admin design | Accepted 2026-11-30 |
+| ADR-001 | LeadIC Recruit is a standalone product in its own repository `leadic-recruit`, with no dependency on or integration with other LeadIC applications | A separate project with its own users, data and release cycle | Accepted 2026-11-30 |
 | ADR-002 | Python 3.13 + FastAPI + SQLAlchemy 2 + Alembic backend | Parsing/ML ecosystem, typed OpenAPI, matches the `leadic-operations` Python/Postgres precedent | Accepted 2026-11-30 |
 | ADR-003 | React + TypeScript + Vite SPA (not Next.js), Mantine UI | Internal authenticated app with no SEO/SSR need; static build means no Node runtime in production | Accepted 2026-11-30 |
 | ADR-004 | PostgreSQL 17 for relational, FTS, trigram and vector search; no Elasticsearch | One datastore and one backup; adequate up to ~1M profiles; search can be extracted later behind the retrieval interface if needed | Accepted 2026-11-30 |
@@ -33,7 +33,7 @@
 - A3. Candidates have no login/portal in v1. Consent and updates are captured via email links/forms in a later phase if required.
 - A4. English-only UI; currency INR; dates in IST display.
 - A5. The pipeline stages in the spec are seeded as defaults; admins can rename, reorder, add or deactivate them.
-- A6. Offer letters continue to be produced in the existing HR portal; LeadIC Recruit tracks offer data and status. A hand-off integration can be added later.
+- A6. LeadIC Recruit tracks offers as the specification lists (selection, offer details, expected and offered salary, release date, acceptance or decline, notice period, expected joining date, joining confirmation). It does not generate offer letter documents.
 
 ## Open questions
 

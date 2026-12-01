@@ -20,5 +20,4 @@ Read `docs/05-ROADMAP.md` (progress checklist) and `docs/06-DECISIONS.md` (ADRs,
 - Every new module: add its models import to `backend/app/models.py`, a new Alembic revision, permission codes in `permissions.py`, and nav entries in `frontend/src/layout/navigation.ts` (only for delivered pages).
 
 ## Related but separate projects (do not modify from here)
-- `Desktop\leadic-hr-portal`: Node letter generator (offer/appointment letters).
 - `Desktop\leadic-operations`: Flask/Postgres ops portal; source of the Docker/Caddy/backup conventions.

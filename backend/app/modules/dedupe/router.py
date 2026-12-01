@@ -95,6 +95,10 @@ class CaseDetailOut(BaseModel):
     mergeable_fields: list[str]
 
 
+# Reviewer decision (verb) -> stored case status.
+DECISION_STATUS = {"keep_separate": "kept_separate", "investigating": "investigating", "open": "open"}
+
+
 class DecisionIn(_In):
     decision: Literal["keep_separate", "investigating", "open"]
     note: str | None = Field(None, max_length=1000)
@@ -210,7 +214,7 @@ def decide(case_id: uuid.UUID, body: DecisionIn, actor: CanReview, db: DbDep) ->
     case = _get_case(db, case_id)
     if case.status in ("merged", "superseded"):
         raise Conflict("This case is already resolved by a merge.")
-    case.status = body.decision
+    case.status = DECISION_STATUS[body.decision]
     case.review_note, case.reviewed_by, case.reviewed_at = body.note, actor.user_id, utcnow()
     audit.record(db, "duplicate.decided", actor_id=actor.user_id, entity_type="duplicate_case", entity_id=case.id,
                  after={"decision": body.decision}, ip=actor.ip)

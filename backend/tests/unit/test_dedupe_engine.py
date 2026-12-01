@@ -82,3 +82,14 @@ def test_education_counts_only_with_institute_and_year() -> None:
 def test_resume_shingles_ignore_formatting() -> None:
     assert resume_shingles("PrimeTime,  Tempus;\nSTA signoff at 5nm") == resume_shingles("primetime tempus sta signoff at 5nm")
     assert resume_shingles(None) == frozenset()
+
+
+def test_every_reviewer_decision_maps_to_a_valid_case_status() -> None:
+    from typing import get_args
+
+    from app.modules.dedupe.models import CASE_STATUSES
+    from app.modules.dedupe.router import DECISION_STATUS, DecisionIn
+
+    decisions = set(get_args(DecisionIn.model_fields["decision"].annotation))
+    assert decisions == set(DECISION_STATUS)
+    assert set(DECISION_STATUS.values()) <= set(CASE_STATUSES)

@@ -31,6 +31,8 @@ const clients = () => import("./pages/clients/ClientsPage");
 const clientDetail = () => import("./pages/clients/ClientDetailPage");
 const users = () => import("./pages/admin/UsersPage");
 const audit = () => import("./pages/admin/AuditPage");
+const duplicates = () => import("./pages/duplicates/DuplicatesPage");
+const duplicateCase = () => import("./pages/duplicates/DuplicateCasePage");
 
 const guard = (permission: string, element: ReactNode) => (
   <RequirePermission permission={permission}>{element}</RequirePermission>
@@ -59,6 +61,8 @@ export const routes: RouteObject[] = [
       { path: "candidates/new", element: guard("candidate.edit", page(candidateForm, "CandidateFormPage")) },
       { path: "candidates/:candidateId", element: guard("candidate.view", page(candidateDetail, "CandidateDetailPage")) },
       { path: "candidates/:candidateId/edit", element: guard("candidate.edit", page(candidateForm, "CandidateFormPage")) },
+      { path: "duplicates", element: guard("duplicate.review", page(duplicates, "DuplicatesPage")) },
+      { path: "duplicates/:caseId", element: guard("duplicate.review", page(duplicateCase, "DuplicateCasePage")) },
       { path: "clients", element: guard("client.view", page(clients, "ClientsPage")) },
       { path: "clients/:clientId", element: guard("client.view", page(clientDetail, "ClientDetailPage")) },
       { path: "admin/users", element: guard("user.view", page(users, "UsersPage")) },

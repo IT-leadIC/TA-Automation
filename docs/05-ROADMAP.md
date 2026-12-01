@@ -94,16 +94,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - Defects found and fixed: bandit flagged an `assert` in the resume upload path (replaced by stricter types); two API models shared a class name, producing unreadable generated frontend types (renamed, plus a test that prevents it recurring).
 - Not yet verified: Playwright end-to-end and live ClamAV, both of which need Docker. Q6 (contact visibility) still open; ADR-017 default applied.
 
-### Phase 5 – Duplicate detection and merging (◐ started 2026-12-01, branch `phase-5-dedupe`)
-- ☐ Matching engine (pure, unit-tested): candidates found by identifiers and name similarity (pg_trgm), then scored on email, LinkedIn, phone, name (RapidFuzz, initials and word order handled), employer overlap, education (institute + year), resume text similarity (5-word shingles) and skills. Classes: exact, high, medium, low, each with readable reasons.
-- ☐ Runs automatically when a candidate is created, edited or gets a new resume; a nightly job rescans recently changed profiles; an on-demand rescan per candidate.
-- ☐ Review queue: open cases by class, side-by-side comparison (contact details masked by the usual rules), decisions: keep separate (remembered, never re-flagged), investigate, merge.
-- ☐ Merge (managers/admins, `duplicate.merge`): choose the master and which value wins per field; all resumes, sources, identifiers, consents, notes, applications and history move to the master; skills, employment and education are combined; the merged profile is retired, never deleted, and its links redirect.
-- ☐ Conflicts: if both profiles are in the same requirement's pipeline, the merged profile's application stays with it, is listed on the master's profile, and is reported in the merge record.
-- ☐ Unmerge: restores the retired profile and moves back exactly the rows that moved; master field values are restored if the master was not edited since the merge.
-- ☐ Merge history and audit trail (IDs only in the audit log; full snapshots kept in the merge record for unmerge).
-- ☐ Frontend: duplicates queue, compare-and-merge screen, "possible duplicate" banner and merge history on the candidate profile.
-- ☐ Tests: engine unit tests (scores, classes, reasons), integration (merge/unmerge round trip, conflicts, permissions), frontend.
+### Phase 5 – Duplicate detection and merging (☑ code complete 2026-12-01, branch `phase-5-dedupe`)
+- ☑ Matching engine (pure, unit-tested): candidates found by identifiers and name similarity (pg_trgm), then scored on email, LinkedIn, phone, name (RapidFuzz, initials and word order handled), employer overlap, education (institute + year), resume text similarity (5-word shingles) and skills. Classes: exact, high, medium, low, each with readable reasons.
+- ☑ Runs automatically when a candidate is created, edited or gets a new resume; a nightly job rescans recently changed profiles; an on-demand rescan per candidate.
+- ☑ Review queue: open cases by class, side-by-side comparison (contact details masked by the usual rules), decisions: keep separate (remembered, never re-flagged), investigate, merge.
+- ☑ Merge (managers/admins, `duplicate.merge`): choose the master and which value wins per field; all resumes, sources, identifiers, consents, notes, applications and history move to the master; skills, employment and education are combined; the merged profile is retired, never deleted, and its links redirect.
+- ☑ Conflicts: if both profiles are in the same requirement's pipeline, the merged profile's application stays with it, is listed on the master's profile, and is reported in the merge record.
+- ☑ Unmerge: restores the retired profile and moves back exactly the rows that moved; master field values are restored if the master was not edited since the merge.
+- ☑ Merge history and audit trail (IDs only in the audit log; full snapshots kept in the merge record for unmerge).
+- ☑ Frontend: duplicates queue, compare-and-merge screen, "possible duplicate" banner and merge history on the candidate profile.
+- ☑ Tests: engine unit tests (scores, classes, reasons), integration (merge/unmerge round trip, conflicts, permissions), frontend.
+- Defect found by CI and fixed: the "keep separate" decision was stored under the wrong status name (database check caught it); a unit test now ties every decision to a valid status.
+- Tuning: thresholds and weights are first estimates. Once reviewers have decided ~200 cases, compare "kept separate" against "merged" per signal and adjust (`backend/app/modules/dedupe/compare.py`).
+- Not covered yet: bulk imports (Phase 7) will attach exact email/LinkedIn matches to the existing profile automatically (ADR-009); manual entry is already blocked on them.
 
 ### Phases 6–15
 Detailed checklists are written at the start of each phase and appended here.

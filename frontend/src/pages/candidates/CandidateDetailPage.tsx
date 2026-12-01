@@ -11,6 +11,7 @@ import { ErrorState, errorMessage } from "../../components/ErrorState";
 import { formatDateTime } from "../../lib/format";
 import { AVAILABILITY, formatDate, inr, noticeText, num, SKILL_CATEGORY } from "../../lib/labels";
 import { ApplicationsPanel, ConsentAndSourcesPanel, ContactPanel, NotesPanel, ResumesPanel } from "./CandidatePanels";
+import { DuplicateBanner, MergeHistoryPanel } from "./DuplicateNotices";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -90,6 +91,7 @@ export function CandidateDetailPage() {
         </Group>
       </Group>
 
+      <DuplicateBanner candidate={c} />
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
@@ -167,6 +169,7 @@ export function CandidateDetailPage() {
             <ContactPanel candidate={c} />
             <ResumesPanel candidate={c} />
             <ConsentAndSourcesPanel candidate={c} />
+            <MergeHistoryPanel candidate={c} />
             <Text size="xs" c="dimmed">
               Added {formatDateTime(c.created_at)} · Updated {formatDateTime(c.updated_at)}
             </Text>

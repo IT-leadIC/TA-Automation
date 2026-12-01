@@ -3248,6 +3248,403 @@
           }
         }
       }
+    },
+    "/api/v1/duplicates": {
+      "get": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "List Cases",
+        "operationId": "list_cases_api_v1_duplicates_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "kept_separate",
+                "merged",
+                "all"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "classification",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "exact",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classification"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/duplicates/counts": {
+      "get": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Counts",
+        "operationId": "counts_api_v1_duplicates_counts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/duplicates/{case_id}": {
+      "get": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_api_v1_duplicates__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/duplicates/{case_id}/decision": {
+      "post": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_v1_duplicates__case_id__decision_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/duplicates/{case_id}/merge": {
+      "post": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Merge Case",
+        "operationId": "merge_case_api_v1_duplicates__case_id__merge_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/merges/{merge_id}/unmerge": {
+      "post": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Unmerge",
+        "operationId": "unmerge_api_v1_merges__merge_id__unmerge_post",
+        "parameters": [
+          {
+            "name": "merge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Merge Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/candidates/{candidate_id}/duplicates": {
+      "get": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Candidate Duplicates",
+        "operationId": "candidate_duplicates_api_v1_candidates__candidate_id__duplicates_get",
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDuplicatesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/candidates/{candidate_id}/scan-duplicates": {
+      "post": {
+        "tags": [
+          "duplicates"
+        ],
+        "summary": "Scan",
+        "operationId": "scan_api_v1_candidates__candidate_id__scan_duplicates_post",
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseOut"
+                  },
+                  "title": "Response Scan Api V1 Candidates  Candidate Id  Scan Duplicates Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4111,6 +4508,30 @@
           "full_name"
         ],
         "title": "CandidateCreateIn"
+      },
+      "CandidateDuplicatesOut": {
+        "properties": {
+          "open_cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOut"
+            },
+            "type": "array",
+            "title": "Open Cases"
+          },
+          "merges": {
+            "items": {
+              "$ref": "#/components/schemas/MergeOut"
+            },
+            "type": "array",
+            "title": "Merges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_cases",
+          "merges"
+        ],
+        "title": "CandidateDuplicatesOut"
       },
       "CandidateOut": {
         "properties": {
@@ -5022,6 +5443,151 @@
         ],
         "title": "CandidateUpdateIn"
       },
+      "CaseDetailOut": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/CaseOut"
+          },
+          "a": {
+            "$ref": "#/components/schemas/CandidateOut"
+          },
+          "b": {
+            "$ref": "#/components/schemas/CandidateOut"
+          },
+          "a_stats": {
+            "$ref": "#/components/schemas/ProfileStats"
+          },
+          "b_stats": {
+            "$ref": "#/components/schemas/ProfileStats"
+          },
+          "mergeable_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mergeable Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case",
+          "a",
+          "b",
+          "a_stats",
+          "b_stats",
+          "mergeable_fields"
+        ],
+        "title": "CaseDetailOut"
+      },
+      "CaseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "classification": {
+            "type": "string",
+            "title": "Classification"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Name"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "a": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "b": {
+            "$ref": "#/components/schemas/PersonOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "classification",
+          "confidence",
+          "status",
+          "reasons",
+          "review_note",
+          "reviewed_by_name",
+          "reviewed_at",
+          "created_at",
+          "a",
+          "b"
+        ],
+        "title": "CaseOut"
+      },
+      "CasePageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "CasePageOut"
+      },
       "ClientIn": {
         "properties": {
           "name": {
@@ -5769,6 +6335,70 @@
         "type": "object",
         "title": "ContactUpdateIn"
       },
+      "CountsOut": {
+        "properties": {
+          "exact": {
+            "type": "integer",
+            "title": "Exact"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          },
+          "medium": {
+            "type": "integer",
+            "title": "Medium"
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "open": {
+            "type": "integer",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exact",
+          "high",
+          "medium",
+          "low",
+          "open"
+        ],
+        "title": "CountsOut"
+      },
+      "DecisionIn": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "keep_separate",
+              "investigating",
+              "open"
+            ],
+            "title": "Decision"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn"
+      },
       "DocumentOut": {
         "properties": {
           "id": {
@@ -6256,6 +6886,149 @@
         ],
         "title": "MeOut"
       },
+      "MergeIn": {
+        "properties": {
+          "master_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Master Id"
+          },
+          "field_choices": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "master",
+                "merged"
+              ]
+            },
+            "type": "object",
+            "title": "Field Choices"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "master_id"
+        ],
+        "title": "MergeIn"
+      },
+      "MergeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "master_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Master Id"
+          },
+          "master_code": {
+            "type": "string",
+            "title": "Master Code"
+          },
+          "merged_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Merged Id"
+          },
+          "merged_code": {
+            "type": "string",
+            "title": "Merged Code"
+          },
+          "merged_name": {
+            "type": "string",
+            "title": "Merged Name"
+          },
+          "merged_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged By Name"
+          },
+          "merged_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Merged At"
+          },
+          "unmerged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmerged At"
+          },
+          "unmerged_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmerged By Name"
+          },
+          "conflicts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "master_id",
+          "master_code",
+          "merged_id",
+          "merged_code",
+          "merged_name",
+          "merged_by_name",
+          "merged_at",
+          "unmerged_at",
+          "unmerged_by_name",
+          "conflicts",
+          "note"
+        ],
+        "title": "MergeOut"
+      },
       "MfaEnrolConfirmIn": {
         "properties": {
           "code": {
@@ -6540,6 +7313,71 @@
         ],
         "title": "PermissionOut"
       },
+      "PersonOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "current_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Title"
+          },
+          "current_employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Employer"
+          },
+          "current_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Location"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "full_name",
+          "current_title",
+          "current_employer",
+          "current_location",
+          "status"
+        ],
+        "title": "PersonOut"
+      },
       "PipelineCandidateOut": {
         "properties": {
           "id": {
@@ -6663,6 +7501,52 @@
           "requires_permission"
         ],
         "title": "PipelineStageOut"
+      },
+      "ProfileStats": {
+        "properties": {
+          "applications": {
+            "type": "integer",
+            "title": "Applications"
+          },
+          "resumes": {
+            "type": "integer",
+            "title": "Resumes"
+          },
+          "notes": {
+            "type": "integer",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "applications",
+          "resumes",
+          "notes"
+        ],
+        "title": "ProfileStats"
+      },
+      "ReasonOut": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "detail",
+          "points"
+        ],
+        "title": "ReasonOut"
       },
       "RequirementCreateIn": {
         "properties": {

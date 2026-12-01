@@ -42,7 +42,7 @@ jobs:
       - name: Tests (unit + integration)
         run: uv run pytest -q --cov=app --cov-report=term-missing --junitxml=test-results.xml
       - name: Annotate test failures
-        if: failure()
+        if: failure() && hashFiles('backend/test-results.xml') != ''  # only when the tests actually ran
         run: uv run python scripts/junit_annotations.py test-results.xml
 
   frontend:

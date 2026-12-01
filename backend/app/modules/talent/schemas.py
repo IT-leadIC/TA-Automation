@@ -129,7 +129,7 @@ class AccessOut(BaseModel):
     basis: str
 
 
-class SkillOut(BaseModel):
+class CandidateSkillOut(BaseModel):
     skill_id: uuid.UUID
     name: str
     category: str
@@ -182,7 +182,7 @@ class CandidateOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     version: int
-    skills: list[SkillOut]
+    skills: list[CandidateSkillOut]
     employments: list[EmploymentOut]
     educations: list[EducationOut]
     access: AccessOut

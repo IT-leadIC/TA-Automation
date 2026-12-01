@@ -168,3 +168,11 @@ class _Req:
 )
 def test_client_ip_only_returns_valid_addresses(peer, forwarded, proxies, expected) -> None:  # type: ignore[no-untyped-def]
     assert client_ip(_Req(peer, forwarded), proxies) == expected  # type: ignore[arg-type]
+
+
+def test_api_schema_names_are_unique_and_readable() -> None:
+    """Two response models with the same class name get module-qualified names in OpenAPI
+    (e.g. app__modules__x__StageOut), which breaks the generated frontend types."""
+    names = create_app().openapi()["components"]["schemas"].keys()
+    qualified = [n for n in names if "__" in n and not n.startswith("Body_")]
+    assert qualified == []

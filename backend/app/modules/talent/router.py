@@ -29,6 +29,7 @@ from app.modules.talent.schemas import (
     CandidateCreateIn,
     CandidateOut,
     CandidatePageOut,
+    CandidateSkillOut,
     CandidateSummaryOut,
     CandidateUpdateIn,
     ConsentIn,
@@ -42,7 +43,6 @@ from app.modules.talent.schemas import (
     ResumePreviewOut,
     ResumeUploadOut,
     RevealIn,
-    SkillOut,
     Source,
     SourceIn,
     SourceOut,
@@ -87,8 +87,8 @@ def candidate_out(db: DbDep, principal: Principal, c: Candidate, access: Access 
         owner_name=names.get(c.owner_recruiter_id) if c.owner_recruiter_id else None,
         do_not_contact=c.do_not_contact, last_verified_at=c.last_verified_at, created_at=c.created_at,
         updated_at=c.updated_at, version=c.version,
-        skills=sorted((SkillOut(skill_id=s.skill_id, name=s.skill.name, category=s.skill.category, years=s.years)
-                       for s in c.skills), key=lambda s: s.name.lower()),
+        skills=sorted((CandidateSkillOut(skill_id=s.skill_id, name=s.skill.name, category=s.skill.category,
+                                         years=s.years) for s in c.skills), key=lambda s: s.name.lower()),
         employments=[EmploymentOut(employer=e.employer, title=e.title, start_date=e.start_date, end_date=e.end_date,
                                    summary=e.summary) for e in c.employments],
         educations=[EducationOut(degree=e.degree, specialisation=e.specialisation, institute=e.institute,
@@ -231,7 +231,6 @@ def upload_resume(candidate_id: uuid.UUID, actor: CanEdit, db: DbDep, storage: S
     data = file.file.read(_max_bytes() + 1)
     result = service.upload_resume(db, actor, candidate_id, storage, scanner, data=data, filename=file.filename,
                                    max_bytes=_max_bytes())
-    assert result.resume is not None
     return ResumeUploadOut(resume=_resume_out(db, result.resume), text_found=bool(result.text),
                            suggestions=_suggestions(result.suggestions))
 

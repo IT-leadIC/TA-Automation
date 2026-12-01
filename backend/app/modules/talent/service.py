@@ -317,18 +317,24 @@ def search(db: DbSession, f: SearchFilters, *, limit: int, offset: int) -> tuple
 
 # --- resumes -------------------------------------------------------------------------------
 @dataclass(frozen=True, slots=True)
+class ResumePreview:
+    text: str
+    suggestions: normalise.ContactSuggestions
+
+
+@dataclass(frozen=True, slots=True)
 class ResumeResult:
-    resume: CandidateResume | None
+    resume: CandidateResume
     text: str
     suggestions: normalise.ContactSuggestions
 
 
 def preview_resume(db: DbSession, scanner: Scanner, *, data: bytes, filename: str | None,
-                   max_bytes: int) -> ResumeResult:
+                   max_bytes: int) -> ResumePreview:
     """Check and read a resume WITHOUT storing it (to pre-fill a new candidate form)."""
     checked = files.check_upload(scanner, data=data, max_bytes=max_bytes)
     content = extract_text(data, checked.detected.media_type)
-    return ResumeResult(None, content, normalise.suggest_contacts(content))
+    return ResumePreview(content, normalise.suggest_contacts(content))
 
 
 def upload_resume(db: DbSession, actor: Principal, candidate_id: uuid.UUID, storage: Storage, scanner: Scanner, *,

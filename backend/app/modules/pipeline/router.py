@@ -17,8 +17,8 @@ from app.modules.pipeline.schemas import (
     ApplicationOut,
     MoveIn,
     PipelineCandidateOut,
+    PipelineStageOut,
     StageHistoryOut,
-    StageOut,
     application_stage,
 )
 from app.modules.requirements.service import user_names
@@ -48,7 +48,7 @@ def _applications_out(db: DbDep, apps: list[CandidateApplication]) -> list[Appli
 
 
 @router.get("/pipeline/stages")
-def list_stages(_: CurrentPrincipal, db: DbDep) -> list[StageOut]:
+def list_stages(_: CurrentPrincipal, db: DbDep) -> list[PipelineStageOut]:
     return [application_stage(s) for s in service.stages(db)]
 
 

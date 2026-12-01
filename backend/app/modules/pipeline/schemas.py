@@ -12,15 +12,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.modules.pipeline.models import PipelineStage
 
 
-class StageOut(BaseModel):
+class PipelineStageOut(BaseModel):
     code: str
     name: str
     category: str
     requires_permission: str | None
 
 
-def application_stage(s: PipelineStage) -> StageOut:
-    return StageOut(code=s.code, name=s.name, category=s.category, requires_permission=s.required_permission)
+def application_stage(s: PipelineStage) -> PipelineStageOut:
+    return PipelineStageOut(code=s.code, name=s.name, category=s.category, requires_permission=s.required_permission)
 
 
 class AddCandidateIn(BaseModel):
@@ -50,7 +50,7 @@ class PipelineCandidateOut(BaseModel):
 class ApplicationOut(BaseModel):
     id: uuid.UUID
     candidate: PipelineCandidateOut
-    stage: StageOut
+    stage: PipelineStageOut
     recruiter_name: str | None
     origin: str
     match_score: Decimal | None
@@ -66,7 +66,7 @@ class CandidateApplicationOut(BaseModel):
     client_name: str
     requirement_status: str
     requirement_visible: bool
-    stage: StageOut
+    stage: PipelineStageOut
     recruiter_name: str | None
     origin: str
     stage_changed_at: datetime

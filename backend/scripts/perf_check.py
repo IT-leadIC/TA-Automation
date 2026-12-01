@@ -175,7 +175,8 @@ def measure(ids: dict[str, str]) -> list[tuple[str, float, int]]:
 
 def _annotate_error(message: str) -> None:
     """Make a failure readable as a CI annotation (GitHub workflow command)."""
-    print("::error title=performance check::" + message.replace("%", "%25").replace(chr(13), "").replace(chr(10), "%0A"))
+    safe = message.replace("%", "%25").replace(chr(13), "").replace(chr(10), "%0A")
+    print("::error title=performance check::" + safe)
 
 
 def main() -> int:

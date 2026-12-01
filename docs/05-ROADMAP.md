@@ -148,7 +148,7 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Failed sends retry three times with back-off; a send interrupted mid-way is marked failed for a person to check (never sent twice).
 - ☑ Screens: messages on the candidate profile with a composer; Messages (my messages, approvals); Account → My mailbox; Administration → Message templates and sending rules.
 - ☑ Tests: placeholders, invites, reply parsing, opt-out wording, quiet hours (unit); sending, checks, approvals, mailboxes, replies, invites, manual logs, AI drafts (integration); messages, approvals, mailbox (frontend).
-- Not covered yet: WhatsApp Business API (needs Meta verification and approved templates, docs/03 item 7); bulk sending to many candidates arrives with the pipeline board (Phase 9), with manager approval and a batch cap; in-app notifications of replies come in Phase 10.
+- Not covered yet: WhatsApp Business API (needs Meta verification and approved templates, docs/03 item 7); bulk sending to many candidates arrives with the pipeline board (Phase 9), with manager approval and a batch cap; in-app notifications of replies (done in Phase 10).
 
 ### Phase 9 – Pipeline and hiring (☑ code complete 2026-12-01, branch `phase-9-pipeline`)
 - ☑ Application view (drawer on the pipeline and approvals pages): screening, client, interviews, offer and stage history for one candidate on one requirement.
@@ -160,7 +160,17 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Board view of the pipeline; select several candidates to move them together or to email them (bulk email always waits for a manager, who approves the batch; candidates who cannot be contacted are left out).
 - ☑ Dashboard: upcoming interviews.
 - ☑ Tests: the full journey from screening to joined (integration), approval rules, bulk actions; approvals and the application view (frontend).
-- Not covered yet: interviewer self-service links for client interviewers (feedback is entered by the recruiter); drag-and-drop on the board; reminders for pending feedback and joining dates (Phase 10).
+- Not covered yet: interviewer self-service links for client interviewers (feedback is entered by the recruiter); drag-and-drop on the board; reminders for pending feedback and joining dates (done in Phase 10).
 
-### Phases 10–15
+### Phase 10 – Notifications and automation (☑ code complete 2026-12-01, branch `phase-10-notifications`)
+- ☑ In-app notifications: bell with unread count in the header, a Notifications page (all / unread, mark read), and links that open the exact requirement or candidate application.
+- ☑ The 12 kinds of specification section 15: new job assignments; sourcing progress (import finished, with counts); duplicate review (daily); candidates awaiting action (replies, and candidates idle at a recruiter step); manager approval (requests and decisions for shortlists, submissions, offers and messages); interview scheduling (added, moved, cancelled, reminder before it starts); interview feedback pending; client feedback (answers and overdue answers); offer follow-up (unanswered offers, accepted or declined); joining confirmation (joining date close or passed, joined or not); requirement deadline (close or passed); integration failure (email not sent, mailbox not read).
+- ☑ Approved email (ADR-022): the administrator switches each kind on or off and approves which may be emailed; each person chooses in-app and email for themselves; emails go through the system mailer with a link back, never contact details or CTC.
+- ☑ Reminder scan every 15 minutes with administrator-set timings (hours before an interview, feedback after, client and offer follow-up after, joining and deadline warnings, idle days). Each reminder is sent once per situation; a moved interview or changed deadline gets a fresh one.
+- ☑ Automation: before each interview, a reminder email for the candidate is prepared in the recruiter's Messages drafts (can be switched off). Sending stays with the recruiter and the approval rules.
+- ☑ Read notifications are removed after 90 days.
+- ☑ Tests: events reach the right people and never the person who acted, choices and settings, email once, reminder idempotency (integration); catalogue and settings (unit); bell, choices and admin rules (frontend).
+- Not covered yet: WhatsApp or SMS notifications for staff; a weekly email digest; automatic sending of candidate reminders (deliberately not done: outreach stays approved by a person).
+
+### Phases 11–15
 Detailed checklists are written at the start of each phase and appended here.

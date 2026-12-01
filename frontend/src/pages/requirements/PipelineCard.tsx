@@ -7,7 +7,7 @@ import { notifications } from "@mantine/notifications";
 import { IconAlertCircle, IconChevronDown, IconPlus } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api, type Schemas } from "../../api/client";
 import { type Application, candidateKeys, type PipelineStage, type Requirement, useStages } from "../../api/queries";
 import { can, useMe } from "../../auth/session";
@@ -95,7 +95,14 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
   const { data: me } = useMe();
   const stages = useStages();
   const [view, setView] = useState<"open" | "all" | "board">("open");
-  const [openApp, setOpenApp] = useState<string | null>(null);
+  // The open application lives in the address (?application=…), so notifications can link straight to it.
+  const [params, setParams] = useSearchParams();
+  const openApp = params.get("application");
+  const setOpenApp = (id: string | null) => setParams((p) => {
+    const next = new URLSearchParams(p);
+    if (id) next.set("application", id); else next.delete("application");
+    return next;
+  }, { replace: true });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState<{ app: Application; stage: PipelineStage } | null>(null);

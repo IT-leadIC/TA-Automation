@@ -514,11 +514,14 @@ erDiagram
   notifications {
     uuid id PK
     uuid user_id FK
-    text type
+    text type "12 kinds, spec section 15"
     text title
+    text body
     text link
-    jsonb payload
+    text dedupe_key "unique per user"
+    bool in_app
     timestamptz read_at
+    text email_state "none|pending|sent|failed"
   }
   ai_analysis_results {
     uuid id PK

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
-from app.modules.identity.permissions import Role as RoleCode
+RoleName = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{2,29}$")]  # built-in or custom role code
 
 
 class _In(BaseModel):
@@ -94,12 +94,12 @@ class UserOut(BaseModel):
 class UserCreateIn(_In):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=200)
-    roles: list[RoleCode] = Field(min_length=1)
+    roles: list[RoleName] = Field(min_length=1)
 
 
 class UserUpdateIn(_In):
     full_name: str | None = Field(None, min_length=2, max_length=200)
-    roles: list[RoleCode] | None = Field(None, min_length=1)
+    roles: list[RoleName] | None = Field(None, min_length=1)
     is_active: bool | None = None
 
 

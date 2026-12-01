@@ -48,14 +48,14 @@ def list_users(_: CanViewUsers, db: DbDep) -> list[UserOut]:
 def create_user(body: UserCreateIn, actor: CanManageUsers, db: DbDep, settings: SettingsDep,
                 mailer: MailerDep) -> UserOut:
     user = service.create_user(db, settings, mailer, actor, email=body.email, full_name=body.full_name,
-                               role_codes=[r.value for r in body.roles])
+                               role_codes=list(body.roles))
     return _user_out(user)
 
 
 @router.patch("/users/{user_id}")
 def update_user(user_id: uuid.UUID, body: UserUpdateIn, actor: CanManageUsers, db: DbDep) -> UserOut:
     user = service.update_user(db, actor, user_id, full_name=body.full_name,
-                               role_codes=[r.value for r in body.roles] if body.roles is not None else None,
+                               role_codes=list(body.roles) if body.roles is not None else None,
                                is_active=body.is_active)
     return _user_out(user)
 

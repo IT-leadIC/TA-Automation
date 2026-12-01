@@ -74,7 +74,7 @@ TABLES = (
     "candidate_merge_history, ai_analysis_results, scoring_profiles, import_rows, import_batches, sourcing_runs, "
     "integration_configurations, communications, communication_templates, mailboxes, joining_records, offers, "
     "interview_feedback, interviews, client_submissions, approval_requests, candidate_screenings, notifications, "
-    "notification_preferences"
+    "notification_preferences, data_subject_requests"
 )
 SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 

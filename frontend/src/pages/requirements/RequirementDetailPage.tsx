@@ -16,6 +16,7 @@ import { AssignmentsCard } from "./AssignmentsCard";
 import { DocumentsCard } from "./DocumentsCard";
 import { MatchesCard } from "./MatchesCard";
 import { PipelineCard } from "./PipelineCard";
+import { SourcingCard } from "./SourcingCard";
 import { StatusActions } from "./RequirementActions";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -147,6 +148,7 @@ export function RequirementDetailPage() {
             </Card>
             {r.status !== "draft" && <PipelineCard requirement={r} />}
             {(r.status === "active" || r.status === "on_hold") && can(me, "candidate.view") && <MatchesCard requirement={r} />}
+            {(r.status === "active" || r.status === "on_hold") && can(me, "sourcing.run") && <SourcingCard requirement={r} />}
             <SkillsCard r={r} />
             <Card withBorder padding="lg">
               <Title order={2} size="h5" mb="sm">Job description</Title>

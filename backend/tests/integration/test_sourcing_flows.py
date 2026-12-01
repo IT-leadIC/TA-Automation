@@ -128,7 +128,7 @@ def test_spreadsheet_import_creates_attaches_flags_and_rejects(client: TestClien
                                                    CandidateSource.source == "naukri")).one()
     assert str(src.import_batch_id) == batch["id"]
     pipeline = client.get(f"/api/v1/requirements/{req['id']}/applications").json()
-    assert any(a["candidate_id"] == str(kiran.id) and a["origin"] == "sourced" for a in pipeline["items"])
+    assert any(a["candidate_id"] == str(kiran.id) and a["origin"] == "sourced" for a in pipeline)
 
     # The mapping is remembered for the next Naukri file.
     again = client.post("/api/v1/imports/spreadsheet", data={"source": "naukri"},

@@ -32,6 +32,10 @@ const clientDetail = () => import("./pages/clients/ClientDetailPage");
 const users = () => import("./pages/admin/UsersPage");
 const audit = () => import("./pages/admin/AuditPage");
 const aiSettings = () => import("./pages/admin/AISettingsPage");
+const integrations = () => import("./pages/admin/IntegrationsPage");
+const imports = () => import("./pages/imports/ImportsPage");
+const importNew = () => import("./pages/imports/ImportNewPage");
+const importDetail = () => import("./pages/imports/ImportPage");
 const duplicates = () => import("./pages/duplicates/DuplicatesPage");
 const duplicateCase = () => import("./pages/duplicates/DuplicateCasePage");
 
@@ -64,10 +68,14 @@ export const routes: RouteObject[] = [
       { path: "candidates/:candidateId/edit", element: guard("candidate.edit", page(candidateForm, "CandidateFormPage")) },
       { path: "duplicates", element: guard("duplicate.review", page(duplicates, "DuplicatesPage")) },
       { path: "duplicates/:caseId", element: guard("duplicate.review", page(duplicateCase, "DuplicateCasePage")) },
+      { path: "imports", element: guard("sourcing.run", page(imports, "ImportsPage")) },
+      { path: "imports/new", element: guard("sourcing.run", page(importNew, "ImportNewPage")) },
+      { path: "imports/:importId", element: guard("sourcing.run", page(importDetail, "ImportPage")) },
       { path: "clients", element: guard("client.view", page(clients, "ClientsPage")) },
       { path: "clients/:clientId", element: guard("client.view", page(clientDetail, "ClientDetailPage")) },
       { path: "admin/users", element: guard("user.view", page(users, "UsersPage")) },
       { path: "admin/audit", element: guard("audit.view", page(audit, "AuditPage")) },
+      { path: "admin/integrations", element: guard("integration.manage", page(integrations, "IntegrationsPage")) },
       { path: "admin/ai", element: guard("ai.manage", page(aiSettings, "AISettingsPage")) },
       { path: "*", element: <NotFoundPage /> },
     ],

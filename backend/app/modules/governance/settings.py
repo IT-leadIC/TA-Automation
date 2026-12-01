@@ -15,7 +15,7 @@ KEY = "security"
 class SecuritySettings(BaseModel):
     mfa_for_everyone: bool = False  # admins and managers always need it; this adds every other role
     dsr_due_days: int = Field(30, ge=1, le=90)  # target time to answer a data-subject request
-    retention_enabled: bool = False  # off until LeadIC confirms the period (Q7)
+    retention_enabled: bool = False  # LeadIC keeps data without a time limit (ADR-026); reply window 30 days
     retention_inactive_months: int = Field(24, ge=6, le=120)
     retention_grace_days: int = Field(30, ge=7, le=180)
 

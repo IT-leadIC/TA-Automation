@@ -52,7 +52,7 @@ export function SecurityPage() {
               <NumberInput label="Wait for an answer (days)" min={7} max={180} value={value.retention_grace_days ?? 30}
                 onChange={(v) => set({ retention_grace_days: num(v, 30) })} />
             </SimpleGrid>
-            <Text size="xs" c="dimmed">LeadIC should confirm the period with its legal adviser (open question Q7). Until then retention stays off.</Text>
+            <Text size="xs" c="dimmed">LeadIC decided on no retention period (candidate data is kept); if candidates are asked to renew, they have 1 month to reply. Retention stays off.</Text>
           </Stack>
           <Group justify="flex-end" mt="md"><Button disabled={!form} loading={save.isPending} onClick={() => save.mutate()}>Save</Button></Group>
         </Card>

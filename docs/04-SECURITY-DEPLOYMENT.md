@@ -14,7 +14,7 @@ Status: **Phase 1 draft**
 | Input handling | Pydantic validation on every request; SQLAlchemy parameterised queries; file uploads validated by magic bytes, size-limited, **ClamAV-scanned**, stored under random keys outside the web root, served only through an authorised download endpoint with `Content-Disposition: attachment`. |
 | Secrets | `.env` (permissions 600) or Docker secrets; integration secrets encrypted with AES-256-GCM under a key not stored in the database. Nothing is hard-coded; `.env.example` contains no real values. |
 | Encryption in transit | HTTPS everywhere via Caddy (company certificate or internal CA); TLS to all external APIs. Containers talk over an internal Docker network. |
-| Encryption at rest | Server disk encryption (LUKS on Linux / BitLocker on Windows) for the database and document volumes; **backups encrypted** (age/GPG) before leaving the server. |
+| Encryption at rest | Server disk encryption (LUKS) for the database and document volumes; **backups encrypted** (age/GPG) before leaving the server. |
 | Audit | `audit_logs` for logins, permission changes, candidate views of masked data, exports, merges/unmerges, approvals, messages sent, setting changes, retention runs. Admin-viewable and exportable; it cannot be edited through the application. |
 | Logging | Structured JSON logs with correlation IDs; PII and secrets redacted by a logging filter; 90-day local rotation. |
 | Dependencies | Lock files; `pip-audit`, `npm audit`, `bandit` in CI; monthly patch window; container images pinned by digest. |
@@ -38,23 +38,19 @@ Platform terms: Naukri, LinkedIn and Weekday data are stored and reused only wit
 
 ## 3. Deployment architecture
 
-**Production host (decided, ADR-013):** LeadIC's internal **Windows Server**, running a dedicated **Ubuntu Server 24.04 LTS VM on Hyper-V**. The VM runs Docker Engine + Compose plugin. The sizes below are for the VM.
+**Production host (decided, ADR-025):** a **dedicated Linux server** (Ubuntu Server 24.04 LTS recommended) with Docker Engine + Compose plugin, provided by LeadIC after the portal is complete.
 
 | Size | vCPU | RAM | Disk |
 |---|---|---|---|
 | Minimum | 4 | 16 GB | 250 GB SSD |
 | Recommended | 8 | 32 GB | 500 GB NVMe + separate backup disk/NAS |
 
-(The local embedding model and OCR are the main CPU/RAM consumers.)
-
-Why a Hyper-V VM rather than containers directly on Windows Server: Docker Desktop **does not support Windows Server** (and its licence is free only for businesses under 250 employees **and** under US$10M revenue), and the stack uses Linux images. Docker Engine inside an Ubuntu VM has no licence restriction and reuses the `leadic-operations` runbooks.
-
-Windows Server host responsibilities:
-- **BitLocker** on the host volumes that hold the VM disks; the VM's data disk is also LUKS-encrypted (the key is unlocked at boot from a sealed key file, or by an admin after reboot; decided in Phase 14).
-- VM set to **automatic start** with the host; Windows Update maintenance windows coordinated with the app's backup schedule.
-- Hyper-V **checkpoints are not backups**. Application-consistent backups are taken inside the VM (§4). A host-level VM export can be kept as an extra layer.
-- Host firewall forwards only 443/80 from the LAN to the VM (or the VM gets its own LAN IP on an external virtual switch).
-- Development uses Docker Desktop (WSL2) on the Windows 11 dev PC. The same images run in the VM.
+Host responsibilities:
+- **LUKS** disk encryption for the system and data disks (the passphrase is in the sealed secrets).
+- Automatic start of Docker and the stack after a reboot (`restart: unless-stopped` in Compose).
+- Firewall: only 443/80 from the office LAN and VPN; SSH from the IT network only.
+- Unattended security updates; maintenance windows outside the 01:30 backup.
+- Development uses Docker Desktop (WSL2) on the Windows 11 dev PC. The same images run on the server.
 
 ### Containers
 

@@ -26,7 +26,7 @@ For: LeadIC Recruit administrators. Everything here is under **Administration** 
 **Security**
 - *Require two-step verification for everyone*: recruiters and custom roles set it up at their next sign-in.
 - *Answer data requests within (days)*: the due date for candidates' privacy requests (default 30).
-- *Retention*: how long inactive candidates are kept and how long they have to answer. Keep it **off until LeadIC's legal adviser confirms the period** (Q7).
+- *Retention*: **off**. LeadIC keeps candidate data without a time limit (ADR-026). If you ever ask old candidates whether to stay, they have 1 month to reply. Candidates can still ask for their data to be deleted at any time (§4).
 
 **Audit log**
 - Every sign-in, permission change, export, merge, approval, message and setting change, with who and when. Filter by action (for example `candidate.` or `auth.`).

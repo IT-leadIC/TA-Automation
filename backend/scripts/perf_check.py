@@ -173,7 +173,27 @@ def measure(ids: dict[str, str]) -> list[tuple[str, float, int]]:
     return out
 
 
+def _annotate_error(message: str) -> None:
+    """Make a failure readable as a CI annotation (GitHub workflow command)."""
+    print("::error title=performance check::" + message.replace("%", "%25").replace("", "").replace("
+", "%0A"))
+
+
 def main() -> int:
+    try:
+        return _main()
+    except SystemExit as exc:
+        if isinstance(exc.code, str):
+            _annotate_error(exc.code)
+        raise
+    except Exception as exc:
+        import traceback
+
+        _annotate_error("".join(traceback.format_exception(exc))[-3000:])
+        raise
+
+
+def _main() -> int:
     _guard()
     with DbSession(get_engine()) as db:
         ids = seed(db)

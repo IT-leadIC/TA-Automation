@@ -73,4 +73,5 @@ Q1–Q4 were answered on 2026-11-30 (see **Answers received**). Q12–Q13 are fo
 | Q7 | **No retention period**; when candidates are asked to renew, **1 month** to reply | 2026-12-01 | ADR-026: retention stays off; reply window 30 days |
 | Secrets | Sealed copies of the secrets held by **IT** and the **Super admin** | 2026-12-01 | docs/08 §4 |
 | Q4 (key) | LeadIC will generate the Anthropic API key if and when AI is wanted | 2026-12-01 | Until then `AI_PROVIDER=mock`; the key goes straight into the server's `.env` (docs/03 §6) |
+| Q12 (server) | Linux server: Intel Core i5, 16 GB RAM, 1 TB disk (more if needed); address `ta.leadic.portal`; backups on a second disk (recommended) | 2026-12-01 | docs/08 §1a: settings for this server |
 | Q13 | Email is **GoDaddy's own email on LeadIC's domain** (not Microsoft 365), read over **IMAP**; **every recruiter** sends from **their own mailbox** | 2026-12-01 | ADR-020 confirmed: each recruiter connects their GoDaddy mailbox (SMTP + IMAP, app password stored encrypted) under Messages; the company mailbox stays only as a fallback. No Microsoft Graph connector |

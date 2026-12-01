@@ -3645,10 +3645,447 @@
           }
         }
       }
+    },
+    "/api/v1/requirements/{requirement_id}/matches": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Matches",
+        "operationId": "matches_api_v1_requirements__requirement_id__matches_get",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requirements/{requirement_id}/matches/{candidate_id}/explain": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Explain",
+        "operationId": "explain_api_v1_requirements__requirement_id__matches__candidate_id__explain_post",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requirements/{requirement_id}/ai/parse-jd": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Parse Jd",
+        "operationId": "parse_jd_api_v1_requirements__requirement_id__ai_parse_jd_post",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JdSuggestionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/candidates/{candidate_id}/ai/parse-resume": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Parse Resume",
+        "operationId": "parse_resume_api_v1_candidates__candidate_id__ai_parse_resume_post",
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeSuggestionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ai/settings": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Ai Settings",
+        "operationId": "get_ai_settings_api_v1_admin_ai_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Put Ai Settings",
+        "operationId": "put_ai_settings_api_v1_admin_ai_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AISettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ai/usage": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Ai Usage",
+        "operationId": "ai_usage_api_v1_admin_ai_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Ai Usage Api V1 Admin Ai Usage Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/scoring-profile": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Weights",
+        "operationId": "get_weights_api_v1_admin_scoring_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Put Weights",
+        "operationId": "put_weights_api_v1_admin_scoring_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightsIO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AIMeta": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "live": {
+            "type": "boolean",
+            "title": "Live"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "cost_usd": {
+            "type": "string",
+            "title": "Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "live",
+          "prompt_version",
+          "cost_usd"
+        ],
+        "title": "AIMeta"
+      },
+      "AISettingsIn": {
+        "properties": {
+          "monthly_budget_usd": {
+            "type": "number",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Monthly Budget Usd"
+          },
+          "tasks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TaskSettingsIO"
+            },
+            "type": "object",
+            "title": "Tasks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "monthly_budget_usd",
+          "tasks"
+        ],
+        "title": "AISettingsIn"
+      },
+      "AISettingsOut": {
+        "properties": {
+          "monthly_budget_usd": {
+            "type": "number",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Monthly Budget Usd"
+          },
+          "tasks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TaskSettingsIO"
+            },
+            "type": "object",
+            "title": "Tasks"
+          },
+          "live_provider": {
+            "type": "boolean",
+            "title": "Live Provider"
+          },
+          "models": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "spent_this_month_usd": {
+            "type": "number",
+            "title": "Spent This Month Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "monthly_budget_usd",
+          "tasks",
+          "live_provider",
+          "models",
+          "spent_this_month_usd"
+        ],
+        "title": "AISettingsOut"
+      },
       "AccessOut": {
         "properties": {
           "contact": {
@@ -6023,6 +6460,44 @@
         ],
         "title": "ClientUpdateIn"
       },
+      "ComponentOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "included": {
+            "type": "boolean",
+            "title": "Included"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "weight",
+          "score",
+          "included",
+          "detail"
+        ],
+        "title": "ComponentOut"
+      },
       "ConsentIn": {
         "properties": {
           "purpose": {
@@ -6565,6 +7040,56 @@
         ],
         "title": "EducationIn"
       },
+      "EducationItem": {
+        "properties": {
+          "degree": {
+            "type": "string",
+            "title": "Degree"
+          },
+          "specialisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialisation"
+          },
+          "institute": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institute"
+          },
+          "grad_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grad Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "degree",
+          "specialisation",
+          "institute",
+          "grad_year"
+        ],
+        "title": "EducationItem"
+      },
       "EducationOut": {
         "properties": {
           "degree": {
@@ -6678,6 +7203,58 @@
         ],
         "title": "EmploymentIn"
       },
+      "EmploymentItem": {
+        "properties": {
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start",
+            "description": "YYYY-MM, or null"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End",
+            "description": "YYYY-MM, or null if current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "employer",
+          "title",
+          "start",
+          "end"
+        ],
+        "title": "EmploymentItem"
+      },
       "EmploymentOut": {
         "properties": {
           "employer": {
@@ -6740,6 +7317,48 @@
           "summary"
         ],
         "title": "EmploymentOut"
+      },
+      "ExplanationOut": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/AIMeta"
+          },
+          "recommendation": {
+            "type": "string",
+            "title": "Recommendation"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ai",
+          "recommendation",
+          "explanation",
+          "strengths",
+          "gaps",
+          "score"
+        ],
+        "title": "ExplanationOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -6809,6 +7428,231 @@
         ],
         "title": "HistoryOut"
       },
+      "JdExtraction": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "exp_min_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exp Min Years"
+          },
+          "exp_max_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exp Max Years"
+          },
+          "ctc_min_lakh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctc Min Lakh",
+            "description": "Annual CTC lower bound in lakh rupees, if stated"
+          },
+          "ctc_max_lakh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctc Max Lakh"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locations"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "onsite",
+                  "hybrid",
+                  "remote"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          },
+          "education": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Education"
+          },
+          "notice_max_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Max Days"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain",
+            "description": "One of the VLSI domains listed in the instructions, or null"
+          },
+          "subdomain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdomain",
+            "description": "One of the subdomains listed in the instructions, or null"
+          },
+          "mandatory_skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillMention"
+            },
+            "type": "array",
+            "title": "Mandatory Skills"
+          },
+          "preferred_skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillMention"
+            },
+            "type": "array",
+            "title": "Preferred Skills"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Two sentences describing the role, without company or person names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "exp_min_years",
+          "exp_max_years",
+          "ctc_min_lakh",
+          "ctc_max_lakh",
+          "locations",
+          "work_mode",
+          "education",
+          "notice_max_days",
+          "domain",
+          "subdomain",
+          "mandatory_skills",
+          "preferred_skills",
+          "summary"
+        ],
+        "title": "JdExtraction"
+      },
+      "JdSuggestionOut": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/AIMeta"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/JdExtraction"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/MappedSkillOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "unknown_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown Skills"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Id"
+          },
+          "subdomain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdomain Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ai",
+          "extraction",
+          "skills",
+          "unknown_skills",
+          "domain_id",
+          "subdomain_id"
+        ],
+        "title": "JdSuggestionOut"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -6830,6 +7674,197 @@
           "password"
         ],
         "title": "LoginIn"
+      },
+      "MappedSkillOut": {
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Skill Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "importance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Importance"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill_id",
+          "name",
+          "category",
+          "importance",
+          "years"
+        ],
+        "title": "MappedSkillOut"
+      },
+      "MatchListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MatchOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "considered": {
+            "type": "integer",
+            "title": "Considered"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "weights_version": {
+            "type": "integer",
+            "title": "Weights Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "considered",
+          "weights",
+          "weights_version"
+        ],
+        "title": "MatchListOut"
+      },
+      "MatchOut": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "current_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Title"
+          },
+          "current_employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Employer"
+          },
+          "current_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Location"
+          },
+          "total_exp_years": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Exp Years"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "availability": {
+            "type": "string",
+            "title": "Availability"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreOut"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/PastApplicationOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "code",
+          "full_name",
+          "current_title",
+          "current_employer",
+          "current_location",
+          "total_exp_years",
+          "notice_days",
+          "availability",
+          "score",
+          "flags",
+          "history"
+        ],
+        "title": "MatchOut"
       },
       "MeOut": {
         "properties": {
@@ -7294,6 +8329,45 @@
           "new_password"
         ],
         "title": "PasswordResetIn"
+      },
+      "PastApplicationOut": {
+        "properties": {
+          "requirement_code": {
+            "type": "string",
+            "title": "Requirement Code"
+          },
+          "requirement_title": {
+            "type": "string",
+            "title": "Requirement Title"
+          },
+          "client_name": {
+            "type": "string",
+            "title": "Client Name"
+          },
+          "stage_name": {
+            "type": "string",
+            "title": "Stage Name"
+          },
+          "stage_category": {
+            "type": "string",
+            "title": "Stage Category"
+          },
+          "when": {
+            "type": "string",
+            "format": "date-time",
+            "title": "When"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement_code",
+          "requirement_title",
+          "client_name",
+          "stage_name",
+          "stage_category",
+          "when"
+        ],
+        "title": "PastApplicationOut"
       },
       "PermissionOut": {
         "properties": {
@@ -8520,6 +9594,130 @@
         "title": "RequirementUpdateIn",
         "description": "Partial update: only the fields sent are changed. ``version`` detects edit conflicts."
       },
+      "ResumeExtraction": {
+        "properties": {
+          "current_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Title"
+          },
+          "current_employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Employer"
+          },
+          "total_exp_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Exp Years"
+          },
+          "relevant_exp_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Exp Years",
+            "description": "Years of VLSI/semiconductor experience"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "subdomain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdomain"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillYears"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "employments": {
+            "items": {
+              "$ref": "#/components/schemas/EmploymentItem"
+            },
+            "type": "array",
+            "title": "Employments"
+          },
+          "educations": {
+            "items": {
+              "$ref": "#/components/schemas/EducationItem"
+            },
+            "type": "array",
+            "title": "Educations"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Two or three sentences on the professional profile, no personal data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current_title",
+          "current_employer",
+          "total_exp_years",
+          "relevant_exp_years",
+          "domain",
+          "subdomain",
+          "skills",
+          "employments",
+          "educations",
+          "notice_days",
+          "summary"
+        ],
+        "title": "ResumeExtraction"
+      },
       "ResumeOut": {
         "properties": {
           "id": {
@@ -8604,6 +9802,64 @@
         ],
         "title": "ResumePreviewOut"
       },
+      "ResumeSuggestionOut": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/AIMeta"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/ResumeExtraction"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/MappedSkillOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "unknown_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown Skills"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Id"
+          },
+          "subdomain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdomain Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ai",
+          "extraction",
+          "skills",
+          "unknown_skills",
+          "domain_id",
+          "subdomain_id"
+        ],
+        "title": "ResumeSuggestionOut"
+      },
       "ResumeUploadOut": {
         "properties": {
           "resume": {
@@ -8680,6 +9936,67 @@
           "permissions"
         ],
         "title": "RoleOut"
+      },
+      "ScoreOut": {
+        "properties": {
+          "overall": {
+            "type": "number",
+            "title": "Overall"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentOut"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "matched_mandatory": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Mandatory"
+          },
+          "missing_mandatory": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Mandatory"
+          },
+          "matched_preferred": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Preferred"
+          },
+          "missing_preferred": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Preferred"
+          },
+          "short_on_years": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Short On Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overall",
+          "components",
+          "matched_mandatory",
+          "missing_mandatory",
+          "matched_preferred",
+          "missing_preferred",
+          "short_on_years"
+        ],
+        "title": "ScoreOut"
       },
       "SessionOut": {
         "properties": {
@@ -8778,6 +10095,34 @@
           "category"
         ],
         "title": "SkillIn"
+      },
+      "SkillMention": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Skill, tool, language, protocol or methodology as written, e.g. 'PrimeTime'"
+          },
+          "min_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Years",
+            "description": "Minimum years required, if stated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "min_years"
+        ],
+        "title": "SkillMention"
       },
       "SkillOut": {
         "properties": {
@@ -8903,6 +10248,32 @@
           "min_years"
         ],
         "title": "SkillReqOut"
+      },
+      "SkillYears": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "years"
+        ],
+        "title": "SkillYears"
       },
       "SourceIn": {
         "properties": {
@@ -9219,6 +10590,30 @@
         ],
         "title": "SuggestionsOut"
       },
+      "TaskSettingsIO": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "effort": {
+            "type": "string",
+            "title": "Effort"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "model",
+          "effort"
+        ],
+        "title": "TaskSettingsIO"
+      },
       "UploadOut": {
         "properties": {
           "document": {
@@ -9428,6 +10823,53 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeightsIO": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weights"
+        ],
+        "title": "WeightsIO"
+      },
+      "WeightsOut": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Labels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weights",
+          "version",
+          "labels"
+        ],
+        "title": "WeightsOut"
       }
     }
   }

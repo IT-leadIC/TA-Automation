@@ -14,6 +14,7 @@ import { formatDateTime } from "../../lib/format";
 import { ctcRange, EMPLOYMENT, experienceRange, num, SKILL_CATEGORY, STATUS, WORK_MODE } from "../../lib/labels";
 import { AssignmentsCard } from "./AssignmentsCard";
 import { DocumentsCard } from "./DocumentsCard";
+import { MatchesCard } from "./MatchesCard";
 import { PipelineCard } from "./PipelineCard";
 import { StatusActions } from "./RequirementActions";
 
@@ -145,6 +146,7 @@ export function RequirementDetailPage() {
               </SimpleGrid>
             </Card>
             {r.status !== "draft" && <PipelineCard requirement={r} />}
+            {(r.status === "active" || r.status === "on_hold") && can(me, "candidate.view") && <MatchesCard requirement={r} />}
             <SkillsCard r={r} />
             <Card withBorder padding="lg">
               <Title order={2} size="h5" mb="sm">Job description</Title>

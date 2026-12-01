@@ -108,5 +108,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - Tuning: thresholds and weights are first estimates. Once reviewers have decided ~200 cases, compare "kept separate" against "merged" per signal and adjust (`backend/app/modules/dedupe/compare.py`).
 - Not covered yet: bulk imports (Phase 7) will attach exact email/LinkedIn matches to the existing profile automatically (ADR-009); manual entry is already blocked on them.
 
-### Phases 6–15
+### Phase 6 – AI engine (☑ code complete 2026-12-01, branch `phase-6-ai`)
+- ☑ Provider layer: one interface, a Claude provider (official `anthropic` SDK, structured JSON output validated against Pydantic models, refusal fallbacks on, typed error handling) and a deterministic mock provider used in tests and whenever live AI is off. Live calls need `AI_PROVIDER=anthropic`, an API key, and the task switched on.
+- ☑ Privacy before every external call: personal details removed (names, emails, phones, URLs, addresses/PIN codes, CTC figures, date of birth, gender, marital status, religion, caste, photos); only job-related text is sent. Every call is recorded (task, model, prompt version, hash of input, tokens, cost, time; never the raw text).
+- ☑ Admin AI settings: per-task on/off, model and effort; monthly budget cap with refusal once reached; usage and cost so far this month.
+- ☑ JD parsing: from the requirement's JD text, suggest title, experience, CTC, locations, education, notice period, domain/subdomain and mandatory/preferred skills mapped to the shared skill list (unknown skills listed separately). The manager reviews and applies; nothing is applied automatically.
+- ☑ Resume parsing: from the candidate's current resume, suggest title, employer, experience, domain, skills with years, employment and education history. The recruiter reviews and applies.
+- ☑ Explainable scoring (deterministic, ADR-007): admin-configurable weights (default mandatory skills 40, relevant experience 25, VLSI domain 15, tools 10, preferred skills 10); per-component scores, matched and missing skills; a component with nothing to compare is left out rather than scored zero.
+- ☑ Rediscovery: for a live requirement, search the whole talent database first, score every plausible candidate, rank the top 50, and show previous requirements/clients/outcomes plus warnings (do not contact, not looking, notice too long, details not verified in 6 months, previously declined an offer). A recruiter adds chosen candidates to the pipeline; the score is stored on the application.
+- ☑ Match explanation: on request, the AI writes a short explanation and a recommendation (strong review / review / weak match; never "reject") from the redacted comparison facts.
+- ⏸ Deferred to 6b: semantic (embedding) search. Its default weight is 0, and the embedding model's CPU/RAM needs depend on the server (Q12).
+- ☑ Tests: redaction, scoring maths, schema strictness, provider error handling with recorded responses, rediscovery and settings (integration), frontend.
+- Where to find it: requirement page → "Matches in the LeadIC database" (scores, warnings, Explain, Add); requirement and candidate edit forms → "Suggest from JD" / "Suggest from resume"; Administration → AI and matching.
+- Turning live AI on: set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in the server environment, restart, then check the budget on the AI and matching page. Without them, built-in rules are used and nothing leaves the server.
+
+### Phases 7–15
 Detailed checklists are written at the start of each phase and appended here.

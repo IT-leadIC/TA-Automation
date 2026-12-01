@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from decimal import Decimal
 
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
@@ -65,8 +66,12 @@ def add_to_requirement(db: DbSession, actor: Principal, requirement_id: uuid.UUI
         lead = next((a for a in current if a.is_lead), current[0] if current else None)
         recruiter_id = lead.recruiter_id if lead else actor.user_id
     first = _stage(db, FIRST_STAGE)
+    from app.modules.matching.service import score_pair  # deferred: matching imports pipeline models
+
+    match, _profile = score_pair(db, req, candidate)
     app = CandidateApplication(candidate_id=candidate.id, requirement_id=req.id, stage_id=first.id,
-                               recruiter_id=recruiter_id, origin=origin, created_by=actor.user_id)
+                               recruiter_id=recruiter_id, origin=origin, created_by=actor.user_id,
+                               match_score=Decimal(str(match.overall)))
     db.add(app)
     try:
         db.flush()

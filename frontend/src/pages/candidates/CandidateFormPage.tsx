@@ -10,6 +10,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api, apiUpload, type Schemas } from "../../api/client";
 import { type Candidate, candidateKeys, useDomains } from "../../api/queries";
+import { AISuggestButton, SkillChips, type SuggestionRow } from "../../components/AISuggestions";
 import { ErrorState, errorMessage } from "../../components/ErrorState";
 import { AVAILABILITY, num, options, SOURCE } from "../../lib/labels";
 import {
@@ -226,6 +227,19 @@ function FormBody({ existing }: { existing?: Candidate }) {
           </Alert>
         )}
 
+        {existing && (
+          <Group justify="space-between" wrap="wrap">
+            <Text size="sm" c="dimmed">
+              Read the current resume and suggest profile details. Contact details are removed before it is read.
+            </Text>
+            <AISuggestButton<Schemas["ResumeSuggestionOut"]>
+              label="Suggest from resume"
+              path={`/candidates/${existing.id}/ai/parse-resume`}
+              rows={(s) => resumeRows(s, form, domains.data ?? [])}
+              onApply={(s, keep) => setForm((f) => applyResume(f, s, keep))} />
+          </Group>
+        )}
+
         <Card withBorder padding="lg">
           <Title order={2} size="h5" mb="md">Contact</Title>
           {contactLocked && (
@@ -382,4 +396,72 @@ export function CandidateFormPage() {
   if (existing.isPending) return <>{header}<Skeleton h={400} /></>;
   if (existing.error) return <ErrorState error={existing.error} onRetry={() => void existing.refetch()} />;
   return <>{header}<FormBody key={existing.data.version} existing={existing.data} /></>;
+}
+
+// --- AI suggestions from the resume --------------------------------------------------------------
+type ResumeSuggestion = Schemas["ResumeSuggestionOut"];
+type DomainOption = { id: string; name: string; subdomains: { id: string; name: string }[] };
+
+const monthToDate = (m: string | null) => (m && /^\d{4}-\d{2}$/.test(m) ? `${m}-01` : "");
+
+function resumeRows(s: ResumeSuggestion, f: Form, domains: DomainOption[]): SuggestionRow[] {
+  const e = s.extraction;
+  const rows: SuggestionRow[] = [];
+  const domainName = (id: string | null) => domains.flatMap((d) => [d, ...d.subdomains]).find((d) => d.id === id)?.name;
+  if (e.current_title) rows.push({ key: "title", label: "Current title", value: e.current_title, current: f.current_title });
+  if (e.current_employer) rows.push({ key: "employer", label: "Current employer", value: e.current_employer, current: f.current_employer });
+  if (e.total_exp_years !== null || e.relevant_exp_years !== null) {
+    rows.push({ key: "exp", label: "Experience (total / VLSI)", value: `${e.total_exp_years ?? "?"} / ${e.relevant_exp_years ?? "?"} yrs`,
+      current: f.total_exp_years !== null ? `${f.total_exp_years} / ${f.relevant_exp_years ?? "?"} yrs` : undefined });
+  }
+  if (s.domain_id) {
+    rows.push({ key: "domain", label: "VLSI domain", value: [domainName(s.domain_id), domainName(s.subdomain_id)].filter(Boolean).join(" · "),
+      current: domainName(f.domain_id) });
+  }
+  if (e.notice_days !== null) rows.push({ key: "notice", label: "Notice (days)", value: e.notice_days, current: f.notice_days });
+  if (s.skills.length) {
+    rows.push({ key: "skills", label: "Skills (added or years updated)", value: <SkillChips items={s.skills} />,
+      current: f.skills.length ? `${f.skills.length} already listed` : undefined });
+  }
+  if (e.employments.length) {
+    rows.push({ key: "employments", label: "Employment history", current: f.employments.length ? `${f.employments.length} entries` : undefined,
+      value: e.employments.map((x) => `${x.title ? `${x.title}, ` : ""}${x.employer} (${x.start ?? "?"} – ${x.end ?? "now"})`).join("; ") });
+  }
+  if (e.educations.length) {
+    rows.push({ key: "educations", label: "Education", current: f.educations.length ? `${f.educations.length} entries` : undefined,
+      value: e.educations.map((x) => [x.degree, x.specialisation, x.institute, x.grad_year].filter(Boolean).join(", ")).join("; ") });
+  }
+  if (e.summary) rows.push({ key: "summary", label: "Summary", value: e.summary, current: f.summary || undefined });
+  if (s.unknown_skills.length) {
+    rows.push({ key: "unknown", label: "Not in the skill list", value: s.unknown_skills.join(", "),
+      current: "A manager can add them to the skill list" });
+  }
+  return rows;
+}
+
+function applyResume(f: Form, s: ResumeSuggestion, keep: Set<string>): Form {
+  const e = s.extraction;
+  const next = { ...f };
+  if (keep.has("title") && e.current_title) next.current_title = e.current_title;
+  if (keep.has("employer") && e.current_employer) next.current_employer = e.current_employer;
+  if (keep.has("exp")) { next.total_exp_years = e.total_exp_years; next.relevant_exp_years = e.relevant_exp_years; }
+  if (keep.has("domain") && s.domain_id) { next.domain_id = s.domain_id; next.subdomain_id = s.subdomain_id; }
+  if (keep.has("notice")) next.notice_days = e.notice_days;
+  if (keep.has("skills")) {
+    const suggested = new Map(s.skills.map((x) => [x.skill_id, x]));
+    const kept = f.skills.map((x) => ({ ...x, years: x.years ?? suggested.get(x.skill_id)?.years ?? null }));
+    const have = new Set(f.skills.map((x) => x.skill_id));
+    next.skills = [...kept, ...s.skills.filter((x) => !have.has(x.skill_id))
+      .map((x) => ({ skill_id: x.skill_id, name: x.name, category: x.category, years: x.years }))];
+  }
+  if (keep.has("employments")) {
+    next.employments = e.employments.map((x) => ({ employer: x.employer, title: x.title ?? "", start_date: monthToDate(x.start),
+      end_date: monthToDate(x.end), summary: "" }));
+  }
+  if (keep.has("educations")) {
+    next.educations = e.educations.map((x) => ({ degree: x.degree, specialisation: x.specialisation ?? "",
+      institute: x.institute ?? "", grad_year: x.grad_year }));
+  }
+  if (keep.has("summary") && e.summary) next.summary = e.summary;
+  return next;
 }

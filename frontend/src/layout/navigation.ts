@@ -1,5 +1,5 @@
 import {
-  IconBriefcase, IconBuildingSkyscraper, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBriefcase, IconBuildingSkyscraper, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
@@ -27,6 +27,7 @@ export const NAV: NavSection[] = [
     items: [
       { label: "Users", to: "/admin/users", icon: IconUsers, permission: "user.view" },
       { label: "Audit log", to: "/admin/audit", icon: IconHistory, permission: "audit.view" },
+      { label: "AI and matching", to: "/admin/ai", icon: IconSparkles, permission: "ai.manage" },
     ],
   },
 ];

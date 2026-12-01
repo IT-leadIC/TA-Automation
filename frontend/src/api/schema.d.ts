@@ -1024,10 +1024,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/requirements/{requirement_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matches */
+        get: operations["matches_api_v1_requirements__requirement_id__matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requirements/{requirement_id}/matches/{candidate_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain */
+        post: operations["explain_api_v1_requirements__requirement_id__matches__candidate_id__explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requirements/{requirement_id}/ai/parse-jd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Jd */
+        post: operations["parse_jd_api_v1_requirements__requirement_id__ai_parse_jd_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/{candidate_id}/ai/parse-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Resume */
+        post: operations["parse_resume_api_v1_candidates__candidate_id__ai_parse_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ai Settings */
+        get: operations["get_ai_settings_api_v1_admin_ai_settings_get"];
+        /** Put Ai Settings */
+        put: operations["put_ai_settings_api_v1_admin_ai_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Usage */
+        get: operations["ai_usage_api_v1_admin_ai_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/scoring-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Weights */
+        get: operations["get_weights_api_v1_admin_scoring_profile_get"];
+        /** Put Weights */
+        put: operations["put_weights_api_v1_admin_scoring_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIMeta */
+        AIMeta: {
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Live */
+            live: boolean;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Cost Usd */
+            cost_usd: string;
+        };
+        /** AISettingsIn */
+        AISettingsIn: {
+            /** Monthly Budget Usd */
+            monthly_budget_usd: number;
+            /** Tasks */
+            tasks: {
+                [key: string]: components["schemas"]["TaskSettingsIO"];
+            };
+        };
+        /** AISettingsOut */
+        AISettingsOut: {
+            /** Monthly Budget Usd */
+            monthly_budget_usd: number;
+            /** Tasks */
+            tasks: {
+                [key: string]: components["schemas"]["TaskSettingsIO"];
+            };
+            /** Live Provider */
+            live_provider: boolean;
+            /** Models */
+            models: {
+                [key: string]: unknown;
+            }[];
+            /** Spent This Month Usd */
+            spent_this_month_usd: number;
+        };
         /** AccessOut */
         AccessOut: {
             /** Contact */
@@ -1680,6 +1840,21 @@ export interface components {
             /** Account Owner Id */
             account_owner_id?: string | null;
         };
+        /** ComponentOut */
+        ComponentOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Weight */
+            weight: number;
+            /** Score */
+            score: number;
+            /** Included */
+            included: boolean;
+            /** Detail */
+            detail: string;
+        };
         /** ConsentIn */
         ConsentIn: {
             /**
@@ -1859,6 +2034,17 @@ export interface components {
             /** Grad Year */
             grad_year?: number | null;
         };
+        /** EducationItem */
+        EducationItem: {
+            /** Degree */
+            degree: string;
+            /** Specialisation */
+            specialisation: string | null;
+            /** Institute */
+            institute: string | null;
+            /** Grad Year */
+            grad_year: number | null;
+        };
         /** EducationOut */
         EducationOut: {
             /** Degree */
@@ -1883,6 +2069,23 @@ export interface components {
             /** Summary */
             summary?: string | null;
         };
+        /** EmploymentItem */
+        EmploymentItem: {
+            /** Employer */
+            employer: string;
+            /** Title */
+            title: string | null;
+            /**
+             * Start
+             * @description YYYY-MM, or null
+             */
+            start: string | null;
+            /**
+             * End
+             * @description YYYY-MM, or null if current
+             */
+            end: string | null;
+        };
         /** EmploymentOut */
         EmploymentOut: {
             /** Employer */
@@ -1895,6 +2098,19 @@ export interface components {
             end_date: string | null;
             /** Summary */
             summary: string | null;
+        };
+        /** ExplanationOut */
+        ExplanationOut: {
+            ai: components["schemas"]["AIMeta"];
+            /** Recommendation */
+            recommendation: string;
+            /** Explanation */
+            explanation: string;
+            /** Strengths */
+            strengths: string[];
+            /** Gaps */
+            gaps: string[];
+            score: components["schemas"]["ScoreOut"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1917,6 +2133,62 @@ export interface components {
              */
             changed_at: string;
         };
+        /** JdExtraction */
+        JdExtraction: {
+            /** Title */
+            title: string | null;
+            /** Exp Min Years */
+            exp_min_years: number | null;
+            /** Exp Max Years */
+            exp_max_years: number | null;
+            /**
+             * Ctc Min Lakh
+             * @description Annual CTC lower bound in lakh rupees, if stated
+             */
+            ctc_min_lakh: number | null;
+            /** Ctc Max Lakh */
+            ctc_max_lakh: number | null;
+            /** Locations */
+            locations: string[];
+            /** Work Mode */
+            work_mode: ("onsite" | "hybrid" | "remote") | null;
+            /** Education */
+            education: string | null;
+            /** Notice Max Days */
+            notice_max_days: number | null;
+            /**
+             * Domain
+             * @description One of the VLSI domains listed in the instructions, or null
+             */
+            domain: string | null;
+            /**
+             * Subdomain
+             * @description One of the subdomains listed in the instructions, or null
+             */
+            subdomain: string | null;
+            /** Mandatory Skills */
+            mandatory_skills: components["schemas"]["SkillMention"][];
+            /** Preferred Skills */
+            preferred_skills: components["schemas"]["SkillMention"][];
+            /**
+             * Summary
+             * @description Two sentences describing the role, without company or person names
+             */
+            summary: string;
+        };
+        /** JdSuggestionOut */
+        JdSuggestionOut: {
+            ai: components["schemas"]["AIMeta"];
+            extraction: components["schemas"]["JdExtraction"];
+            /** Skills */
+            skills: components["schemas"]["MappedSkillOut"][];
+            /** Unknown Skills */
+            unknown_skills: string[];
+            /** Domain Id */
+            domain_id: string | null;
+            /** Subdomain Id */
+            subdomain_id: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -1926,6 +2198,64 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MappedSkillOut */
+        MappedSkillOut: {
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Importance */
+            importance: string | null;
+            /** Years */
+            years: number | null;
+        };
+        /** MatchListOut */
+        MatchListOut: {
+            /** Items */
+            items: components["schemas"]["MatchOut"][];
+            /** Considered */
+            considered: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Weights Version */
+            weights_version: number;
+        };
+        /** MatchOut */
+        MatchOut: {
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Code */
+            code: string;
+            /** Full Name */
+            full_name: string;
+            /** Current Title */
+            current_title: string | null;
+            /** Current Employer */
+            current_employer: string | null;
+            /** Current Location */
+            current_location: string | null;
+            /** Total Exp Years */
+            total_exp_years: string | null;
+            /** Notice Days */
+            notice_days: number | null;
+            /** Availability */
+            availability: string;
+            score: components["schemas"]["ScoreOut"];
+            /** Flags */
+            flags: string[];
+            /** History */
+            history: components["schemas"]["PastApplicationOut"][];
         };
         /** MeOut */
         MeOut: {
@@ -2089,6 +2419,24 @@ export interface components {
             token: string;
             /** New Password */
             new_password: string;
+        };
+        /** PastApplicationOut */
+        PastApplicationOut: {
+            /** Requirement Code */
+            requirement_code: string;
+            /** Requirement Title */
+            requirement_title: string;
+            /** Client Name */
+            client_name: string;
+            /** Stage Name */
+            stage_name: string;
+            /** Stage Category */
+            stage_category: string;
+            /**
+             * When
+             * Format: date-time
+             */
+            when: string;
         };
         /** PermissionOut */
         PermissionOut: {
@@ -2404,6 +2752,37 @@ export interface components {
             /** Skills */
             skills?: components["schemas"]["SkillReqIn"][] | null;
         };
+        /** ResumeExtraction */
+        ResumeExtraction: {
+            /** Current Title */
+            current_title: string | null;
+            /** Current Employer */
+            current_employer: string | null;
+            /** Total Exp Years */
+            total_exp_years: number | null;
+            /**
+             * Relevant Exp Years
+             * @description Years of VLSI/semiconductor experience
+             */
+            relevant_exp_years: number | null;
+            /** Domain */
+            domain: string | null;
+            /** Subdomain */
+            subdomain: string | null;
+            /** Skills */
+            skills: components["schemas"]["SkillYears"][];
+            /** Employments */
+            employments: components["schemas"]["EmploymentItem"][];
+            /** Educations */
+            educations: components["schemas"]["EducationItem"][];
+            /** Notice Days */
+            notice_days: number | null;
+            /**
+             * Summary
+             * @description Two or three sentences on the professional profile, no personal data
+             */
+            summary: string;
+        };
         /** ResumeOut */
         ResumeOut: {
             /**
@@ -2439,6 +2818,19 @@ export interface components {
             text_excerpt: string;
             suggestions: components["schemas"]["SuggestionsOut"];
         };
+        /** ResumeSuggestionOut */
+        ResumeSuggestionOut: {
+            ai: components["schemas"]["AIMeta"];
+            extraction: components["schemas"]["ResumeExtraction"];
+            /** Skills */
+            skills: components["schemas"]["MappedSkillOut"][];
+            /** Unknown Skills */
+            unknown_skills: string[];
+            /** Domain Id */
+            domain_id: string | null;
+            /** Subdomain Id */
+            subdomain_id: string | null;
+        };
         /** ResumeUploadOut */
         ResumeUploadOut: {
             resume: components["schemas"]["ResumeOut"];
@@ -2466,6 +2858,23 @@ export interface components {
             is_system: boolean;
             /** Permissions */
             permissions: string[];
+        };
+        /** ScoreOut */
+        ScoreOut: {
+            /** Overall */
+            overall: number;
+            /** Components */
+            components: components["schemas"]["ComponentOut"][];
+            /** Matched Mandatory */
+            matched_mandatory: string[];
+            /** Missing Mandatory */
+            missing_mandatory: string[];
+            /** Matched Preferred */
+            matched_preferred: string[];
+            /** Missing Preferred */
+            missing_preferred: string[];
+            /** Short On Years */
+            short_on_years: string[];
         };
         /** SessionOut */
         SessionOut: {
@@ -2502,6 +2911,19 @@ export interface components {
             vendor?: string | null;
             /** Aliases */
             aliases?: string[];
+        };
+        /** SkillMention */
+        SkillMention: {
+            /**
+             * Name
+             * @description Skill, tool, language, protocol or methodology as written, e.g. 'PrimeTime'
+             */
+            name: string;
+            /**
+             * Min Years
+             * @description Minimum years required, if stated
+             */
+            min_years: number | null;
         };
         /** SkillOut */
         SkillOut: {
@@ -2549,6 +2971,13 @@ export interface components {
             importance: string;
             /** Min Years */
             min_years: string | null;
+        };
+        /** SkillYears */
+        SkillYears: {
+            /** Name */
+            name: string;
+            /** Years */
+            years: number | null;
         };
         /** SourceIn */
         SourceIn: {
@@ -2643,6 +3072,15 @@ export interface components {
             /** Linkedin Urls */
             linkedin_urls: string[];
         };
+        /** TaskSettingsIO */
+        TaskSettingsIO: {
+            /** Enabled */
+            enabled: boolean;
+            /** Model */
+            model: string;
+            /** Effort */
+            effort: string;
+        };
         /** UploadOut */
         UploadOut: {
             document: components["schemas"]["DocumentOut"];
@@ -2713,6 +3151,26 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeightsIO */
+        WeightsIO: {
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+        };
+        /** WeightsOut */
+        WeightsOut: {
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Version */
+            version: number;
+            /** Labels */
+            labels: {
+                [key: string]: string;
+            };
         };
     };
     responses: never;
@@ -4962,6 +5420,261 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_api_v1_requirements__requirement_id__matches_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_api_v1_requirements__requirement_id__matches__candidate_id__explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplanationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_jd_api_v1_requirements__requirement_id__ai_parse_jd_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JdSuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_resume_api_v1_candidates__candidate_id__ai_parse_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeSuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_settings_api_v1_admin_ai_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AISettingsOut"];
+                };
+            };
+        };
+    };
+    put_ai_settings_api_v1_admin_ai_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AISettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AISettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_usage_api_v1_admin_ai_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    get_weights_api_v1_admin_scoring_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightsOut"];
+                };
+            };
+        };
+    };
+    put_weights_api_v1_admin_scoring_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightsIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightsOut"];
                 };
             };
             /** @description Validation Error */

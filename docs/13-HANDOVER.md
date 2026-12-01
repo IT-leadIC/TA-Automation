@@ -45,13 +45,11 @@ Nothing in the specification was silently dropped. These parts depend on outside
 
 | # | Needed | Blocks |
 |---|---|---|
-| Q7 | Retention period for inactive candidates (suggested 24 months + 30 days to answer), confirmed by the legal adviser | Switching on retention |
-| Q12 | Windows Server details (version, Hyper-V, CPU/RAM/disk, administrator) | Installation |
-| Q4 | A LeadIC owner accepts Anthropic's terms and creates the API key | Using Claude instead of built-in rules |
+| Q12 | The Linux server with Docker, when LeadIC sets it up after the portal (ADR-025) | Installation |
+| Q4 | Only if AI is wanted: a LeadIC owner accepts Anthropic's terms and generates the API key (LeadIC will provide it) | Using Claude instead of built-in rules |
 | — | Providers' answers on API access and data reuse (docs/03 §4) | Live sourcing connectors |
-| — | Two people to hold the sealed secrets | Installation |
 
-Everything else in docs/09 can be done during installation.
+Decided on 2026-12-01: no retention period with a 1-month reply window (ADR-026); sealed secrets held by IT and the Super admin. Everything else in docs/09 can be done during installation.
 
 ## 4. Keeping it healthy
 
@@ -59,7 +57,7 @@ Everything else in docs/09 can be done during installation.
 |---|---|---|
 | IT | daily (automatic) | backup at 01:30; check the Company dashboard health panel weekly |
 | IT | monthly | restore test result; `deploy/update.sh` for security updates of the containers |
-| IT | yearly | rehearse a full recovery on a spare VM (docs/08 §7) |
+| IT | yearly | rehearse a full recovery on a spare server (docs/08 §7) |
 | Administrator | weekly / on change | data requests, leavers, roles (docs/10 §9) |
 | Developer | on every change | keep CI green; regenerate `frontend/openapi.json` and docs/12 when the API changes; add a migration for any model change |
 

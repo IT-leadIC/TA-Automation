@@ -2,30 +2,30 @@
 
 For: the IT administrator who installs and looks after the server. Allow half a day for the first installation.
 
-LeadIC Recruit runs in an **Ubuntu Server 24.04 virtual machine on the Windows Server (Hyper-V)**, using Docker (ADR-013). Staff reach it in the browser at an internal name such as `https://recruit.leadic.local`, only from the office network or the company VPN.
+LeadIC Recruit runs on a **dedicated Linux server with Docker** (Ubuntu Server 24.04 LTS recommended; ADR-025). Staff reach it in the browser at an internal name such as `https://recruit.leadic.local`, only from the office network or the company VPN.
 
 ## 1. What you need
 
 | Item | Recommended | Minimum |
 |---|---|---|
-| Hyper-V VM | 8 vCPU, 32 GB RAM | 4 vCPU, 16 GB RAM |
-| VM system + data disk | 500 GB on SSD, on a BitLocker-encrypted host volume | 250 GB |
-| Backup storage | a separate disk or NAS share mounted in the VM | — |
-| Network | a fixed LAN address for the VM and an internal DNS name pointing to it | — |
+| Server | 8 vCPU, 32 GB RAM | 4 vCPU, 16 GB RAM |
+| System + data disk | 500 GB SSD/NVMe | 250 GB |
+| Backup storage | a separate disk or NAS share mounted on the server | — |
+| Network | a fixed LAN address and an internal DNS name pointing to it | — |
 | Email | the GoDaddy mailbox used for system email (password resets, invitations, notifications) | — |
-| People | two people who will each hold a sealed copy of the secrets (§4) | — |
+| People | **IT** and the **Super admin**, who each hold a sealed copy of the secrets (§4) | — |
 
-## 2. Create the virtual machine (Windows Server)
+## 2. Install the operating system
 
-1. In **Hyper-V Manager**: New → Virtual Machine, Generation 2, the sizes above, connected to an **external virtual switch** on the office LAN. Turn on **Secure Boot** with the "Microsoft UEFI Certificate Authority" template.
-2. Install **Ubuntu Server 24.04 LTS** from the ISO. Choose "Use an entire disk" with **LVM and encryption (LUKS)**; record the encryption passphrase in the sealed secrets (§4). Enable OpenSSH.
-3. In the VM's Hyper-V settings: Automatic Start Action = *Always start*, Automatic Stop Action = *Shut down the guest*.
-4. In Windows: confirm **BitLocker** is on for the volume that holds the VM files. Hyper-V checkpoints are **not** backups; backups are made inside the VM (§7).
-5. Firewall: allow ports 443 and 80 from the office LAN (and VPN range) to the VM's address only. No port forwarding from the internet.
+1. Install **Ubuntu Server 24.04 LTS**. Choose "Use an entire disk" with **LVM and encryption (LUKS)**; record the encryption passphrase in the sealed secrets (§4). Enable OpenSSH.
+2. If the server is a virtual machine on another host, set it to start automatically with the host. Host snapshots are **not** backups; backups are made on the server (§7).
+3. Firewall: allow ports 443 and 80 from the office LAN (and VPN range) only, and SSH from the IT network. No port forwarding from the internet.
+
+If Docker is already installed on the server, skip the Docker lines in §3.
 
 ## 3. Prepare Ubuntu
 
-Signed in to the VM over SSH:
+Signed in to the server over SSH:
 
 ```bash
 sudo timedatectl set-timezone Asia/Kolkata
@@ -39,7 +39,7 @@ sudo apt update && sudo apt -y install docker-ce docker-ce-cli containerd.io doc
 sudo ufw allow OpenSSH && sudo ufw allow 443/tcp && sudo ufw allow 80/tcp && sudo ufw enable
 ```
 
-Mount the backup disk or NAS share permanently (for example at `/mnt/backup`) through `/etc/fstab`.
+Mount the backup disk or NAS share permanently (for example at `/mnt/backup`) through `/etc/fstab`. If Docker was installed by IT already, check `docker compose version` works.
 
 ## 4. Get the software and create the secrets
 
@@ -54,18 +54,18 @@ sudo nano .env                        # set the values below
 |---|---|
 | `BASE_URL` | `https://recruit.leadic.local` (the address staff will use) |
 | `SITE_ADDRESS` | `recruit.leadic.local` |
-| `LAN_BIND_IP` | the VM's LAN address, so the site listens only there |
+| `LAN_BIND_IP` | the server's LAN address, so the site listens only there |
 | `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | the GoDaddy system mailbox (use an app password if GoDaddy offers one) |
 | `IMAP_HOST` | `imap.secureserver.net` if replies to the company mailbox should be collected |
 | `AI_PROVIDER`, `ANTHROPIC_API_KEY` | keep `mock` until a LeadIC owner has accepted Anthropic's data-processing terms (Q4) |
 
-**Sealed secrets.** Print `.env`, the restic password (§7) and the VM disk passphrase; seal them in two envelopes held by two different people. If `ENCRYPTION_KEYS` is lost, encrypted mailbox passwords and two-step verification secrets cannot be read even from a good backup.
+**Sealed secrets.** Print `.env`, the restic password (§7) and the disk encryption passphrase; seal them in two envelopes, one held by **IT** and one by the **Super admin**. If `ENCRYPTION_KEYS` is lost, encrypted mailbox passwords and two-step verification secrets cannot be read even from a good backup.
 
 ## 5. Certificate
 
 Choose one:
 
-- **Caddy's internal certificate authority** (default, `TLS_DIRECTIVE=internal`). After the first start, copy the root certificate from the VM and install it on office PCs once through Group Policy (Trusted Root Certification Authorities):
+- **Caddy's internal certificate authority** (default, `TLS_DIRECTIVE=internal`). After the first start, copy the root certificate from the server and install it on office PCs once through Group Policy (Trusted Root Certification Authorities):
   `sudo docker compose -f deploy/docker-compose.yml --env-file .env exec web cat /data/caddy/pki/authorities/local/root.crt > leadic-recruit-root.crt`
 - **A company certificate**: put `fullchain.pem` and `privkey.pem` in `deploy/certs/` and set `TLS_DIRECTIVE=/certs/fullchain.pem /certs/privkey.pem`.
 
@@ -107,7 +107,7 @@ Targets: data loss at most **24 hours** (RPO), service back within **4 hours** (
 
 ### Restoring after a failure
 
-1. Build a new VM (§2–§4) and copy the sealed `.env` back to `/opt/leadic-recruit/.env`; mount the backup storage; recreate `/etc/leadic-recruit/restic-password` and `deploy/backup/backup.env`.
+1. Prepare a new Linux server (§2–§4) and copy the sealed `.env` back to `/opt/leadic-recruit/.env`; mount the backup storage; recreate `/etc/leadic-recruit/restic-password` and `deploy/backup/backup.env`.
 2. `cd /opt/leadic-recruit/deploy && sudo docker compose --env-file ../.env up -d --build`
 3. `sudo deploy/backup/restore.sh --snapshot latest --yes-replace-live-data`
 4. Sign in and check recent candidates and documents. Record the incident.

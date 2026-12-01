@@ -181,7 +181,7 @@ function Retention() {
     <Stack>
       {!d.settings.retention_enabled && (
         <Alert color="yellow" variant="light" title="Retention is switched off">
-          Nothing is asked or removed until an administrator sets the period and switches it on under <Anchor component={Link} to="/admin/security">Security</Anchor>. The suggested period is 24 months without activity.
+          Nothing is asked or removed until an administrator sets the period and switches it on under <Anchor component={Link} to="/admin/security">Security</Anchor>. LeadIC keeps candidate data without a time limit (decision of 2026-12-01); candidates can still ask for erasure under Data requests.
         </Alert>
       )}
       <Text size="sm" c="dimmed">

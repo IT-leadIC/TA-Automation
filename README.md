@@ -13,7 +13,7 @@ AI-assisted recruitment and hiring automation platform for LeadIC Design Pvt. Lt
 | [docs/05-ROADMAP.md](docs/05-ROADMAP.md) | 15-phase plan and progress checklist |
 | [docs/06-DECISIONS.md](docs/06-DECISIONS.md) | Architecture decisions (ADRs), assumptions, questions and answers |
 | [docs/07-TEST-PLAN.md](docs/07-TEST-PLAN.md) | Test strategy, traceability, acceptance scripts, latest results |
-| [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md) | **Installing on the Windows Server**, backups, recovery, updates |
+| [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md) | **Installing on the Linux server**, backups, recovery, updates |
 | [docs/09-PRODUCTION-CHECKLIST.md](docs/09-PRODUCTION-CHECKLIST.md) | Production readiness checklist |
 | [docs/10-ADMIN-GUIDE.md](docs/10-ADMIN-GUIDE.md) | Administrator guide |
 | [docs/11-USER-GUIDE.md](docs/11-USER-GUIDE.md) | Guide for recruiters and managers |
@@ -78,4 +78,4 @@ The integration suite **drops and recreates the schema** of `TEST_DATABASE_URL`,
 
 ## Production
 
-Follow [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md): Ubuntu VM on the Windows Server, `deploy/generate-env.sh`, `docker compose --env-file ../.env up -d --build`, `create-admin`, then backups with `deploy/backup/`. Updates: `deploy/update.sh` (with `--rollback`).
+Follow [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md): Linux server with Docker, `deploy/generate-env.sh`, `docker compose --env-file ../.env up -d --build`, `create-admin`, then backups with `deploy/backup/`. Updates: `deploy/update.sh` (with `--rollback`).

@@ -13,7 +13,7 @@ LeadIC Recruit is an AI-assisted recruitment and hiring platform for LeadIC Desi
 | Existing `leadic-operations` | Flask + SQLAlchemy + **PostgreSQL 16 + Docker Compose + Caddy (HTTPS)** + scheduler container | **Company precedent.** The same operations model (Docker Compose, Postgres, Caddy, `.env` secrets, backup scripts) is reused so IT runs one familiar stack. |
 | Dev machine | Windows 11 Home, 8 cores, 16 GB RAM, WSL2 available; Node 26, Python 3.14, Git | Docker Desktop (WSL2 backend) must be installed for Phase 2. Docker, PostgreSQL and Redis are **not installed** today. |
 | Company email | Microsoft 365 admin center / Exchange shortcuts present; the ops portal uses GoDaddy IMAP | **Decided (Q3): GoDaddy mail via SMTP/IMAP** (ADR-014). Whether it is Microsoft 365 from GoDaddy is follow-up Q13. |
-| Production server | **Windows Server (Q2)** | Ubuntu 24.04 VM on Hyper-V runs the Compose stack (ADR-013). Server details: Q12. |
+| Production server | **Dedicated Linux server with Docker** (Q12, provided by LeadIC after the portal is complete) | The Compose stack runs directly on it (ADR-025). |
 
 ## 2. Sizing assumptions (to be confirmed)
 

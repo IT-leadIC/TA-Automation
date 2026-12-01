@@ -74,3 +74,15 @@ def purge_orphan_files_task() -> int:
         removed = purge_orphan_files(db, get_storage())
     log.info("removed %d orphaned document files", removed)
     return removed
+
+
+@celery_app.task(name="ingest.rescan_recent_duplicates")  # type: ignore[untyped-decorator]
+def rescan_recent_duplicates_task() -> int:
+    """Nightly safety net: rescan profiles changed in the last two days (catches scans that failed
+    during a save, and pairs that only became similar after both were edited)."""
+    from app.modules.dedupe.service import rescan_recent
+
+    with DbSession(get_engine()) as db:
+        count = rescan_recent(db, hours=48)
+    log.info("duplicate rescan covered %d candidates", count)
+    return count

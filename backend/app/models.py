@@ -5,6 +5,7 @@ Add one import line per new module.
 
 from app.core.db import Base
 from app.modules.clients import models as clients_models
+from app.modules.dedupe import models as dedupe_models
 from app.modules.files import models as files_models
 from app.modules.identity import models as identity_models
 from app.modules.pipeline import models as pipeline_models
@@ -13,6 +14,7 @@ from app.modules.talent import models as talent_models
 from app.modules.taxonomy import models as taxonomy_models
 
 __all__ = [
-    "Base", "clients_models", "files_models", "identity_models", "pipeline_models", "requirements_models",
+    "Base", "clients_models", "dedupe_models", "files_models", "identity_models", "pipeline_models",
+    "requirements_models",
     "talent_models", "taxonomy_models",
 ]

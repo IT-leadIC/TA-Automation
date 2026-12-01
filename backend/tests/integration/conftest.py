@@ -68,7 +68,8 @@ TABLES = (
     "job_requirements, stored_files, client_contacts, clients, skill_aliases, skills, vlsi_domains, "
     "candidate_notes, candidate_status_history, candidate_applications, candidate_contact_reveals, "
     "candidate_consents, candidate_educations, candidate_employments, candidate_skills, candidate_resumes, "
-    "candidate_sources, candidate_identifiers, candidates, pipeline_stages"
+    "candidate_sources, candidate_identifiers, candidates, pipeline_stages, duplicate_review_cases, "
+    "candidate_merge_history"
 )
 SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 

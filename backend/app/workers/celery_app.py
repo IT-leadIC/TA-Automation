@@ -51,5 +51,9 @@ celery_app.conf.update(
             "task": "housekeeping.purge_orphan_files",
             "schedule": crontab(hour=2, minute=45),
         },
+        "rescan-duplicates": {
+            "task": "ingest.rescan_recent_duplicates",
+            "schedule": crontab(hour=3, minute=0),
+        },
     },
 )

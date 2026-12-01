@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session as DbSession
 from app.core import audit
 from app.core.clock import utcnow
 from app.core.errors import AppError, NotFound, Unprocessable, check_version
+from app.modules.dedupe import service as dedupe
 from app.modules.files import service as files
 from app.modules.files.extract import extract_text
 from app.modules.files.scanner import Scanner
@@ -210,6 +211,7 @@ def create_candidate(db: DbSession, actor: Principal, new: NewCandidate) -> Cand
     audit.record(db, "candidate.created", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
                  after={"ref": c.code, "source": (new.source or {}).get("source")}, ip=actor.ip)
     db.commit()
+    dedupe.scan_safely(db, c.id)
     return c
 
 
@@ -247,6 +249,8 @@ def update_candidate(db: DbSession, actor: Principal, candidate_id: uuid.UUID, v
         audit.record(db, "candidate.updated", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
                      after={"fields": changed}, ip=actor.ip)
     db.commit()
+    if changed:
+        dedupe.scan_safely(db, c.id)
     return c
 
 
@@ -357,6 +361,7 @@ def upload_resume(db: DbSession, actor: Principal, candidate_id: uuid.UUID, stor
                  ip=actor.ip)
     db.commit()
     db.refresh(resume)
+    dedupe.scan_safely(db, c.id)
     return ResumeResult(resume, content, normalise.suggest_contacts(content))
 
 

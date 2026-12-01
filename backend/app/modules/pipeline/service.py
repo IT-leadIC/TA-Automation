@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
@@ -125,12 +125,14 @@ class CandidateApplicationView:
 
 def for_candidate(db: DbSession, principal: Principal, candidate_id: uuid.UUID) -> list[CandidateApplicationView]:
     """Every requirement the candidate has been considered for (specification section 7: recruiters
-    see previous requirement, client and status). Links are enabled only for visible requirements."""
+    see previous requirement, client and status). Links are enabled only for visible requirements.
+    Includes applications left on profiles merged into this one (merge conflicts)."""
+    merged_in = select(Candidate.id).where(Candidate.merged_into_id == candidate_id)
     rows = db.execute(
         select(CandidateApplication, JobRequirement.code, JobRequirement.title, Client.name, JobRequirement.status)
         .join(JobRequirement, JobRequirement.id == CandidateApplication.requirement_id)
         .join(Client, Client.id == JobRequirement.client_id)
-        .where(CandidateApplication.candidate_id == candidate_id)
+        .where(or_(CandidateApplication.candidate_id == candidate_id, CandidateApplication.candidate_id.in_(merged_in)))
         .order_by(CandidateApplication.created_at.desc())
     ).unique().all()
     visible = set(db.scalars(select(JobRequirement.id).where(

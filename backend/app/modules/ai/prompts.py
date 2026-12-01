@@ -52,4 +52,12 @@ MESSAGE_DRAFT = Prompt("message.draft", "message.draft/v1", (
     "Never reject a candidate or state a hiring decision. Email: up to 150 words with a subject. WhatsApp or "
     "LinkedIn: up to 80 words, subject empty."))
 
-PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT)}
+SCREENING_QUESTIONS = Prompt("screening.questions", "screening.questions/v1", (
+    f"{_COMMON}\n\nWrite questions a recruiter can ask in a 15-minute screening call for this requirement. "
+    "Cover each mandatory skill with a question that reveals hands-on depth (projects, tools, node or "
+    "methodology, what the candidate personally did), then experience in the domain, notice period, current "
+    "and expected compensation, and location or work-mode fit. Questions must be job-related only: never ask "
+    "about age, marital status, family, religion, caste, health or any other protected characteristic. "
+    "Plain wording a non-engineer can read aloud."))
+
+PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT, SCREENING_QUESTIONS)}

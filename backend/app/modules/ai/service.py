@@ -26,7 +26,7 @@ from app.modules.ai.redact import Redacted
 from app.modules.identity.models import SystemSetting
 
 SETTINGS_KEY = "ai"
-TASKS = ("jd.parse", "resume.parse", "match.explain", "message.draft")
+TASKS = ("jd.parse", "resume.parse", "match.explain", "message.draft", "screening.questions")
 EFFORTS = ("low", "medium", "high")
 
 
@@ -42,6 +42,7 @@ def _default_tasks() -> dict[str, TaskSettings]:
         "resume.parse": TaskSettings(effort="low"),
         "match.explain": TaskSettings(effort="medium"),
         "message.draft": TaskSettings(model="claude-sonnet-5-5", effort="low"),
+        "screening.questions": TaskSettings(model="claude-sonnet-5-5", effort="low"),
     }
 
 

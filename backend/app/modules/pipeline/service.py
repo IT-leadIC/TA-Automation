@@ -90,26 +90,42 @@ def add_to_requirement(db: DbSession, actor: Principal, requirement_id: uuid.UUI
 def move(db: DbSession, actor: Principal, application_id: uuid.UUID, stage_code: str,
          reason: str | None) -> CandidateApplication:
     app = _visible_application(db, actor, application_id, for_update=True)
+    transition(db, actor, app, stage_code, reason)
+    db.commit()
+    db.refresh(app)
+    return app
+
+
+def transition(db: DbSession, actor: Principal, app: CandidateApplication, stage_code: str, reason: str | None,
+               *, workflow: bool = False) -> PipelineStage:
+    """Change the stage and record history. The caller commits. ``workflow`` = called by a hiring step
+    that already enforced its own approval, so the stage's permission is not checked again."""
     req = db.get(JobRequirement, app.requirement_id)
     if req is not None and req.status == "cancelled":
         raise Conflict("The requirement is cancelled; its pipeline can no longer change.")
     target = _stage(db, stage_code)
     if target.id == app.stage_id:
+        if workflow:
+            return target
         raise Conflict("The candidate is already at this stage.")
-    if target.required_permission and not actor.can(target.required_permission):
+    if not workflow and target.required_permission and not actor.can(target.required_permission):
         raise PermissionDenied(f"Moving a candidate to '{target.name}' needs approval rights.")
     reason = (reason or "").strip() or None
     if target.category in CLOSED_CATEGORIES - {"success"} and not reason:
         raise Unprocessable(f"Give a reason for moving the candidate to '{target.name}'.")
     old = app.stage_id
     app.stage_id, app.stage_changed_at, app.version = target.id, utcnow(), app.version + 1
+    app.stage = target
     db.add(CandidateStatusHistory(application_id=app.id, from_stage_id=old, to_stage_id=target.id,
                                   changed_by=actor.user_id, reason=reason))
     audit.record(db, "application.stage_changed", actor_id=actor.user_id, entity_type="application",
                  entity_id=app.id, after={"to": target.code}, ip=actor.ip)
-    db.commit()
-    db.refresh(app)
-    return app
+    return target
+
+
+def visible_application(db: DbSession, principal: Principal, application_id: uuid.UUID,
+                        for_update: bool = False) -> CandidateApplication:
+    return _visible_application(db, principal, application_id, for_update)
 
 
 def for_requirement(db: DbSession, principal: Principal, requirement_id: uuid.UUID) -> list[CandidateApplication]:

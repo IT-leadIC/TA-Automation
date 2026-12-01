@@ -71,7 +71,8 @@ TABLES = (
     "candidate_consents, candidate_educations, candidate_employments, candidate_skills, candidate_resumes, "
     "candidate_sources, candidate_identifiers, candidates, pipeline_stages, duplicate_review_cases, "
     "candidate_merge_history, ai_analysis_results, scoring_profiles, import_rows, import_batches, sourcing_runs, "
-    "integration_configurations, communications, communication_templates, mailboxes"
+    "integration_configurations, communications, communication_templates, mailboxes, joining_records, offers, "
+    "interview_feedback, interviews, client_submissions, approval_requests, candidate_screenings"
 )
 SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 

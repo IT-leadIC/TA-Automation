@@ -17,7 +17,7 @@ test.skip(!SEEDED, "needs the seeded E2E stack (see backend/scripts/e2e_seed.py)
 async function signIn(page: Page, email: string, recovery?: string) {
   await page.goto("/login");
   await page.getByLabel("Work email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.locator("input[autocomplete=current-password]").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   if (recovery) {
     await page.getByRole("button", { name: "Lost your phone? Use a recovery code" }).click();

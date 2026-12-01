@@ -91,7 +91,10 @@ def seed(db: DbSession) -> dict[str, str]:
     skills = [str(s) for s in db.scalars(select(Skill.id).order_by(Skill.name))]
     db.execute(text("""
         INSERT INTO candidate_skills (candidate_id, skill_id, evidence)
-        SELECT c.id, (:skills)[1 + ((abs(hashtext(c.id::text)) + k * 7) % cardinality(:skills))]::uuid, 'resume'
+        SELECT c.id,
+               (CAST(:skills AS text[]))[1 + ((abs(hashtext(c.id::text)) + k * 7)
+                                             % cardinality(CAST(:skills AS text[])))]::uuid,
+               'resume'
         FROM candidates c CROSS JOIN generate_series(0, 4) AS k
         WHERE c.code LIKE 'CAN-P%'
         ON CONFLICT DO NOTHING
@@ -123,7 +126,8 @@ def seed(db: DbSession) -> dict[str, str]:
             FROM candidates c WHERE c.code LIKE 'CAN-P%' AND abs(hashtext(c.code)) % 10 = 0)
         INSERT INTO candidate_applications (id, candidate_id, requirement_id, stage_id, recruiter_id, origin,
                                             match_score, stage_changed_at, created_at, updated_at, version)
-        SELECT gen_random_uuid(), p.id, (:reqs)[1 + p.n % 40]::uuid, s.id, :owner, 'rediscovered', 40 + p.n % 60,
+        SELECT gen_random_uuid(), p.id, (CAST(:reqs AS text[]))[1 + p.n % 40]::uuid, s.id, :owner, 'rediscovered',
+               40 + p.n % 60,
                now() - ((p.n % 360) || ' days')::interval, now() - ((p.n % 360) || ' days')::interval, now(), 1
         FROM picked p JOIN pipeline_stages s ON s.code = (ARRAY['new', 'contacted', 'initial_screening',
             'recruiter_shortlisted', 'client_submitted', 'interview_scheduled', 'selected', 'joined'])[1 + p.n % 8]

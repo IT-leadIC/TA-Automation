@@ -46,3 +46,27 @@ def test_csv_and_excel() -> None:
     header = values.index(["Client", "Joined", "Joined ÷ added"])
     assert values[header + 1] == ["'=HYPERLINK(\"http://x\")", 2, 0.5]
     assert ws.cell(row=header + 2, column=3).number_format == "0.0%"
+
+
+def test_backup_health_reads_the_status_files(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import json
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from app.modules.reports import dashboards
+
+    monkeypatch.setattr(dashboards, "get_settings", lambda: SimpleNamespace(storage_dir=str(tmp_path / "storage")))
+    assert dashboards.backup_health() == {"last_backup_at": None, "backup_ok": False,
+                                          "last_restore_test_at": None, "restore_test_ok": False}
+    ops = tmp_path / "ops"
+    ops.mkdir()
+    recent = (datetime.now(UTC) - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (ops / "backup-status.json").write_text(json.dumps({"finished_at": recent, "ok": True}))
+    (ops / "restore-test-status.json").write_text(json.dumps({"finished_at": recent, "ok": False}))
+    h = dashboards.backup_health()
+    assert h["backup_ok"] is True and h["restore_test_ok"] is False
+    old = (datetime.now(UTC) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (ops / "backup-status.json").write_text(json.dumps({"finished_at": old, "ok": True}))
+    assert dashboards.backup_health()["backup_ok"] is False  # too old counts as failing
+    (ops / "backup-status.json").write_text("not json")
+    assert dashboards.backup_health()["last_backup_at"] is None

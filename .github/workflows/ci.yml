@@ -164,3 +164,52 @@ jobs:
       - name: Seed and time
         run: uv run python scripts/perf_check.py
 
+
+  # The production stack exactly as deployed (deploy/docker-compose.yml): images build, HTTPS through Caddy,
+  # security headers, the operator CLI, then a real backup and a restore test (deploy/backup/*.sh).
+  stack:
+    runs-on: ubuntu-24.04
+    env:
+      COMPOSE: docker compose -f deploy/docker-compose.yml --env-file .env
+    steps:
+      - uses: actions/checkout@v5
+      - name: Production .env with throwaway values
+        run: |
+          deploy/generate-env.sh
+          sed -i -e 's|^BASE_URL=.*|BASE_URL=https://localhost|' -e 's|^SITE_ADDRESS=.*|SITE_ADDRESS=localhost|' \
+                 -e 's|^LAN_BIND_IP=.*|LAN_BIND_IP=127.0.0.1|' -e 's|^SMTP_USERNAME=.*|SMTP_USERNAME=ci@example.invalid|' \
+                 -e 's|^SMTP_PASSWORD=.*|SMTP_PASSWORD=not-used-in-ci|' -e 's|^MAIL_FROM=.*|MAIL_FROM=ci@example.invalid|' .env
+      - name: Build and start
+        run: $COMPOSE up -d --build
+      - name: Smoke test through HTTPS
+        run: |
+          for i in $(seq 1 90); do curl -skf https://localhost/readyz >/dev/null && break; sleep 5; done
+          curl -skf https://localhost/readyz | grep -q ready || { echo "::error title=stack::not ready"; exit 1; }
+          curl -sk -D headers.txt https://localhost/ -o index.html
+          grep -qi '^strict-transport-security' headers.txt || { echo "::error title=stack::no HSTS header"; exit 1; }
+          grep -qi '^content-security-policy' headers.txt || { echo "::error title=stack::no CSP header"; exit 1; }
+          grep -q '<div id="root">' index.html || { echo "::error title=stack::the app page is not served"; exit 1; }
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/v1/auth/csrf)" = 204
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/v1/candidates)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308  # plain HTTP is redirected
+      - name: Operator command and a document
+        run: |
+          $COMPOSE exec -T api docker-entrypoint.sh cli create-admin --email admin@example.invalid --name "CI Admin"
+          docker run --rm -v leadic-recruit_documents:/data alpine:3.20 \
+            sh -c 'mkdir -p /data/storage/ab && echo "test document" > /data/storage/ab/cv.pdf'
+      - name: Backup, then restore test
+        run: |
+          echo "ci-only-restic-password" > "$RUNNER_TEMP/restic-password" && chmod 600 "$RUNNER_TEMP/restic-password"
+          export RESTIC_REPOSITORY="$RUNNER_TEMP/restic" RESTIC_PASSWORD_FILE="$RUNNER_TEMP/restic-password" STAGING="$RUNNER_TEMP/staging"
+          sudo -E deploy/backup/backup.sh
+          sudo -E deploy/backup/restore-test.sh
+      - name: The administrator's dashboard can read the results
+        run: |
+          $COMPOSE exec -T api cat /data/ops/backup-status.json /data/ops/restore-test-status.json
+          $COMPOSE exec -T api cat /data/ops/restore-test-status.json | grep -q '"ok":true'
+      - name: Logs on failure
+        if: failure()
+        run: |
+          $COMPOSE ps || true
+          $COMPOSE logs --tail 40 api web db 2>&1 | grep -iE "error|exception|fatal" | tail -n 15 \
+            | while read -r line; do echo "::warning title=stack log::${line:0:400}"; done || true

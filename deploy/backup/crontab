@@ -1,0 +1,8 @@
+# /etc/cron.d/leadic-recruit  (install: sudo cp deploy/backup/crontab /etc/cron.d/leadic-recruit)
+# Times are the VM's local time; set the VM to Asia/Kolkata. Logs go to /var/log/leadic-recruit-backup.log.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Nightly backup at 01:30, outside office hours and before the 02:30 housekeeping jobs.
+30 1 * * * root /opt/leadic-recruit/deploy/backup/backup.sh >> /var/log/leadic-recruit-backup.log 2>&1
+# Restore test on the first Sunday of each month at 04:00.
+0 4 1-7 * * root [ "$(date +\%u)" = 7 ] && /opt/leadic-recruit/deploy/backup/restore-test.sh >> /var/log/leadic-recruit-backup.log 2>&1

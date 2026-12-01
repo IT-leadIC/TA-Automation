@@ -7,6 +7,7 @@ import { api, type Schemas } from "../../api/client";
 import { can, useMe } from "../../auth/session";
 import { FunnelBars, MonthBars, StatTile, TargetBar } from "../../components/Charts";
 import { ErrorState, errorMessage } from "../../components/ErrorState";
+import { formatDateTime } from "../../lib/format";
 import { formatDate } from "../../lib/labels";
 
 type Funnel = Schemas["Funnel"];
@@ -224,7 +225,8 @@ export function AdminView() {
     <Loading q={q}>
       {(d) => {
         const h = d.integration_health;
-        const problems = h.mailboxes_failed + h.emails_failed_7d + h.notification_emails_failed_7d + h.ai_failures_7d;
+        const problems = h.mailboxes_failed + h.emails_failed_7d + h.notification_emails_failed_7d + h.ai_failures_7d
+          + (h.backup_ok ? 0 : 1) + (h.restore_test_ok ? 0 : 1);
         return (
           <Stack gap="lg">
             <SimpleGrid cols={{ base: 2, sm: 4 }}>
@@ -241,6 +243,14 @@ export function AdminView() {
               <Section title="Hiring funnel, last 30 days"><FunnelBars steps={funnelSteps(d.funnel_30d)} /></Section>
               <Section title="Integration health" action={<Badge color={problems ? "orange" : "teal"} variant="light">{problems ? "Needs attention" : "Healthy"}</Badge>}>
                 <Stack gap={6}>
+                  <Group justify="space-between">
+                    <Text size="sm">Last backup</Text>
+                    <Text size="sm" c={h.backup_ok ? undefined : "red"}>{h.last_backup_at ? formatDateTime(h.last_backup_at) : "None recorded"}{h.backup_ok ? "" : " · needs attention"}</Text>
+                  </Group>
+                  <Group justify="space-between">
+                    <Text size="sm">Last restore test</Text>
+                    <Text size="sm" c={h.restore_test_ok ? undefined : "red"}>{h.last_restore_test_at ? formatDateTime(h.last_restore_test_at) : "None recorded"}{h.last_restore_test_at && !h.restore_test_ok ? " · failed" : ""}</Text>
+                  </Group>
                   <Group justify="space-between"><Text size="sm">Recruiter mailboxes</Text><Text size="sm">{h.mailboxes_ok} working · {h.mailboxes_failed} failing · {h.mailboxes_unverified} not checked</Text></Group>
                   <Group justify="space-between"><Text size="sm">Candidate emails failed (7 days)</Text><Text size="sm" fw={500}>{h.emails_failed_7d}</Text></Group>
                   <Group justify="space-between"><Text size="sm">Notification emails failed (7 days)</Text><Text size="sm" fw={500}>{h.notification_emails_failed_7d}</Text></Group>

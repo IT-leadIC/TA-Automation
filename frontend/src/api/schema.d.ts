@@ -4220,6 +4220,14 @@ export interface components {
             ai_calls_7d: number;
             /** Ai Failures 7D */
             ai_failures_7d: number;
+            /** Last Backup At */
+            last_backup_at: string | null;
+            /** Backup Ok */
+            backup_ok: boolean;
+            /** Last Restore Test At */
+            last_restore_test_at: string | null;
+            /** Restore Test Ok */
+            restore_test_ok: boolean;
         };
         /** HistoryOut */
         HistoryOut: {

@@ -21,7 +21,7 @@ _settings = get_settings()
 celery_app = Celery(
     "leadic_recruit",
     broker=_settings.redis_url or "memory://",
-    include=["app.workers.housekeeping"],
+    include=["app.workers.housekeeping", "app.workers.comms"],
 )
 
 celery_app.conf.update(
@@ -50,6 +50,14 @@ celery_app.conf.update(
         "purge-orphan-files": {
             "task": "housekeeping.purge_orphan_files",
             "schedule": crontab(hour=2, minute=45),
+        },
+        "send-due-messages": {
+            "task": "comms.deliver_due",
+            "schedule": 60.0,  # every minute: quiet-hours releases and retries
+        },
+        "read-replies": {
+            "task": "comms.poll_replies",
+            "schedule": 300.0,  # every 5 minutes
         },
         "rescan-duplicates": {
             "task": "ingest.rescan_recent_duplicates",

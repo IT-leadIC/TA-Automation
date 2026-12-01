@@ -77,6 +77,11 @@ class MatchExplanation(_Out):
     gaps: list[str]
 
 
+class MessageDraft(_Out):
+    subject: str = Field(description="Email subject line, under 80 characters; empty for chat messages")
+    body: str = Field(description="Message text using only the placeholders given, no invented facts")
+
+
 def strict_json_schema(model: type[BaseModel]) -> dict[str, Any]:
     """Pydantic schema made strict for structured outputs: every object closed
     (additionalProperties false) and every property listed as required."""

@@ -13,6 +13,7 @@ from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import install_middleware
 from app.modules.clients.router import router as clients_router
+from app.modules.comms.router import router as comms_router
 from app.modules.dedupe.router import router as duplicates_router
 from app.modules.identity.admin_router import router as admin_router
 from app.modules.identity.deps import DbDep
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(duplicates_router)
     api.include_router(matching_router)
     api.include_router(sourcing_router)
+    api.include_router(comms_router)
     app.include_router(api)
 
     @app.get("/healthz", include_in_schema=False)

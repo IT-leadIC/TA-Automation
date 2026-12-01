@@ -13,7 +13,7 @@ import os
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -98,6 +98,12 @@ class Settings(BaseSettings):
     mail_from: str = ""
     # Development only: when SMTP is not configured, emails are written here as .eml files.
     mail_outbox_dir: str = "var/outbox"
+    # Candidate email (Phase 8). Recruiters without their own mailbox send through the SMTP account
+    # above, with their own address as Reply-To; replies to it are read from this IMAP server.
+    imap_host: str = ""
+    imap_port: int = 993
+    # auto = SMTP in production, .eml files in development, in-memory in tests.
+    comms_transport: Literal["auto", "smtp", "file", "memory"] = "auto"
 
     # Documents (JDs now; resumes from Phase 4). Stored outside the web root under random names.
     storage_dir: str = "var/storage"

@@ -43,4 +43,13 @@ MATCH_EXPLAIN = Prompt("match.explain", "match.explain/v1", (
     "'review' if worth a conversation, 'weak_match' otherwise. You never reject a candidate: people decide."
 ))
 
-PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN)}
+MESSAGE_DRAFT = Prompt("message.draft", "message.draft/v1", (
+    f"{_COMMON}\n\nDraft a message from a LeadIC recruiter to a candidate. You receive the purpose, the channel, "
+    "the recruiter's instructions and job-related facts about the requirement. Write in clear, polite Indian "
+    "business English, short paragraphs, no hype and no emojis. Use these placeholders exactly where the real "
+    "values belong, and no others: {placeholders}. Address the candidate as {{{{candidate.first_name}}}} and sign "
+    "as {{{{recruiter.name}}}}. Do not invent salary, client names, dates or benefits that are not in the facts. "
+    "Never reject a candidate or state a hiring decision. Email: up to 150 words with a subject. WhatsApp or "
+    "LinkedIn: up to 80 words, subject empty."))
+
+PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT)}

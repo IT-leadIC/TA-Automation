@@ -22,6 +22,7 @@ from app.modules.identity.router import router as auth_router
 from app.modules.matching.router import router as matching_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.pipeline.router import router as pipeline_router
+from app.modules.reports.router import router as reports_router
 from app.modules.requirements.router import router as requirements_router
 from app.modules.sourcing.router import router as sourcing_router
 from app.modules.talent.router import router as candidates_router
@@ -61,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(comms_router)
     api.include_router(hiring_router)
     api.include_router(notifications_router)
+    api.include_router(reports_router)
     app.include_router(api)
 
     @app.get("/healthz", include_in_schema=False)

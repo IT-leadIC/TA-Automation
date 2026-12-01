@@ -102,4 +102,4 @@ From the CI run of 2026-12-01 (GitHub-hosted runner, 4 vCPU; PostgreSQL in a con
 
 The planning size is 500,000 candidates; run `perf_check.py` with `PERF_CANDIDATES=500000` on the production-like VM in Phase 14 to confirm the margins there.
 
-**Found and fixed by these checks in Phase 13:** the notification bell put its pop-up attributes on a wrapper instead of the button (accessibility); the older sign-in browser tests had never run and used a label that did not match the required-field marker.
+**Found and fixed by these checks in Phase 13:** the notification bell put its pop-up attributes on a wrapper instead of the button, and the close button of pop-up messages had no name for screen readers (both accessibility); the older sign-in browser tests had never run and used a label that did not match the required-field marker; frontend tests now allow 15 s each so a busy machine does not cause false failures.

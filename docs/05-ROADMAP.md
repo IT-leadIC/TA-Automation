@@ -191,5 +191,13 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Tests: custom roles, two-step verification for everyone, access and erasure requests, the retention workflow, audit export (integration); route guards (unit); roles, privacy, retention and security screens (frontend).
 - Not covered: Microsoft Entra SSO (LeadIC uses GoDaddy email, not Microsoft 365); backup and restore testing moves to Phase 14 (deployment), where the backup scripts run.
 
-### Phases 13–15
+### Phase 13 – Testing and quality assurance (☑ complete 2026-12-01, branch `phase-13-quality`)
+- ☑ Browser (end-to-end) tests run in CI against the real API and PostgreSQL: a recruiter adds a candidate, screens them and asks for shortlist approval; the manager signs in with two-step verification, approves and downloads a report; the recruiter is notified. Seeded by `backend/scripts/e2e_seed.py` (disposable databases only).
+- ☑ Automated accessibility checks (axe, WCAG 2 A/AA) on the dashboard, candidate, approvals and reports screens; two problems found and fixed.
+- ☑ Performance check in CI with 100,000 synthetic candidates and 10,000 applications: every busy screen answers in under 80 ms against budgets of 1–4 s (`backend/scripts/perf_check.py`; 500,000 to be confirmed on the production VM in Phase 14).
+- ☑ Backend coverage reported on every run (90 %).
+- ☑ Test plan with traceability from each specification section to its tests, and user acceptance scripts for administrators, managers and recruiters (docs/07).
+- Next: LeadIC staff run the acceptance scripts on a test copy once it is installed (Phase 14).
+
+### Phases 14–15
 Detailed checklists are written at the start of each phase and appended here.

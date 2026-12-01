@@ -20,6 +20,7 @@ const TASKS: Record<string, { label: string; hint: string }> = {
   "jd.parse": { label: "Read job descriptions", hint: "Suggests requirement fields from the JD text." },
   "resume.parse": { label: "Read resumes", hint: "Suggests profile details. Contact details are removed first." },
   "match.explain": { label: "Explain matches", hint: "Writes a short explanation of a score. It never changes the score." },
+  "message.draft": { label: "Draft messages", hint: "Suggests wording with placeholders; no candidate details are sent." },
 };
 const EFFORT = [
   { value: "low", label: "Low (fastest, cheapest)" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" },

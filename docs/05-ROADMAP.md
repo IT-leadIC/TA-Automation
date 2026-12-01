@@ -136,5 +136,19 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Tests: search strings, cell parsing, spreadsheet and ZIP limits, name guessing (unit); imports, attach-vs-create, duplicate flagging, resume bundles, connector modes (integration); import review and run, platform settings (frontend).
 - Not covered yet: AI-refined search strings (local strings cover the need for now); per-connector quota and health tracking arrives with the first live connector; old .doc/.xls files must be saved as .docx/.xlsx first.
 
-### Phases 8–15
+### Phase 8 – Communications (☑ code complete 2026-12-01, branch `phase-8-communications`)
+- ☑ Outbox with approvals (ADR-011): draft → (manager approval for purposes an administrator selects, or for users without send rights) → scheduled → sent / failed. Nobody approves their own message. Returned messages carry the reviewer's note.
+- ☑ Checks on the server, when a message is queued and again just before it is sent: active profile, not "do not contact", consent for the channel not withdrawn, sender can see the contact details (ADR-017), no placeholder left, subject present, daily limit per person. Quiet hours (default 21:00–08:00 IST) delay sending.
+- ☑ GoDaddy email (ADR-014, ADR-020): each recruiter may connect their own mailbox (app password encrypted); otherwise the company mailbox sends with the recruiter's address as Reply-To. Connection test from the account page.
+- ☑ Reply tracking: IMAP every 5 minutes; only replies to LeadIC messages are stored (matched by In-Reply-To/References); other mail is ignored. Auto-replies are skipped. "STOP" / "unsubscribe" withdraws email consent automatically.
+- ☑ Interview invitations as calendar attachments (iCalendar REQUEST, India time converted to UTC), with date, time and link placeholders.
+- ☑ Templates with a fixed list of placeholders, created and archived by approvers; unknown placeholders are refused.
+- ☑ WhatsApp (WhatsApp's click-to-chat link), LinkedIn (copy text) and phone calls are prepared and logged, never sent through an unapproved API (docs/03).
+- ☑ AI drafting (`message.draft`, Sonnet by default): the AI sees only the purpose, redacted instructions and job facts, and writes placeholders that are filled in locally. Shown as "drafted with AI"; a person edits and sends.
+- ☑ Failed sends retry three times with back-off; a send interrupted mid-way is marked failed for a person to check (never sent twice).
+- ☑ Screens: messages on the candidate profile with a composer; Messages (my messages, approvals); Account → My mailbox; Administration → Message templates and sending rules.
+- ☑ Tests: placeholders, invites, reply parsing, opt-out wording, quiet hours (unit); sending, checks, approvals, mailboxes, replies, invites, manual logs, AI drafts (integration); messages, approvals, mailbox (frontend).
+- Not covered yet: WhatsApp Business API (needs Meta verification and approved templates, docs/03 item 7); bulk sending to many candidates arrives with the pipeline board (Phase 9), with manager approval and a batch cap; in-app notifications of replies come in Phase 10.
+
+### Phases 9–15
 Detailed checklists are written at the start of each phase and appended here.

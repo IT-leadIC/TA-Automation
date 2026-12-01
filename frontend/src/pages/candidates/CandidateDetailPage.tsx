@@ -11,6 +11,7 @@ import { ErrorState, errorMessage } from "../../components/ErrorState";
 import { formatDateTime } from "../../lib/format";
 import { AVAILABILITY, formatDate, inr, noticeText, num, SKILL_CATEGORY } from "../../lib/labels";
 import { ApplicationsPanel, ConsentAndSourcesPanel, ContactPanel, NotesPanel, ResumesPanel } from "./CandidatePanels";
+import { MessagesPanel } from "../messages/MessagesPanel";
 import { DuplicateBanner, MergeHistoryPanel } from "./DuplicateNotices";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -129,6 +130,8 @@ export function CandidateDetailPage() {
             </Card>
 
             <ApplicationsPanel candidate={c} />
+
+            <MessagesPanel candidate={c} />
 
             <Card withBorder padding="lg">
               <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">

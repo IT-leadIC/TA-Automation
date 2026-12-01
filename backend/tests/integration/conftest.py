@@ -25,6 +25,7 @@ from app.core.db import get_db
 from app.core.mailer import MemoryMailer, get_mailer
 from app.core.ratelimit import MemoryRateLimiter, get_rate_limiter
 from app.main import create_app
+from app.modules.comms.transport import MemoryTransport, get_transport
 from app.modules.files.scanner import NotScanned, get_scanner
 from app.modules.files.storage import LocalStorage, get_storage
 from app.modules.identity import passwords
@@ -70,7 +71,7 @@ TABLES = (
     "candidate_consents, candidate_educations, candidate_employments, candidate_skills, candidate_resumes, "
     "candidate_sources, candidate_identifiers, candidates, pipeline_stages, duplicate_review_cases, "
     "candidate_merge_history, ai_analysis_results, scoring_profiles, import_rows, import_batches, sourcing_runs, "
-    "integration_configurations"
+    "integration_configurations, communications, communication_templates, mailboxes"
 )
 SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 
@@ -99,7 +100,13 @@ def storage(tmp_path: Path) -> LocalStorage:
 
 
 @pytest.fixture
-def client(engine: Engine, db: DbSession, mailer: MemoryMailer, storage: LocalStorage) -> Iterator[TestClient]:
+def transport() -> MemoryTransport:
+    return MemoryTransport()
+
+
+@pytest.fixture
+def client(engine: Engine, db: DbSession, mailer: MemoryMailer, storage: LocalStorage,
+           transport: MemoryTransport) -> Iterator[TestClient]:
     app = create_app()
 
     def test_db() -> Iterator[DbSession]:
@@ -112,6 +119,7 @@ def client(engine: Engine, db: DbSession, mailer: MemoryMailer, storage: LocalSt
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
     app.dependency_overrides[get_storage] = lambda: storage
     app.dependency_overrides[get_scanner] = NotScanned
+    app.dependency_overrides[get_transport] = lambda: transport
     with TestClient(app) as c:
         c.get("/api/v1/auth/csrf")
         c.headers["X-CSRF-Token"] = c.cookies["lr_csrf"]

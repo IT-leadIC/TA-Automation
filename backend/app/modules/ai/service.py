@@ -13,7 +13,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
@@ -26,7 +26,7 @@ from app.modules.ai.redact import Redacted
 from app.modules.identity.models import SystemSetting
 
 SETTINGS_KEY = "ai"
-TASKS = ("jd.parse", "resume.parse", "match.explain")
+TASKS = ("jd.parse", "resume.parse", "match.explain", "message.draft")
 EFFORTS = ("low", "medium", "high")
 
 
@@ -36,13 +36,24 @@ class TaskSettings(BaseModel):
     effort: str = "low"
 
 
-class AISettings(BaseModel):
-    monthly_budget_usd: float = Field(50.0, ge=0, le=100_000)
-    tasks: dict[str, TaskSettings] = Field(default_factory=lambda: {
+def _default_tasks() -> dict[str, TaskSettings]:
+    return {
         "jd.parse": TaskSettings(effort="low"),
         "resume.parse": TaskSettings(effort="low"),
         "match.explain": TaskSettings(effort="medium"),
-    })
+        "message.draft": TaskSettings(model="claude-sonnet-5-5", effort="low"),
+    }
+
+
+class AISettings(BaseModel):
+    monthly_budget_usd: float = Field(50.0, ge=0, le=100_000)
+    tasks: dict[str, TaskSettings] = Field(default_factory=_default_tasks)
+
+    @field_validator("tasks")
+    @classmethod
+    def _add_new_tasks(cls, tasks: dict[str, TaskSettings]) -> dict[str, TaskSettings]:
+        """Settings saved before a task existed get that task's default."""
+        return {**_default_tasks(), **tasks}
 
     def task(self, name: str) -> TaskSettings:
         return self.tasks.get(name, TaskSettings())

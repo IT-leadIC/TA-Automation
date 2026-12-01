@@ -1,6 +1,8 @@
 # CLAUDE.md — LeadIC Recruit
 
-Read `docs/05-ROADMAP.md` (progress checklist) and `docs/06-DECISIONS.md` (ADRs, open questions) at the start of every session. Update both when a phase, decision or answer changes.
+Read `docs/05-ROADMAP.md` (progress checklist), `docs/06-DECISIONS.md` (ADRs, open questions) and `docs/13-HANDOVER.md` (what is built, what is not, open decisions) at the start of every session. Update them when a phase, decision or answer changes.
+
+Status 2026-12-01: all 15 phases delivered; next step is installation on LeadIC's server (docs/08, docs/09).
 
 ## Project rules
 - Work phase by phase. Do not start a phase until the previous phase's checklist is ticked and its tests pass.
@@ -16,7 +18,8 @@ Read `docs/05-ROADMAP.md` (progress checklist) and `docs/06-DECISIONS.md` (ADRs,
 ## Working notes (dev PC)
 - No `uv` on PATH: use `py -m uv sync` in `backend/`; run tools from `backend/.venv/Scripts/`. Do not call bare `python` (it opens the Windows Store stub and hangs).
 - Docker is not installed yet (needs a Windows admin), so PostgreSQL integration tests and Playwright E2E cannot run locally; CI runs them. Do not start ad-hoc database servers.
-- TypeScript is pinned to 5.9 (typescript-eslint / openapi-typescript compatibility). Regenerate `frontend/src/api/schema.d.ts` after any API change (see README "Checks").
+- TypeScript is pinned to 5.9 (typescript-eslint / openapi-typescript compatibility). After any API change regenerate `frontend/openapi.json` + `frontend/src/api/schema.d.ts` (README "Checks") and `docs/12-API-REFERENCE.md` (`py -m uv run python scripts/api_reference.py`; a unit test enforces it).
+- Browser tests, the performance check and the production-stack backup/restore test run only in CI (jobs `e2e`, `performance`, `stack`). Failures are posted as check-run annotations.
 - Every new module: add its models import to `backend/app/models.py`, a new Alembic revision, permission codes in `permissions.py`, and nav entries in `frontend/src/layout/navigation.ts` (only for delivered pages).
 
 ## Related but separate projects (do not modify from here)

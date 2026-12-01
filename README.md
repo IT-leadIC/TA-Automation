@@ -2,16 +2,23 @@
 
 AI-assisted recruitment and hiring automation platform for LeadIC Design Pvt. Ltd. (VLSI / semiconductor design services).
 
-**Current status:** Phase 1 approved 2026-11-30. **Phase 2 (foundation) complete, CI green**: sign-in with two-step verification, roles and permissions, user administration and the audit log. Browser end-to-end tests still need the full stack running (see [docs/05-ROADMAP.md](docs/05-ROADMAP.md)).
+**Status (2026-12-01):** all 15 phases built and merged; every CI job green. Ready to install on LeadIC's server (docs/08), after the decisions in [docs/09](docs/09-PRODUCTION-CHECKLIST.md) and [docs/13](docs/13-HANDOVER.md) §3.
 
 | Document | Contents |
 |---|---|
-| [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md) | Environment findings, architecture, stack and justification, AI layer, matching, dedupe, connectors, comms |
+| [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md) | Architecture, stack and justification, AI layer, matching, dedupe, connectors, comms |
 | [docs/02-DATABASE.md](docs/02-DATABASE.md) | Data model, ER diagrams, relationships, indexes |
-| [docs/03-INTEGRATIONS.md](docs/03-INTEGRATIONS.md) | Third-party APIs, approval dependencies, fallbacks, questions for providers |
-| [docs/04-SECURITY-DEPLOYMENT.md](docs/04-SECURITY-DEPLOYMENT.md) | Security controls, DPDP support, server, network, backups, DR |
-| [docs/05-ROADMAP.md](docs/05-ROADMAP.md) | 15-phase plan, estimates, risks, progress checklist |
-| [docs/06-DECISIONS.md](docs/06-DECISIONS.md) | ADRs, assumptions, open questions |
+| [docs/03-INTEGRATIONS.md](docs/03-INTEGRATIONS.md) | Third-party integrations, approvals needed, **setup instructions (§6)** |
+| [docs/04-SECURITY-DEPLOYMENT.md](docs/04-SECURITY-DEPLOYMENT.md) | Security controls, DPDP support, security review, processors |
+| [docs/05-ROADMAP.md](docs/05-ROADMAP.md) | 15-phase plan and progress checklist |
+| [docs/06-DECISIONS.md](docs/06-DECISIONS.md) | Architecture decisions (ADRs), assumptions, questions and answers |
+| [docs/07-TEST-PLAN.md](docs/07-TEST-PLAN.md) | Test strategy, traceability, acceptance scripts, latest results |
+| [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md) | **Installing on the Windows Server**, backups, recovery, updates |
+| [docs/09-PRODUCTION-CHECKLIST.md](docs/09-PRODUCTION-CHECKLIST.md) | Production readiness checklist |
+| [docs/10-ADMIN-GUIDE.md](docs/10-ADMIN-GUIDE.md) | Administrator guide |
+| [docs/11-USER-GUIDE.md](docs/11-USER-GUIDE.md) | Guide for recruiters and managers |
+| [docs/12-API-REFERENCE.md](docs/12-API-REFERENCE.md) | API reference (generated from the code) |
+| [docs/13-HANDOVER.md](docs/13-HANDOVER.md) | Deliverables, what is not built and why, open decisions, maintenance |
 
 Stack: Python 3.13 · FastAPI · PostgreSQL 17 (pgvector) · Redis + Celery · React 19 + TypeScript + Vite · Mantine · Claude API · Docker Compose · Caddy.
 
@@ -20,8 +27,10 @@ Stack: Python 3.13 · FastAPI · PostgreSQL 17 (pgvector) · Redis + Celery · R
 ```
 backend/    FastAPI app (app/), Alembic migrations (alembic/), tests (tests/unit, tests/integration)
 frontend/   React SPA (src/), Vitest tests (src/**/*.test.tsx), Playwright E2E (e2e/), Caddyfile
-deploy/     docker-compose.yml (production), docker-compose.dev.yml (local PostgreSQL + Redis)
-docs/       architecture, database, integrations, security, roadmap, decisions
+backend/scripts/  e2e_seed.py, perf_check.py, api_reference.py (docs/12), junit_annotations.py
+deploy/     docker-compose.yml (production), docker-compose.dev.yml (local PostgreSQL + Redis),
+            generate-env.sh, update.sh, backup/ (backup, restore test, recovery, cron)
+docs/       documents 01-13 listed above
 ```
 
 ## Development setup (Windows)
@@ -60,6 +69,7 @@ In development, emails (invitations, password resets) are not sent. They are sav
 | Backend lint / types / security | `ruff check app tests alembic` · `mypy app` · `bandit -r app` · `pip-audit --skip-editable` |
 | Frontend | `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` |
 | End-to-end | with backend + `npm run dev` running: `npx playwright install chromium` once, then `npm run e2e` |
+| API reference | after API changes: `.venv\Scripts\python scripts\api_reference.py` (rewrites docs/12; a test checks it) |
 | API types | after API changes: `.venv\Scripts\python -m app.cli export-openapi --out ..\frontend\openapi.json`, then `npm run api:types` |
 
 CI (`.github/workflows/ci.yml`) runs all of these, including the integration suite against PostgreSQL 17 + pgvector, on every push.
@@ -68,4 +78,4 @@ The integration suite **drops and recreates the schema** of `TEST_DATABASE_URL`,
 
 ## Production
 
-See [docs/04-SECURITY-DEPLOYMENT.md](docs/04-SECURITY-DEPLOYMENT.md). In short, on the Ubuntu VM: copy `.env.example` to `.env`, fill in every secret, then `cd deploy && docker compose --env-file ../.env up -d --build`, then `docker compose exec api docker-entrypoint.sh cli create-admin --email … --name "…"`.
+Follow [docs/08-DEPLOYMENT.md](docs/08-DEPLOYMENT.md): Ubuntu VM on the Windows Server, `deploy/generate-env.sh`, `docker compose --env-file ../.env up -d --build`, `create-admin`, then backups with `deploy/backup/`. Updates: `deploy/update.sh` (with `--rollback`).

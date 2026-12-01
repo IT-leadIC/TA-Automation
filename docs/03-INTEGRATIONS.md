@@ -1,6 +1,6 @@
 # 03 · Third-Party Integrations and Approval Dependencies
 
-Status: **Phase 1 draft** · Rule: **no endpoint, credential or capability is assumed.** Each integration below is built in `mock` + `assisted`/`file_import` mode first. `live` mode is written only from the provider's official documentation after access is granted.
+Status: **updated at handover (Phase 15)**; setup steps in §6 · Rule: **no endpoint, credential or capability is assumed.** Each integration below is built in `mock` + `assisted`/`file_import` mode first. `live` mode is written only from the provider's official documentation after access is granted.
 
 ## 1. Summary
 
@@ -60,3 +60,43 @@ Legend: ✅ built in-house, no third-party approval needed · ⏳ depends on the
 - Outbound traffic goes through an allow-listed egress proxy; each connector declares its hosts.
 - Circuit breaker per connector: after N consecutive failures the connector is marked *degraded*, admins are notified, and the UI offers the fallback path.
 - Contract tests use recorded fixtures that reflect the **documented** API. Fixtures are created only after documentation is available.
+
+## 6. Setting up each integration (handover)
+
+What is built and how to switch it on. Nothing here needs code changes.
+
+### GoDaddy email (built: SMTP + IMAP, ADR-014, ADR-020)
+
+| Mailbox | Used for | Where to set it |
+|---|---|---|
+| System mailbox (for example `recruit@leadic…`) | invitations, password resets, notifications; fallback sender for recruiters without their own mailbox | `.env`: `SMTP_HOST=smtpout.secureserver.net`, `SMTP_PORT=465`, `SMTP_USE_SSL=true`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`; replies via `IMAP_HOST=imap.secureserver.net`, `IMAP_PORT=993` |
+| Each recruiter's own mailbox (decided, Q13) | candidate emails and their replies | the recruiter, in the application: **Messages → connect mailbox** (email, SMTP/IMAP host as above, user name, password or app password) → *Verify* |
+
+Steps:
+1. In GoDaddy's email admin, make sure SMTP and IMAP access are allowed for each mailbox. If two-step sign-in is on for a mailbox, create an app password for LeadIC Recruit.
+2. Put the system mailbox in `.env` and restart (`deploy/update.sh` or `docker compose up -d`). Test with *Forgot password*.
+3. Each recruiter connects and verifies their mailbox, then sends themselves a test email from a candidate profile.
+4. Ask GoDaddy for the daily sending limit per mailbox and set **Message templates → Sending rules → Emails per person per day** a little below it.
+5. Replies are collected every 5 minutes; only replies to LeadIC messages are stored.
+
+### Anthropic Claude (built; switched off until approved, Q4)
+
+1. A LeadIC owner accepts Anthropic's commercial and data-processing terms and creates an API key in the Anthropic console (organisation owned by LeadIC). Prefer zero data retention if offered for the account.
+2. `.env`: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=…`; restart.
+3. **AI and matching**: set the monthly budget, choose which tasks may use AI and their models. The page then shows *Anthropic Claude is connected*.
+4. Only redacted text is sent (ADR-016). Every call is recorded with its cost; when the budget is reached AI stops until next month or until the budget is raised.
+
+### Naukri, LinkedIn, Weekday (built: file import; live access needs the provider)
+
+Day to day: recruiters run the Boolean searches from **External sourcing** on the requirement in the provider's own site, export the results (spreadsheet or resumes) under LeadIC's subscription, and import them under **Imports**. Common Naukri and Weekday column names are recognised automatically; the mapping can be adjusted.
+
+To go further, send the questions in §4 to each provider. If one grants official API access, its documentation is needed before a live connector is written; until then **Sourcing platforms** keeps *Live* unavailable. LinkedIn profiles are added by hand (URL and resume): no scraping.
+
+### WhatsApp and LinkedIn messages (built: prepared and logged)
+
+LeadIC Recruit prepares the text; the recruiter sends it from WhatsApp Business or LinkedIn and logs it on the profile. A direct WhatsApp Business API connection needs Meta business verification, a dedicated number and approved templates (§1 item 7) and has not been built.
+
+### Microsoft 365 / Gmail
+
+Not used: LeadIC email is GoDaddy (Q3, Q13). Microsoft sign-in (SSO) is therefore not built either.
+

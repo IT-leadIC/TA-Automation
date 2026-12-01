@@ -2315,6 +2315,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Dashboard */
+        get: operations["admin_dashboard_api_v1_dashboard_admin_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Manager Dashboard */
+        get: operations["manager_dashboard_api_v1_dashboard_manager_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Dashboard */
+        get: operations["my_dashboard_api_v1_dashboard_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show Report */
+        get: operations["show_report_api_v1_reports__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Report */
+        get: operations["export_report_api_v1_reports__key__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/report-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Targets */
+        get: operations["get_targets_api_v1_report_targets_get"];
+        /** Put Targets */
+        put: operations["put_targets_api_v1_report_targets_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2416,6 +2536,21 @@ export interface components {
              * @enum {string}
              */
             origin: "sourced" | "rediscovered" | "referral" | "applied" | "added";
+        };
+        /** AdminDashboard */
+        AdminDashboard: {
+            totals: components["schemas"]["Totals"];
+            /** Candidate Growth */
+            candidate_growth: components["schemas"]["MonthCount"][];
+            /** Sourcing */
+            sourcing: components["schemas"]["SourcingRow"][];
+            integration_health: components["schemas"]["Health"];
+            duplicates: components["schemas"]["DuplicateStats"];
+            funnel_30d: components["schemas"]["Funnel"];
+            /** Hires By Month */
+            hires_by_month: components["schemas"]["MonthCount"][];
+            /** Hires By Client */
+            hires_by_client: components["schemas"]["ClientHires"][];
         };
         /** ApplicationOut */
         ApplicationOut: {
@@ -3130,6 +3265,13 @@ export interface components {
             /** Feedback */
             feedback?: string | null;
         };
+        /** ClientHires */
+        ClientHires: {
+            /** Client */
+            client: string;
+            /** Joined */
+            joined: number;
+        };
         /** ClientIn */
         ClientIn: {
             /** Name */
@@ -3340,6 +3482,13 @@ export interface components {
              * @default false
              */
             add_to_pipeline: boolean;
+        };
+        /** Connector */
+        Connector: {
+            /** Key */
+            key: string;
+            /** Mode */
+            mode: string;
         };
         /** ConnectorChoiceOut */
         ConnectorChoiceOut: {
@@ -3574,6 +3723,17 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** DuplicateStats */
+        DuplicateStats: {
+            /** Waiting */
+            waiting: number;
+            /** Found 30D */
+            found_30d: number;
+            /** Merged 30D */
+            merged_30d: number;
+            /** Kept Separate 30D */
+            kept_separate_30d: number;
+        };
         /** EducationIn */
         EducationIn: {
             /** Degree */
@@ -3711,10 +3871,87 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** Funnel */
+        Funnel: {
+            /**
+             * Added
+             * @default 0
+             */
+            added: number;
+            /**
+             * Contacted
+             * @default 0
+             */
+            contacted: number;
+            /**
+             * Screened
+             * @default 0
+             */
+            screened: number;
+            /**
+             * Shortlisted
+             * @default 0
+             */
+            shortlisted: number;
+            /**
+             * Submitted
+             * @default 0
+             */
+            submitted: number;
+            /**
+             * Client Shortlisted
+             * @default 0
+             */
+            client_shortlisted: number;
+            /**
+             * Interviewed
+             * @default 0
+             */
+            interviewed: number;
+            /**
+             * Selected
+             * @default 0
+             */
+            selected: number;
+            /**
+             * Offered
+             * @default 0
+             */
+            offered: number;
+            /**
+             * Accepted
+             * @default 0
+             */
+            accepted: number;
+            /**
+             * Joined
+             * @default 0
+             */
+            joined: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Health */
+        Health: {
+            /** Connectors */
+            connectors: components["schemas"]["Connector"][];
+            /** Mailboxes Ok */
+            mailboxes_ok: number;
+            /** Mailboxes Failed */
+            mailboxes_failed: number;
+            /** Mailboxes Unverified */
+            mailboxes_unverified: number;
+            /** Emails Failed 7D */
+            emails_failed_7d: number;
+            /** Notification Emails Failed 7D */
+            notification_emails_failed_7d: number;
+            /** Ai Calls 7D */
+            ai_calls_7d: number;
+            /** Ai Failures 7D */
+            ai_failures_7d: number;
         };
         /** HistoryOut */
         HistoryOut: {
@@ -4085,6 +4322,16 @@ export interface components {
             /** Company Mailbox */
             company_mailbox: boolean;
         };
+        /** ManagerDashboard */
+        ManagerDashboard: {
+            /** Requirements */
+            requirements: components["schemas"]["RequirementProgress"][];
+            /** Workload */
+            workload: components["schemas"]["Workload"][];
+            funnel_30d: components["schemas"]["Funnel"];
+            /** Recruiter Kpis */
+            recruiter_kpis: components["schemas"]["RecruiterKpi"][];
+        };
         /** MappedSkillOut */
         MappedSkillOut: {
             /**
@@ -4290,6 +4537,16 @@ export interface components {
              * @enum {string}
              */
             mode: "disabled" | "assisted" | "mock" | "live";
+        };
+        /** MonthCount */
+        MonthCount: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Count */
+            count: number;
         };
         /** MoveIn */
         MoveIn: {
@@ -4541,6 +4798,23 @@ export interface components {
              */
             when: string;
         };
+        /** Pending */
+        Pending: {
+            /** Drafts */
+            drafts: number;
+            /** Returned Messages */
+            returned_messages: number;
+            /** Awaiting Approval */
+            awaiting_approval: number;
+            /** Feedback Missing */
+            feedback_missing: number;
+            /** Offers Unanswered */
+            offers_unanswered: number;
+            /** Joining Overdue */
+            joining_overdue: number;
+            /** Unread Notifications */
+            unread_notifications: number;
+        };
         /** PermissionOut */
         PermissionOut: {
             /** Code */
@@ -4683,10 +4957,131 @@ export interface components {
             /** Points */
             points: number;
         };
+        /** RecruiterDashboard */
+        RecruiterDashboard: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Targets */
+            targets: components["schemas"]["TargetProgress"][];
+            this_month: components["schemas"]["ThisMonth"];
+            /** Requirements */
+            requirements: components["schemas"]["RequirementProgress"][];
+            pending: components["schemas"]["Pending"];
+        };
+        /** RecruiterKpi */
+        RecruiterKpi: {
+            /**
+             * Added
+             * @default 0
+             */
+            added: number;
+            /**
+             * Contacted
+             * @default 0
+             */
+            contacted: number;
+            /**
+             * Screened
+             * @default 0
+             */
+            screened: number;
+            /**
+             * Shortlisted
+             * @default 0
+             */
+            shortlisted: number;
+            /**
+             * Submitted
+             * @default 0
+             */
+            submitted: number;
+            /**
+             * Client Shortlisted
+             * @default 0
+             */
+            client_shortlisted: number;
+            /**
+             * Interviewed
+             * @default 0
+             */
+            interviewed: number;
+            /**
+             * Selected
+             * @default 0
+             */
+            selected: number;
+            /**
+             * Offered
+             * @default 0
+             */
+            offered: number;
+            /**
+             * Accepted
+             * @default 0
+             */
+            accepted: number;
+            /**
+             * Joined
+             * @default 0
+             */
+            joined: number;
+            /** Id */
+            id: string | null;
+            /** Recruiter */
+            recruiter: string;
+        };
         /** RejectIn */
         RejectIn: {
             /** Note */
             note: string;
+        };
+        /** ReportColumn */
+        ReportColumn: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Kind */
+            kind: string;
+        };
+        /** ReportInfo */
+        ReportInfo: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Scope */
+            scope: string;
+            /** Columns */
+            columns: components["schemas"]["ReportColumn"][];
+            /** Rows */
+            rows: {
+                [key: string]: unknown;
+            }[];
+            /** Notes */
+            notes: string[];
         };
         /** RequirementCreateIn */
         RequirementCreateIn: {
@@ -4835,6 +5230,44 @@ export interface components {
             items: components["schemas"]["RequirementSummaryOut"][];
             /** Total */
             total: number;
+        };
+        /** RequirementProgress */
+        RequirementProgress: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Client */
+            client: string;
+            /** Status */
+            status: string;
+            /** Priority */
+            priority: string;
+            /** Vacancies */
+            vacancies: number;
+            /** Sourcing Target */
+            sourcing_target: number | null;
+            /** Sourced */
+            sourced: number;
+            /** Submitted */
+            submitted: number;
+            /** Interviewed */
+            interviewed: number;
+            /** Offered */
+            offered: number;
+            /** Joined */
+            joined: number;
+            /** Age Days */
+            age_days: number;
+            /** Deadline */
+            deadline: string | null;
+            /** Overdue */
+            overdue: boolean;
         };
         /** RequirementSummaryOut */
         RequirementSummaryOut: {
@@ -5377,6 +5810,23 @@ export interface components {
              */
             sourced_at: string;
         };
+        /** SourcingRow */
+        SourcingRow: {
+            /** Source */
+            source: string;
+            /** Imports */
+            imports: number;
+            /** Rows */
+            rows: number;
+            /** Created */
+            created: number;
+            /** Attached */
+            attached: number;
+            /** Flagged */
+            flagged: number;
+            /** Rejected */
+            rejected: number;
+        };
         /** StageHistoryOut */
         StageHistoryOut: {
             /** From Stage */
@@ -5496,6 +5946,48 @@ export interface components {
             /** Linkedin Urls */
             linkedin_urls: string[];
         };
+        /** TargetProgress */
+        TargetProgress: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Done */
+            done: number;
+            /** Target */
+            target: number;
+        };
+        /** TargetSettings */
+        TargetSettings: {
+            default?: components["schemas"]["Targets"];
+            /** People */
+            people?: {
+                [key: string]: components["schemas"]["Targets"];
+            };
+        };
+        /** Targets */
+        Targets: {
+            /**
+             * Daily Sourced
+             * @default 10
+             */
+            daily_sourced: number;
+            /**
+             * Monthly Sourced
+             * @default 150
+             */
+            monthly_sourced: number;
+            /**
+             * Monthly Submissions
+             * @default 10
+             */
+            monthly_submissions: number;
+            /**
+             * Monthly Joins
+             * @default 1
+             */
+            monthly_joins: number;
+        };
         /** TaskSettingsIO */
         TaskSettingsIO: {
             /** Enabled */
@@ -5556,6 +6048,36 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ThisMonth */
+        ThisMonth: {
+            /** Sourced */
+            sourced: number;
+            /** Matched */
+            matched: number;
+            /** Shortlisted */
+            shortlisted: number;
+            /** Contacted */
+            contacted: number;
+            /** Interviews */
+            interviews: number;
+            /** Offers */
+            offers: number;
+            /** Accepted */
+            accepted: number;
+            /** Joined */
+            joined: number;
+        };
+        /** Totals */
+        Totals: {
+            /** Users */
+            users: number;
+            /** Clients */
+            clients: number;
+            /** Active Requirements */
+            active_requirements: number;
+            /** Candidates */
+            candidates: number;
         };
         /** TypeInfo */
         TypeInfo: {
@@ -5697,6 +6219,24 @@ export interface components {
             labels: {
                 [key: string]: string;
             };
+        };
+        /** Workload */
+        Workload: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Recruiter */
+            recruiter: string;
+            /** Requirements */
+            requirements: number;
+            /** Open Candidates */
+            open_candidates: number;
+            /** Interviews Next 7D */
+            interviews_next_7d: number;
+            /** Awaiting Approval */
+            awaiting_approval: number;
         };
     };
     responses: never;
@@ -10532,6 +11072,215 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_dashboard_api_v1_dashboard_admin_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboard"];
+                };
+            };
+        };
+    };
+    manager_dashboard_api_v1_dashboard_manager_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerDashboard"];
+                };
+            };
+        };
+    };
+    my_dashboard_api_v1_dashboard_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruiterDashboard"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportInfo"][];
+                };
+            };
+        };
+    };
+    show_report_api_v1_reports__key__get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                requirement_id?: string | null;
+                client_id?: string | null;
+                recruiter_id?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_report_api_v1_reports__key__export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+                start?: string | null;
+                end?: string | null;
+                requirement_id?: string | null;
+                client_id?: string | null;
+                recruiter_id?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_targets_api_v1_report_targets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetSettings"];
+                };
+            };
+        };
+    };
+    put_targets_api_v1_report_targets_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetSettings"];
                 };
             };
             /** @description Validation Error */

@@ -172,5 +172,14 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Tests: events reach the right people and never the person who acted, choices and settings, email once, reminder idempotency (integration); catalogue and settings (unit); bell, choices and admin rules (frontend).
 - Not covered yet: WhatsApp or SMS notifications for staff; a weekly email digest; automatic sending of candidate reminders (deliberately not done: outreach stays approved by a person).
 
-### Phases 11–15
+### Phase 11 – Dashboards and MIS reports (☑ code complete 2026-12-01, branch `phase-11-reports`)
+- ☑ Dashboard tabs by role: **My work** (recruiters), **Team** (managers), **Company** (administrators); one view shows without tabs.
+- ☑ Recruiter: assigned requirements with progress, daily and monthly targets, sourced, strong AI matches (score 75+), shortlisted, contacted, interviews, offers and joining this month, and pending activities (feedback missing, offers unanswered, joinings past date, approvals awaited, drafts, returned messages, unread notifications).
+- ☑ Manager: active requirements with sourcing progress against target, ageing and deadlines; recruiter workload; shortlists, submissions, selections and joinings; hiring funnel; recruiter KPIs; recruiter targets (default for everyone, per-person overrides through the API).
+- ☑ Administrator: users, clients, active requirements, candidates; candidate database growth and hires per month; external sourcing performance by source; integration health (mailboxes, failed emails, AI failures, sourcing connector modes); duplicate review statistics; hiring funnel; hires by client.
+- ☑ Nine reports for any period and client: requirement-wise, recruiter productivity, client-wise hiring, source-wise candidates, candidate conversion, interviews and selection, offers and joining, candidate database reuse, duplicate detection. Excel and CSV downloads (formulas neutralised, every export audited).
+- ☑ Tests: report numbers follow the pipeline, scoping (recruiters see only their own work), exports and their audit, dashboards for each role (integration); periods and safe exports (unit); dashboards, report page and downloads (frontend).
+- Not covered yet: a screen to set per-recruiter targets (the default is set on the Team dashboard; individual targets through the API); scheduled emailing of reports; charts beyond the simple bars.
+
+### Phases 12–15
 Detailed checklists are written at the start of each phase and appended here.

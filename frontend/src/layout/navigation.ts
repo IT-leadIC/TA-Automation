@@ -1,5 +1,5 @@
 import {
-  IconBell, IconBriefcase, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBell, IconBriefcase, IconChartBar, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
@@ -23,6 +23,7 @@ export const NAV: NavSection[] = [
       { label: "Imports", to: "/imports", icon: IconFileImport, permission: "sourcing.run" },
       { label: "Duplicates", to: "/duplicates", icon: IconCopy, permission: "duplicate.review" },
       { label: "Clients", to: "/clients", icon: IconBuildingSkyscraper, permission: "client.view" },
+      { label: "Reports", to: "/reports", icon: IconChartBar, anyOf: ["report.view_own", "report.view_team", "report.view_all"] },
     ],
   },
   {

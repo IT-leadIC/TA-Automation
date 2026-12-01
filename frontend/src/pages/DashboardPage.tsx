@@ -1,7 +1,7 @@
-import { Anchor, Badge, Button, Card, Group, SimpleGrid, Skeleton, Stack, Table, Text, ThemeIcon, Title } from "@mantine/core";
-import { IconShieldCheck, IconShieldExclamation, IconUserCircle } from "@tabler/icons-react";
+import { Alert, Anchor, Badge, Button, Card, Group, Skeleton, Stack, Table, Tabs, Text, Title } from "@mantine/core";
+import { IconShieldExclamation } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api, type Schemas } from "../api/client";
 import { keys } from "../api/queries";
 import { can, useMe } from "../auth/session";
@@ -9,6 +9,7 @@ import { Deadline, PriorityBadge, StatusBadge } from "../components/Badges";
 import { PageHeader } from "../components/PageHeader";
 import { roleLabel } from "../layout/AppLayout";
 import { formatDateTime } from "../lib/format";
+import { AdminView, ManagerView, RecruiterView } from "./reports/DashboardViews";
 
 const MINE = "assigned_to_me=true&status=active&status=on_hold&limit=8";
 
@@ -82,53 +83,48 @@ function UpcomingInterviews() {
   );
 }
 
+const VIEWS = [
+  { value: "me", label: "My work", permission: "report.view_own" },
+  { value: "team", label: "Team", permission: "report.view_team" },
+  { value: "company", label: "Company", permission: "report.view_all" },
+];
+
 export function DashboardPage() {
   const { data: me } = useMe();
+  const [params, setParams] = useSearchParams();
   if (!me) return null;
   const firstName = me.full_name.split(" ")[0];
+  const views = VIEWS.filter((v) => can(me, v.permission));
+  const preferred = me.roles.includes("admin") ? "company" : me.roles.includes("manager") ? "team" : "me";
+  const view = params.get("view") ?? (views.some((v) => v.value === preferred) ? preferred : views[0]?.value);
 
   return (
     <>
-      <PageHeader title={`${greeting()}, ${firstName}`} description="Your recruitment workspace." />
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
-        <Card withBorder padding="lg">
-          <Group gap="sm" mb="sm">
-            <ThemeIcon variant="light" size="lg">
-              <IconUserCircle size={20} />
-            </ThemeIcon>
-            <Title order={3} size="h5">
-              Your access
-            </Title>
+      <PageHeader title={`${greeting()}, ${firstName}`} description={`${roleLabel(me.roles)} · your recruitment workspace.`}
+        actions={can(me, "report.view_own") || can(me, "report.view_team") ? <Button component={Link} to="/reports" variant="default">Reports</Button> : undefined} />
+      {!me.mfa_enabled && (
+        <Alert color="orange" variant="light" icon={<IconShieldExclamation size={18} />} mb="lg" title="Two-step verification is off">
+          <Group justify="space-between">
+            <Text size="sm">Turn it on to protect candidate data in your account.</Text>
+            <Button component={Link} to="/account" size="compact-sm" variant="light" color="orange">Turn it on</Button>
           </Group>
-          <Text size="sm">{roleLabel(me.roles)}</Text>
-          <Text size="xs" c="dimmed" mt={4}>
-            {me.permissions.length} permissions. Ask an administrator if you need more access.
-          </Text>
-        </Card>
-
-        <Card withBorder padding="lg">
-          <Group gap="sm" mb="sm">
-            <ThemeIcon variant="light" size="lg" color={me.mfa_enabled ? "teal" : "orange"}>
-              {me.mfa_enabled ? <IconShieldCheck size={20} /> : <IconShieldExclamation size={20} />}
-            </ThemeIcon>
-            <Title order={3} size="h5">
-              Account security
-            </Title>
-          </Group>
-          <Stack gap={6} align="flex-start">
-            <Badge color={me.mfa_enabled ? "teal" : "orange"} variant="light">
-              Two-step verification {me.mfa_enabled ? "on" : "off"}
-            </Badge>
-            {!me.mfa_enabled && (
-              <Button component={Link} to="/account" size="compact-sm" variant="light">
-                Turn it on
-              </Button>
-            )}
-          </Stack>
-        </Card>
-      </SimpleGrid>
-      {can(me, "requirement.view_assigned") && <UpcomingInterviews />}
-      {can(me, "requirement.view_assigned") && <MyRequirements />}
+        </Alert>
+      )}
+      {views.length > 0 && view ? (
+        <Tabs value={view} onChange={(v) => v && setParams({ view: v }, { replace: true })} keepMounted={false}>
+          {views.length > 1 && (
+            <Tabs.List mb="lg">{views.map((v) => <Tabs.Tab key={v.value} value={v.value}>{v.label}</Tabs.Tab>)}</Tabs.List>
+          )}
+          <Tabs.Panel value="me">
+            <RecruiterView />
+            {can(me, "requirement.view_assigned") && <UpcomingInterviews />}
+          </Tabs.Panel>
+          <Tabs.Panel value="team"><ManagerView /></Tabs.Panel>
+          <Tabs.Panel value="company"><AdminView /></Tabs.Panel>
+        </Tabs>
+      ) : (
+        can(me, "requirement.view_assigned") && <><UpcomingInterviews /><MyRequirements /></>
+      )}
     </>
   );
 }

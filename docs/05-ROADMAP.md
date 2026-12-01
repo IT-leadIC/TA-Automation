@@ -209,5 +209,10 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Production readiness checklist (docs/09).
 - Waiting on LeadIC: the Windows Server details (Q12), installing the VM, and the decisions listed in docs/09.
 
-### Phase 15
+### Phase 15 – Documentation and handover (☑ complete 2026-12-01, branch `phase-15-handover`)
+- ☑ Administrator guide (docs/10) and guide for recruiters and managers (docs/11).
+- ☑ API reference generated from the code with the permission of every endpoint (docs/12, 181 endpoints); a unit test fails when it is out of date.
+- ☑ Integration setup instructions: GoDaddy email, Anthropic Claude, Naukri/LinkedIn/Weekday imports, WhatsApp and LinkedIn messages (docs/03 §6).
+- ☑ Handover document: the 20 deliverables of the specification and where they are, what is not built and why, decisions still needed, maintenance (docs/13). README and CLAUDE.md brought up to date.
+- Next: LeadIC answers docs/13 §3, then installation (docs/08) and acceptance testing (docs/07 §4).
 Detailed checklists are written at the start of each phase and appended here.

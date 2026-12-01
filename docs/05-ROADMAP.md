@@ -199,5 +199,15 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Test plan with traceability from each specification section to its tests, and user acceptance scripts for administrators, managers and recruiters (docs/07).
 - Next: LeadIC staff run the acceptance scripts on a test copy once it is installed (Phase 14).
 
-### Phases 14–15
+### Phase 14 – Deployment and backup (☑ complete 2026-12-01, branch `phase-14-deployment`)
+- ☑ Installation guide for the Windows Server: Hyper-V VM, encrypted Ubuntu, Docker Engine, firewall, secrets, certificate, first start, updates (docs/08).
+- ☑ `deploy/generate-env.sh` creates the production settings with fresh secrets and never overwrites them; `create-admin --password-stdin` for scripted installs.
+- ☑ Backups (`deploy/backup`): nightly database dump plus all documents as one encrypted restic snapshot, kept 14 daily / 8 weekly / 12 monthly, optional off-site copy; monthly restore test into a scratch database that compares row and document counts with the backup; disaster-recovery restore script; cron schedule.
+- ☑ The Company dashboard shows the last backup and restore test, red when a backup is older than 36 hours or the test failed.
+- ☑ `deploy/update.sh`: backup, keep the running version, build, start, readiness check; `--rollback`.
+- ☑ CI job `stack` builds the production images and starts the real stack: HTTPS and security headers through Caddy, HTTP redirect, the operator command, then a real backup and restore test, on every push.
+- ☑ Production readiness checklist (docs/09).
+- Waiting on LeadIC: the Windows Server details (Q12), installing the VM, and the decisions listed in docs/09.
+
+### Phase 15
 Detailed checklists are written at the start of each phase and appended here.

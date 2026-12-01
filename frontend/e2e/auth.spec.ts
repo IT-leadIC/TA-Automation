@@ -12,7 +12,7 @@ test("an anonymous visitor is sent to the sign-in page", async ({ page }) => {
 test("a wrong password shows a generic message", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Work email").fill("nobody@leadic.example");
-  await page.getByLabel("Password", { exact: true }).fill("Wrong-Password-1");
+  await page.locator("input[autocomplete=current-password]").fill("Wrong-Password-1");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText("Email or password is incorrect");
 });
@@ -23,7 +23,7 @@ test.describe("recruiter journey", () => {
   test("signs in, cannot see administration, signs out", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Work email").fill(email!);
-    await page.getByLabel("Password", { exact: true }).fill(password!);
+    await page.locator("input[autocomplete=current-password]").fill(password!);
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);

@@ -1,4 +1,4 @@
-import { createTheme, type MantineColorsTuple } from "@mantine/core";
+import { createTheme, type MantineColorsTuple, Notification } from "@mantine/core";
 
 // LeadIC navy: calm, high-contrast, suited to dense data screens.
 const leadic: MantineColorsTuple = [
@@ -14,4 +14,8 @@ export const theme = createTheme({
   headings: { fontWeight: "600" },
   defaultRadius: "md",
   cursorType: "pointer",
+  components: {
+    // Screen readers need a name for the close button of every pop-up message.
+    Notification: Notification.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close message" } } }),
+  },
 });

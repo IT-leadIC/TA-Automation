@@ -60,14 +60,14 @@ export function NotificationBell() {
   });
   const count = unread.data?.unread ?? 0;
   return (
+    <Indicator label={count > 99 ? "99+" : count} size={16} disabled={count === 0} offset={4}>
     <Popover opened={opened} onChange={setOpened} position="bottom-end" width={360} shadow="md">
+      {/* The popup attributes belong on the button, not on the badge wrapper (accessibility). */}
       <Popover.Target>
-        <Indicator label={count > 99 ? "99+" : count} size={16} disabled={count === 0} offset={4}>
-          <ActionIcon variant="subtle" color="gray" size="lg" onClick={() => setOpened((o) => !o)}
-            aria-label={count ? `Notifications, ${count} unread` : "Notifications"}>
-            <IconBell size={20} stroke={1.6} />
-          </ActionIcon>
-        </Indicator>
+        <ActionIcon variant="subtle" color="gray" size="lg" onClick={() => setOpened((o) => !o)}
+          aria-label={count ? `Notifications, ${count} unread` : "Notifications"}>
+          <IconBell size={20} stroke={1.6} />
+        </ActionIcon>
       </Popover.Target>
       <Popover.Dropdown p="xs">
         <Group justify="space-between" px="xs" mb={4}>
@@ -87,5 +87,6 @@ export function NotificationBell() {
         </Anchor>
       </Popover.Dropdown>
     </Popover>
+    </Indicator>
   );
 }

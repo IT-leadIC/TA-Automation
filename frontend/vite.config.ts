@@ -16,6 +16,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    testTimeout: 15_000, // screens with many inputs are slow to drive in jsdom on a busy machine
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
   },

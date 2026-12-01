@@ -194,7 +194,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308  # plain HTTP is redirected
       - name: Operator command and a document
         run: |
-          $COMPOSE exec -T api docker-entrypoint.sh cli create-admin --email admin@example.invalid --name "CI Admin"
+          echo "Tiger-Lantern-Sail-7" | $COMPOSE exec -T api docker-entrypoint.sh cli create-admin             --email admin@example.invalid --name "CI Admin" --password-stdin
           docker run --rm -v leadic-recruit_documents:/data alpine:3.20 \
             sh -c 'mkdir -p /data/storage/ab && echo "test document" > /data/storage/ab/cv.pdf'
       - name: Backup, then restore test

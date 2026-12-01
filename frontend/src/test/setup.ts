@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+
+// Pages load lazily; the first import of a large page can take over a second when every test file
+// runs in parallel, so "find" queries wait longer than the 1-second default.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();

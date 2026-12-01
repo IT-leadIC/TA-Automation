@@ -102,6 +102,16 @@ function Approvals() {
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["messages"] }); notifications.show({ color: "teal", message: "Approved." }); },
     onError: (err) => notifications.show({ color: "red", message: errorMessage(err) }),
   });
+  const approveBatch = useMutation({
+    mutationFn: (batchId: string) => api<Schemas["BatchApprovalOut"]>("POST", `/communications/batches/${batchId}/approve`),
+    onSuccess: async (r) => {
+      await qc.invalidateQueries({ queryKey: ["messages"] });
+      const skipped = Object.keys(r.skipped).length;
+      notifications.show({ color: skipped ? "orange" : "teal",
+        message: `${r.approved} approved${skipped ? `; ${skipped} not sent: ${Object.values(r.skipped)[0]}` : "."}` });
+    },
+    onError: (err) => notifications.show({ color: "red", message: errorMessage(err) }),
+  });
   const reject = useMutation({
     mutationFn: (m: Comm) => api<Comm>("POST", `/communications/${m.id}/reject`, { note }),
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["messages"] }); setReturning(null); setNote(""); },
@@ -122,6 +132,12 @@ function Approvals() {
                 Approve and send
               </Button>
               <Button size="compact-xs" variant="light" color="orange" onClick={() => setReturning(m)}>Return with a note</Button>
+              {m.bulk_batch_id && (
+                <Button size="compact-xs" variant="subtle" loading={approveBatch.isPending}
+                  onClick={() => approveBatch.mutate(m.bulk_batch_id!)}>
+                  Approve the whole batch ({list.data.filter((x) => x.bulk_batch_id === m.bulk_batch_id).length})
+                </Button>
+              )}
             </Group>
           </Stack>
         ))}

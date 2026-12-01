@@ -4,7 +4,7 @@
 
 | ID | Decision | Rationale | Status |
 |---|---|---|---|
-| ADR-001 | New standalone repository `leadic-recruit`; do not extend `leadic-hr-portal` | Different product, users and scale; HR portal has uncommitted v2 work and a single-admin design | Accepted 2026-11-30 |
+| ADR-001 | LeadIC Recruit is a standalone product in its own repository `leadic-recruit`, with no dependency on or integration with other LeadIC applications | A separate project with its own users, data and release cycle | Accepted 2026-11-30 |
 | ADR-002 | Python 3.13 + FastAPI + SQLAlchemy 2 + Alembic backend | Parsing/ML ecosystem, typed OpenAPI, matches the `leadic-operations` Python/Postgres precedent | Accepted 2026-11-30 |
 | ADR-003 | React + TypeScript + Vite SPA (not Next.js), Mantine UI | Internal authenticated app with no SEO/SSR need; static build means no Node runtime in production | Accepted 2026-11-30 |
 | ADR-004 | PostgreSQL 17 for relational, FTS, trigram and vector search; no Elasticsearch | One datastore and one backup; adequate up to ~1M profiles; search can be extracted later behind the retrieval interface if needed | Accepted 2026-11-30 |
@@ -22,6 +22,7 @@
 | ADR-018 | Candidate search uses PostgreSQL full-text search (`simple` configuration, no stemming, so tool names like "PrimeTime" or "ICC2" match exactly) with web-search syntax (quotes, OR, minus). Semantic search arrives with embeddings in Phase 6 | Recruiters already think in Boolean strings (Naukri, LinkedIn); exact technical terms matter more than linguistic stemming | Accepted 2026-11-30 (Phase 4) |
 | ADR-019 | Imports run in chunks of 100 rows requested by the browser (`POST /imports/{id}/process` until done) rather than one long request or a worker job. Rows are idempotent; raw row data is deleted after each row is processed, and only the outcome is kept | A 2,000-row file shows progress, survives a closed tab or a deploy, and needs no Celery worker on day one. Keeping the original rows would create a second, unmanaged copy of personal data | Accepted 2026-12-01 (Phase 7) |
 | ADR-020 | Candidate email goes from the recruiter's own GoDaddy mailbox when connected (SMTP + IMAP, app password encrypted with the keyring), otherwise from the company mailbox (`SMTP_*`, `IMAP_HOST`) with the recruiter's address as Reply-To. Only replies that reference a LeadIC message are stored | Default for unanswered Q13: works whichever answer LeadIC gives. Storing only matched replies keeps recruiters' other email out of the system | Accepted 2026-12-01 (Phase 8; revisit when Q13 is answered) |
+| ADR-021 | Pipeline approvals (shortlist, client submission, offer): a person without the approving permission raises a request that waits in the approval inbox; a holder of the permission acts directly and the system records them as the approver; nobody decides their own request. Bulk email always needs a manager's approval | Keeps human approval at every critical step without blocking a small team where the manager also does the work; every decision has a named person in the audit log | Accepted 2026-12-01 (Phase 9) |
 | ADR-013 | Production host is **Windows Server** (Q2). The Compose stack runs in a dedicated **Ubuntu Server 24.04 VM on Hyper-V** on that server, using Docker Engine. Docker Desktop is not used in production | Docker Desktop does not support Windows Server and is licence-restricted. A Linux VM keeps the same images, backup tooling and runbooks as `leadic-operations`. Host BitLocker plus an encrypted VM disk covers encryption at rest | Accepted 2026-11-30 (pending Q12) |
 | ADR-014 | Candidate and staff email uses **GoDaddy mail over SMTP (send) + IMAP (reply tracking)** (Q3). Interview invites are `.ics` attachments (iCalendar `METHOD:REQUEST`). Graph/Gmail connectors are not built unless Q13 shows Graph is available | Matches LeadIC's mail host and the ops portal's existing IMAP use. Calendar sync to interviewers' calendars is limited to what the invite email itself provides | Accepted 2026-11-30 (pending Q13) |
 
@@ -32,7 +33,7 @@
 - A3. Candidates have no login/portal in v1. Consent and updates are captured via email links/forms in a later phase if required.
 - A4. English-only UI; currency INR; dates in IST display.
 - A5. The pipeline stages in the spec are seeded as defaults; admins can rename, reorder, add or deactivate them.
-- A6. Offer letters continue to be produced in the existing HR portal; LeadIC Recruit tracks offer data and status. A hand-off integration can be added later.
+- A6. LeadIC Recruit tracks offers as the specification lists (selection, offer details, expected and offered salary, release date, acceptance or decline, notice period, expected joining date, joining confirmation). It does not generate offer letter documents.
 
 ## Open questions
 

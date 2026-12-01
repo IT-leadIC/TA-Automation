@@ -27,6 +27,7 @@ from app.modules.ai.outputs import (
     MatchExplanation,
     MessageDraft,
     ResumeExtraction,
+    ScreeningQuestions,
     SkillMention,
     SkillYears,
     strict_json_schema,
@@ -229,6 +230,18 @@ class MockProvider:
         elif req.output_model is MessageDraft:
             facts = json.loads(text)
             out = _template_draft(facts)
+        elif req.output_model is ScreeningQuestions:
+            facts = json.loads(text)
+            skills = facts.get("mandatory_skills", [])
+            out = ScreeningQuestions(questions=[
+                *[f"Tell me about a project where you used {s}. What exactly did you do yourself?" for s in skills],
+                f"How many years have you worked in {facts.get('domain') or 'this area'}, and on which nodes or "
+                "technologies?",
+                "What is your notice period, and can it be shortened?",
+                "What are your current and expected annual CTC?",
+                f"Are you comfortable working from {', '.join(facts.get('locations') or ['the job location'])}"
+                f" ({facts.get('work_mode') or 'as required'})?",
+            ])
         else:  # pragma: no cover - every task has a branch above
             raise AIBadOutput()
         return AIResult(out, "mock", "mock", 0, 0, 0.0, 0)

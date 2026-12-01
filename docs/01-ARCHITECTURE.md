@@ -10,7 +10,6 @@ LeadIC Recruit is an AI-assisted recruitment and hiring platform for LeadIC Desi
 
 | Item | Finding | Consequence |
 |---|---|---|
-| Existing `leadic-hr-portal` | Node/Express + SQLite letter generator for one HR admin, with **uncommitted v2 work** | Not reused as a base. New platform lives in its own repository (`Desktop\leadic-recruit`). A later integration can pass "Offer accepted" data to the letter generator. |
 | Existing `leadic-operations` | Flask + SQLAlchemy + **PostgreSQL 16 + Docker Compose + Caddy (HTTPS)** + scheduler container | **Company precedent.** The same operations model (Docker Compose, Postgres, Caddy, `.env` secrets, backup scripts) is reused so IT runs one familiar stack. |
 | Dev machine | Windows 11 Home, 8 cores, 16 GB RAM, WSL2 available; Node 26, Python 3.14, Git | Docker Desktop (WSL2 backend) must be installed for Phase 2. Docker, PostgreSQL and Redis are **not installed** today. |
 | Company email | Microsoft 365 admin center / Exchange shortcuts present; the ops portal uses GoDaddy IMAP | **Decided (Q3): GoDaddy mail via SMTP/IMAP** (ADR-014). Whether it is Microsoft 365 from GoDaddy is follow-up Q13. |

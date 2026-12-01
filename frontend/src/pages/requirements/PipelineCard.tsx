@@ -1,5 +1,6 @@
 import {
-  Alert, Anchor, Badge, Button, Card, Group, Menu, Modal, SegmentedControl, Select, Stack, Table, Text, Textarea, Title,
+  Alert, Anchor, Badge, Button, Card, Checkbox, Group, Menu, Modal, SegmentedControl, Select, Stack, Table, Text, Textarea,
+  Title,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -14,6 +15,8 @@ import { errorMessage } from "../../components/ErrorState";
 import { ScoreBadge } from "../../components/ScoreBreakdown";
 import { formatDateTime } from "../../lib/format";
 import { noticeText, num, STAGE_COLOR } from "../../lib/labels";
+import { ApplicationDrawer } from "../hiring/ApplicationDrawer";
+import { BulkBar, PipelineBoard } from "../hiring/PipelineExtras";
 
 const CLOSING = new Set(["closed_negative", "closed_neutral"]);
 
@@ -91,7 +94,9 @@ function MoveModal({ app, stage, onClose }: { app: Application; stage: PipelineS
 export function PipelineCard({ requirement }: { requirement: Requirement }) {
   const { data: me } = useMe();
   const stages = useStages();
-  const [view, setView] = useState<"open" | "all">("open");
+  const [view, setView] = useState<"open" | "all" | "board">("open");
+  const [openApp, setOpenApp] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState<{ app: Application; stage: PipelineStage } | null>(null);
   const pipeline = useQuery({
@@ -102,7 +107,7 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
   const live = requirement.status === "active" || requirement.status === "on_hold";
   const order = useMemo(() => new Map((stages.data ?? []).map((s, i) => [s.code, i])), [stages.data]);
   const rows = (pipeline.data ?? [])
-    .filter((a) => view === "all" || !["success", "closed_negative", "closed_neutral"].includes(a.stage.category))
+    .filter((a) => view !== "open" || !["success", "closed_negative", "closed_neutral"].includes(a.stage.category))
     .sort((a, b) => (order.get(b.stage.code) ?? 0) - (order.get(a.stage.code) ?? 0));
   const counts = (pipeline.data ?? []).reduce<Record<string, number>>((acc, a) => {
     acc[a.stage.category] = (acc[a.stage.category] ?? 0) + 1;
@@ -119,8 +124,8 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
           </Text>
         </Group>
         <Group gap="sm">
-          <SegmentedControl size="xs" value={view} onChange={(v) => setView(v as "open" | "all")}
-            data={[{ value: "open", label: "In progress" }, { value: "all", label: "All" }]} />
+          <SegmentedControl size="xs" value={view} onChange={(v) => setView(v as "open" | "all" | "board")}
+            data={[{ value: "open", label: "In progress" }, { value: "all", label: "All" }, { value: "board", label: "Board" }]} />
           {canMove && live && (
             <Button size="compact-sm" variant="light" leftSection={<IconPlus size={14} />} onClick={() => setAdding(true)}>
               Add candidate
@@ -128,10 +133,20 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
           )}
         </Group>
       </Group>
+      {selected.size > 0 && canMove && (
+        <BulkBar requirement={requirement} stages={stages.data ?? []} selected={[...selected]} onDone={() => setSelected(new Set())} />
+      )}
+      {view === "board" ? (
+        <PipelineBoard apps={pipeline.data ?? []} stages={stages.data ?? []} onOpen={setOpenApp} />
+      ) : (
       <Table.ScrollContainer minWidth={720}>
         <Table verticalSpacing="sm" highlightOnHover>
           <Table.Thead>
             <Table.Tr>
+              {canMove && <Table.Th w={36}>
+                <Checkbox aria-label="Select all" checked={rows.length > 0 && rows.every((a) => selected.has(a.id))}
+                  onChange={(e) => setSelected(e.currentTarget.checked ? new Set(rows.map((a) => a.id)) : new Set())} />
+              </Table.Th>}
               <Table.Th>Candidate</Table.Th><Table.Th>Experience</Table.Th><Table.Th>Notice</Table.Th>
               <Table.Th>Stage</Table.Th><Table.Th>Match</Table.Th><Table.Th>Recruiter</Table.Th>
             </Table.Tr>
@@ -139,8 +154,13 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
           <Table.Tbody>
             {rows.map((a) => (
               <Table.Tr key={a.id}>
+                {canMove && <Table.Td>
+                  <Checkbox aria-label={`Select ${a.candidate.full_name}`} checked={selected.has(a.id)}
+                    onChange={(e) => { const next = new Set(selected); if (e.currentTarget.checked) next.add(a.id); else next.delete(a.id); setSelected(next); }} />
+                </Table.Td>}
                 <Table.Td>
                   <Group gap={6}>
+                    <Button size="compact-xs" variant="subtle" onClick={() => setOpenApp(a.id)}>Open</Button>
                     <Anchor component={Link} to={`/candidates/${a.candidate.id}`} size="sm" fw={500}>{a.candidate.full_name}</Anchor>
                     {a.candidate.do_not_contact && <Badge size="xs" color="red" variant="light">Do not contact</Badge>}
                   </Group>
@@ -179,7 +199,7 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
               </Table.Tr>
             ))}
             {rows.length === 0 && (
-              <Table.Tr><Table.Td colSpan={6}>
+              <Table.Tr><Table.Td colSpan={canMove ? 7 : 6}>
                 <Text size="sm" c="dimmed" ta="center" py="md">
                   {(pipeline.data ?? []).length ? "No candidates in progress." : "No candidates yet. Search the database first."}
                 </Text>
@@ -188,6 +208,8 @@ export function PipelineCard({ requirement }: { requirement: Requirement }) {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      )}
+      <ApplicationDrawer applicationId={openApp} onClose={() => setOpenApp(null)} />
       {adding && <AddCandidateModal requirement={requirement} onClose={() => setAdding(false)} />}
       {moving && <MoveModal app={moving.app} stage={moving.stage} onClose={() => setMoving(null)} />}
     </Card>

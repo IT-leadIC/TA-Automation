@@ -115,6 +115,7 @@ class Communication(UUIDPrimaryKey, Base):
     in_reply_to: Mapped[str | None] = mapped_column(String(300))
     thread_key: Mapped[str | None] = mapped_column(String(300))
     opt_out: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    bulk_batch_id: Mapped[uuid.UUID | None] = mapped_column(index=True)  # bulk messages need approval
     scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     error: Mapped[str | None] = mapped_column(String(300))

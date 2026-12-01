@@ -413,7 +413,10 @@ def _candidate(db: DbSession, candidate_id: uuid.UUID) -> Candidate:
 
 def create_draft(db: DbSession, actor: Principal, *, candidate_id: uuid.UUID, channel: str, purpose: str,
                  requirement_id: uuid.UUID | None, template_id: uuid.UUID | None, subject: str | None, body: str,
-                 invite: InviteIn | None, ai_drafted: bool) -> Communication:
+                 invite: InviteIn | None, ai_drafted: bool, invite_meta: dict[str, Any] | None = None,
+                 bulk_batch_id: uuid.UUID | None = None) -> Communication:
+    """``invite_meta`` (uid, sequence, cancelled) lets an interview keep one calendar entry across
+    reschedules. ``bulk_batch_id`` marks a bulk message: it always needs a manager's approval."""
     if channel != "email":
         raise Unprocessable("Only email is sent from LeadIC. Log WhatsApp, LinkedIn and phone messages instead.")
     if invite is not None and purpose != "interview_invite":
@@ -424,9 +427,10 @@ def create_draft(db: DbSession, actor: Principal, *, candidate_id: uuid.UUID, ch
     r = render.render(subject, body, values_for(db, actor, c, req, inv))
     comm = Communication(candidate_id=c.id, requirement_id=req.id if req else None, template_id=template_id,
                          channel=channel, purpose=purpose, status="draft", subject=(r.subject or "")[:300],
-                         body=r.body, ai_drafted=ai_drafted, invite=inv, created_by=actor.user_id)
+                         body=r.body, ai_drafted=ai_drafted, invite=inv, created_by=actor.user_id,
+                         bulk_batch_id=bulk_batch_id)
     if inv is not None:
-        comm.invite = {**inv, "uid": f"{uuid.uuid4()}@leadic-recruit", "sequence": 0}
+        comm.invite = {**inv, "uid": f"{uuid.uuid4()}@leadic-recruit", "sequence": 0, **(invite_meta or {})}
     db.add(comm)
     db.flush()
     audit.record(db, "message.drafted", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
@@ -466,7 +470,7 @@ def send(db: DbSession, actor: Principal, comm_id: uuid.UUID) -> Communication:
     c = _candidate(db, comm.candidate_id)
     _raise_blocking(problems(db, actor, c, channel=comm.channel, subject=comm.subject, body=comm.body))
     settings = load_settings(db)
-    if comm.purpose in settings.approval_purposes or not actor.can("message.send"):
+    if comm.purpose in settings.approval_purposes or not actor.can("message.send") or comm.bulk_batch_id:
         comm.status, comm.submitted_at = "pending_approval", utcnow()
         audit.record(db, "message.submitted", actor_id=actor.user_id, entity_type="candidate", entity_id=c.id,
                      after={"message_id": str(comm.id)}, ip=actor.ip)
@@ -527,6 +531,23 @@ def reject(db: DbSession, approver: Principal, comm_id: uuid.UUID, note: str) ->
                  entity_id=comm.candidate_id, after={"message_id": str(comm.id)}, ip=approver.ip)
     db.commit()
     return comm
+
+
+def approve_batch(db: DbSession, approver: Principal, batch_id: uuid.UUID) -> tuple[list[uuid.UUID], dict[str, str]]:
+    """Approve every waiting message of a bulk send. Each is checked on its own; failures are reported."""
+    ids = list(db.scalars(select(Communication.id).where(Communication.bulk_batch_id == batch_id,
+                                                         Communication.status == "pending_approval")))
+    if not ids:
+        raise NotFound("No bulk messages are waiting for approval with this reference.")
+    approved, skipped = [], {}
+    for cid in ids:
+        try:
+            approve(db, approver, cid)
+            approved.append(cid)
+        except AppError as exc:
+            db.rollback()
+            skipped[str(cid)] = str(exc)
+    return approved, skipped
 
 
 def cancel(db: DbSession, actor: Principal, comm_id: uuid.UUID) -> Communication:
@@ -615,10 +636,12 @@ def _outgoing(db: DbSession, comm: Communication, c: Candidate, sender: Sender) 
             summary=comm.subject or "Interview", description=comm.body, location=inv.get("location"),
             url=inv.get("url"), organizer_email=sender.reply_to or sender.account.email,
             organizer_name=author.full_name if author else sender.from_name,
-            attendee_email=comm.to_address or "", attendee_name=c.full_name))
+            attendee_email=comm.to_address or "", attendee_name=c.full_name,
+            cancelled=bool(inv.get("cancelled"))))
     return Outgoing(from_email=sender.account.email, from_name=sender.from_name, to=comm.to_address or "",
                     subject=comm.subject or "", text=comm.body, message_id=comm.message_id or make_msgid(),
-                    reply_to=sender.reply_to, in_reply_to=comm.in_reply_to, ics=ics_text)
+                    reply_to=sender.reply_to, in_reply_to=comm.in_reply_to, ics=ics_text,
+                    ics_method="CANCEL" if comm.invite and comm.invite.get("cancelled") else "REQUEST")
 
 
 def deliver_due(db: DbSession, transport: Transport, *, limit: int = 20, only: uuid.UUID | None = None) -> int:

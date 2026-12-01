@@ -8,6 +8,7 @@ import { can, useMe } from "../auth/session";
 import { Deadline, PriorityBadge, StatusBadge } from "../components/Badges";
 import { PageHeader } from "../components/PageHeader";
 import { roleLabel } from "../layout/AppLayout";
+import { formatDateTime } from "../lib/format";
 
 const MINE = "assigned_to_me=true&status=active&status=on_hold&limit=8";
 
@@ -59,6 +60,28 @@ function greeting(): string {
   return "Good evening";
 }
 
+function UpcomingInterviews() {
+  const list = useQuery({ queryKey: ["interviews", "upcoming"], queryFn: () => api<Schemas["UpcomingOut"][]>("GET", "/interviews/upcoming") });
+  if (!list.data || list.data.length === 0) return null;
+  return (
+    <Card withBorder padding={0} mt="lg">
+      <Title order={2} size="h5" p="md" pb="xs">Upcoming interviews</Title>
+      <Table verticalSpacing="xs">
+        <Table.Tbody>
+          {list.data.slice(0, 10).map((u) => (
+            <Table.Tr key={u.interview.id}>
+              <Table.Td w={190}><Text size="sm">{formatDateTime(u.interview.starts_at)}</Text></Table.Td>
+              <Table.Td><Anchor component={Link} to={`/candidates/${u.candidate_id}`} size="sm" fw={500}>{u.candidate_name}</Anchor></Table.Td>
+              <Table.Td><Anchor component={Link} to={`/requirements/${u.requirement_id}`} size="sm">{u.requirement_title}</Anchor></Table.Td>
+              <Table.Td><Badge size="sm" variant="light">Round {u.interview.round_no}</Badge></Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+    </Card>
+  );
+}
+
 export function DashboardPage() {
   const { data: me } = useMe();
   if (!me) return null;
@@ -104,6 +127,7 @@ export function DashboardPage() {
           </Stack>
         </Card>
       </SimpleGrid>
+      {can(me, "requirement.view_assigned") && <UpcomingInterviews />}
       {can(me, "requirement.view_assigned") && <MyRequirements />}
     </>
   );

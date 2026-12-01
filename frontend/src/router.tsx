@@ -35,6 +35,7 @@ const aiSettings = () => import("./pages/admin/AISettingsPage");
 const integrations = () => import("./pages/admin/IntegrationsPage");
 const messagingAdmin = () => import("./pages/admin/MessagingPage");
 const messages = () => import("./pages/messages/MessagesPage");
+const approvals = () => import("./pages/hiring/ApprovalsPage");
 const imports = () => import("./pages/imports/ImportsPage");
 const importNew = () => import("./pages/imports/ImportNewPage");
 const importDetail = () => import("./pages/imports/ImportPage");
@@ -70,6 +71,7 @@ export const routes: RouteObject[] = [
       { path: "candidates/:candidateId/edit", element: guard("candidate.edit", page(candidateForm, "CandidateFormPage")) },
       { path: "duplicates", element: guard("duplicate.review", page(duplicates, "DuplicatesPage")) },
       { path: "duplicates/:caseId", element: guard("duplicate.review", page(duplicateCase, "DuplicateCasePage")) },
+      { path: "approvals", element: <RequirePermission anyOf={["shortlist.approve", "submission.approve", "offer.approve"]}>{page(approvals, "ApprovalsPage")}</RequirePermission> },
       { path: "messages", element: guard("message.draft", page(messages, "MessagesPage")) },
       { path: "imports", element: guard("sourcing.run", page(imports, "ImportsPage")) },
       { path: "imports/new", element: guard("sourcing.run", page(importNew, "ImportNewPage")) },

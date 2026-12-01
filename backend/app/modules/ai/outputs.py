@@ -77,6 +77,10 @@ class MatchExplanation(_Out):
     gaps: list[str]
 
 
+class ScreeningQuestions(_Out):
+    questions: list[str] = Field(description="Six to ten questions for a 15-minute recruiter screening call")
+
+
 class MessageDraft(_Out):
     subject: str = Field(description="Email subject line, under 80 characters; empty for chat messages")
     body: str = Field(description="Message text using only the placeholders given, no invented facts")

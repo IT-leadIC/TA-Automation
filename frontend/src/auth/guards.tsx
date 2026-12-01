@@ -27,9 +27,12 @@ export function RequireSignedIn({ children }: { children: ReactNode }) {
 }
 
 /** Shows a 403 message instead of the page when the user lacks the permission. */
-export function RequirePermission({ permission, children }: { permission: string; children: ReactNode }) {
+export function RequirePermission({ permission, anyOf, children }: {
+  permission?: string; anyOf?: string[]; children: ReactNode;
+}) {
   const { data: me } = useMe();
-  if (!can(me, permission)) {
+  const codes = anyOf ?? (permission ? [permission] : []);
+  if (!codes.some((c) => can(me, c))) {
     return <ErrorState title="Not available" message="Your role does not include access to this page." />;
   }
   return <>{children}</>;

@@ -1,5 +1,5 @@
 import {
-  IconBell, IconBriefcase, IconChartBar, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBell, IconBriefcase, IconChartBar, IconLock, IconShieldLock, IconUserShield, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
@@ -30,7 +30,10 @@ export const NAV: NavSection[] = [
     label: "Administration",
     items: [
       { label: "Users", to: "/admin/users", icon: IconUsers, permission: "user.view" },
+      { label: "Roles and permissions", to: "/admin/roles", icon: IconUserShield, permission: "role.manage" },
       { label: "Audit log", to: "/admin/audit", icon: IconHistory, permission: "audit.view" },
+      { label: "Security", to: "/admin/security", icon: IconLock, permission: "settings.manage" },
+      { label: "Privacy", to: "/admin/privacy", icon: IconShieldLock, permission: "privacy.manage" },
       { label: "Message templates", to: "/admin/messaging", icon: IconMessages, permission: "message.approve" },
       { label: "Sourcing platforms", to: "/admin/integrations", icon: IconPlugConnected, permission: "integration.manage" },
       { label: "AI and matching", to: "/admin/ai", icon: IconSparkles, permission: "ai.manage" },

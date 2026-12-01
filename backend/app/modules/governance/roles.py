@@ -43,7 +43,7 @@ def create(db: DbSession, actor: Principal, *, code: str, name: str, permissions
     db.add(role)
     db.flush()
     audit.record(db, "role.created", actor_id=actor.user_id, entity_type="role", entity_id=role.id,
-                 after={"code": code, "permissions": sorted(permissions)}, ip=actor.ip)
+                 after={"role": code, "permissions": sorted(permissions)}, ip=actor.ip)
     db.commit()
     return role
 
@@ -78,6 +78,6 @@ def delete(db: DbSession, actor: Principal, code: str) -> None:
     if members(db, role):
         raise Conflict("Move the people in this role to another role first.")
     audit.record(db, "role.deleted", actor_id=actor.user_id, entity_type="role", entity_id=role.id,
-                 after={"code": role.code}, ip=actor.ip)
+                 after={"role": role.code}, ip=actor.ip)
     db.delete(role)
     db.commit()

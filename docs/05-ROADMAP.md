@@ -181,5 +181,15 @@ Estimates assume **one developer working with Claude Code**, plus LeadIC staff f
 - ☑ Tests: report numbers follow the pipeline, scoping (recruiters see only their own work), exports and their audit, dashboards for each role (integration); periods and safe exports (unit); dashboards, report page and downloads (frontend).
 - Not covered yet: a screen to set per-recruiter targets (the default is set on the Team dashboard; individual targets through the API); scheduled emailing of reports; charts beyond the simple bars.
 
-### Phases 12–15
+### Phase 12 – Security and data protection (☑ code complete 2026-12-01, branch `phase-12-security`)
+- ☑ Roles and permissions screen: custom roles, permission editing for Manager, Recruiter and custom roles (the Administrator role always has everything); users can be given custom roles; changes apply on the member's next request.
+- ☑ Security settings: two-step verification for everyone (admins and managers always); data-request due days; retention period and grace days.
+- ☑ Privacy screen (new permission `privacy.manage`, administrators): candidates' data requests with due dates and overdue flags; download of all data held about a candidate (JSON); consent withdrawal that stops all contact; erasure (`candidate.erase`, confirmed by typing the candidate code) that anonymises the profile and everything linked to it, including merged profiles and resume files.
+- ☑ Retention (ADR-024): dry run listing who is due; renewal emails as one bulk batch for a manager to approve; anonymisation of those still inactive after the grace period, refused if the list changed since the dry run. Off until LeadIC confirms the period (Q7; suggested 24 months).
+- ☑ Audit log download (CSV, any period and action, itself audited).
+- ☑ Security review (docs/04 §6): a test fails if any API route lacks a sign-in check outside a reviewed public list; audit entries refuse secret-looking keys; exports neutralise spreadsheet formulas; reports and notices carry no contact details or CTC.
+- ☑ Tests: custom roles, two-step verification for everyone, access and erasure requests, the retention workflow, audit export (integration); route guards (unit); roles, privacy, retention and security screens (frontend).
+- Not covered: Microsoft Entra SSO (LeadIC uses GoDaddy email, not Microsoft 365); backup and restore testing moves to Phase 14 (deployment), where the backup scripts run.
+
+### Phases 13–15
 Detailed checklists are written at the start of each phase and appended here.

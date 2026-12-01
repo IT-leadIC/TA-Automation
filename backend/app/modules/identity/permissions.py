@@ -53,6 +53,7 @@ CATALOGUE: tuple[PermissionDef, ...] = (
     PermissionDef("candidate.reveal_contact", "Reveal masked contact details (audited)", 4),
     PermissionDef("candidate.export", "Export candidate data", 11),
     PermissionDef("candidate.erase", "Run erasure/anonymisation for a data subject request", 12),
+    PermissionDef("privacy.manage", "Handle data-subject requests, candidate data exports and retention", 12),
     # Duplicates (Phase 5)
     PermissionDef("duplicate.review", "Review duplicate cases and keep profiles separate", 5),
     PermissionDef("duplicate.merge", "Merge and unmerge candidate profiles", 5),

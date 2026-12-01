@@ -1,8 +1,9 @@
 import { Badge, Button, Card, Code, Group, Skeleton, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
+import { IconDownload } from "@tabler/icons-react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { api, type Schemas } from "../../api/client";
+import { api, downloadUrl, type Schemas } from "../../api/client";
 import { ErrorState } from "../../components/ErrorState";
 import { PageHeader } from "../../components/PageHeader";
 import { formatDateTime } from "../../lib/format";
@@ -27,9 +28,17 @@ function Change({ before, after }: { before: unknown; after: unknown }) {
   );
 }
 
+function isoDay(offset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export function AuditPage() {
   const [action, setAction] = useState("");
   const [debounced] = useDebouncedValue(action.trim(), 300);
+  const [from, setFrom] = useState(() => isoDay(-30));
+  const [to, setTo] = useState(() => isoDay(0));
 
   const audit = useInfiniteQuery({
     queryKey: ["admin", "audit", debounced],
@@ -52,6 +61,14 @@ export function AuditPage() {
         <Group p="md">
           <TextInput placeholder="Filter by action, e.g. auth. or user." value={action}
             onChange={(e) => setAction(e.currentTarget.value)} w={320} aria-label="Filter by action" />
+          <Group gap="xs" ml="auto" align="flex-end">
+            <TextInput type="date" aria-label="Export from" value={from} max={to} onChange={(e) => e.currentTarget.value && setFrom(e.currentTarget.value)} />
+            <TextInput type="date" aria-label="Export to" value={to} min={from} onChange={(e) => e.currentTarget.value && setTo(e.currentTarget.value)} />
+            <Button component="a" variant="default" leftSection={<IconDownload size={16} />}
+              href={downloadUrl(`/admin/audit/export?${new URLSearchParams({ start: from, end: to, ...(debounced ? { action: debounced } : {}) })}`)}>
+              Download CSV
+            </Button>
+          </Group>
         </Group>
         {audit.isPending ? (
           <Stack p="md"><Skeleton h={28} /><Skeleton h={28} /><Skeleton h={28} /></Stack>

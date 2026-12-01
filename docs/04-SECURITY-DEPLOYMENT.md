@@ -92,3 +92,27 @@ Targets (to confirm): **RPO 24 h** (15 min with WAL archiving), **RTO 4 h**. A *
 - Health endpoints (`/healthz`, `/readyz`) and an Admin → System health page: DB, Redis, workers, queue depth, connector health, AI budget, last backup and last restore test.
 - Update procedure: backup → `docker compose pull/build` → `alembic upgrade head` (run by an entrypoint with a lock) → smoke test → rollback script.
 - Log shipping to a central syslog/Grafana Loki stack is optional if LeadIC already has one.
+
+## 6. Phase 12 security review (2026-12-01)
+
+| Check | Result |
+|---|---|
+| Every API route requires a signed-in user | Enforced by a unit test that walks all routes; only health checks, CSRF, password policy, login and password reset are public. |
+| Permissions on every action | Server-side `require_permission` on each route plus record scoping (requirements, candidates' contact and CTC, own reports). Hiding menu items is only a convenience. |
+| Lock-out safety | The Administrator role cannot be edited; the last active administrator cannot be removed or deactivated. |
+| Secrets in logs and audit | The audit writer rejects keys such as `password`, `token`, `code`, `secret`; mailbox and MFA secrets are encrypted with the keyring. |
+| Personal data leaving the system | AI calls are redacted (ADR-016); reports, notifications and exports carry names and counts, never contact details or CTC; candidate data exports are for data requests only and audited. |
+| Spreadsheet injection | CSV and Excel exports prefix cells that start with `= + - @`. |
+| Erasure | Anonymisation is irreversible, audited, covers merged profiles and deletes resume files after the database commit. |
+| Sign-in | argon2id, breached-password list, lockout, rate limits, TOTP with replay protection, session rotation after MFA, idle and absolute timeouts. |
+| Dependencies | `pip-audit`, `npm audit`, `bandit` and type checks in CI. |
+| SSO | Not applicable: LeadIC email is GoDaddy (Q13), not Microsoft 365. |
+
+### Register of external processors
+
+| Processor | What it receives | When |
+|---|---|---|
+| Anthropic (Claude API) | Redacted job descriptions and resume text (no names, contact details or identifiers) | Only when the AI provider is set to Claude (Q4 approved); a LeadIC owner must accept Anthropic's data-processing terms before the production key is issued |
+| GoDaddy (email) | Candidate emails sent by recruiters, replies, staff notifications | Always, for email |
+| Naukri, LinkedIn, Weekday | Nothing is sent; candidates are imported from files LeadIC exports under its own subscriptions | Imports only |
+

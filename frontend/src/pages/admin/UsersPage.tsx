@@ -37,6 +37,8 @@ function UserFormModal({ user, opened, onClose }: { user: User | null; opened: b
   const [email, setEmail] = useState(user?.email ?? "");
   const [name, setName] = useState(user?.full_name ?? "");
   const [roles, setRoles] = useState<string[]>(user?.roles ?? ["recruiter"]);
+  const roleList = useQuery({ queryKey: ["admin", "roles"], queryFn: () => api<Schemas["RoleOut"][]>("GET", "/admin/roles") });
+  const roleOptions = roleList.data?.map((r) => ({ value: r.code, label: r.name })) ?? ROLE_OPTIONS;
   const [error, setError] = useState<string | null>(null);
 
   const save = useMutation({
@@ -73,7 +75,7 @@ function UserFormModal({ user, opened, onClose }: { user: User | null; opened: b
           <TextInput label="Work email" type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)}
             disabled={!!user} required description={user ? undefined : "They receive a link to set their own password."} />
           <TextInput label="Full name" value={name} onChange={(e) => setName(e.currentTarget.value)} required />
-          <MultiSelect label="Roles" data={ROLE_OPTIONS} value={roles} onChange={setRoles} required
+          <MultiSelect label="Roles" data={roleOptions} value={roles} onChange={setRoles} required
             description="Administrators and managers must use two-step verification." />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>

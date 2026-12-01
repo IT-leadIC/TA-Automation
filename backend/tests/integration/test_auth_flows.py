@@ -68,7 +68,8 @@ def test_admin_must_enrol_mfa_then_verify_on_next_login(client: TestClient, make
     start = client.post("/api/v1/auth/mfa/enrol/start").json()
     secret = start["secret"]
     assert start["otpauth_uri"].startswith("otpauth://totp/")
-    confirm = client.post("/api/v1/auth/mfa/enrol/confirm", json={"code": pyotp.TOTP(secret).now()}).json()
+    used = pyotp.TOTP(secret).now()
+    confirm = client.post("/api/v1/auth/mfa/enrol/confirm", json={"code": used}).json()
     assert confirm["stage"] == "active"
     recovery_codes = confirm["recovery_codes"]
     assert len(recovery_codes) == 10
@@ -78,7 +79,7 @@ def test_admin_must_enrol_mfa_then_verify_on_next_login(client: TestClient, make
     assert _login(client, "admin@leadic.example")["stage"] == "mfa_pending"
     pending_cookie = client.cookies["lr_session"]
     # The same TOTP code was already used at enrolment: replay is refused.
-    assert client.post("/api/v1/auth/mfa/verify", json={"code": pyotp.TOTP(secret).now()}).status_code == 401
+    assert client.post("/api/v1/auth/mfa/verify", json={"code": used}).status_code == 401
     # A recovery code works once.
     r = client.post("/api/v1/auth/mfa/verify", json={"recovery_code": recovery_codes[0]})
     assert r.json()["stage"] == "active"

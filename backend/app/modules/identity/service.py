@@ -84,8 +84,13 @@ def _revoke_sessions(db: DbSession, user_id: uuid.UUID, reason: str, *, keep: uu
     db.execute(stmt)
 
 
-def _mfa_required(settings: Settings, user: User) -> bool:
-    return bool(user.role_codes & settings.mfa_required_role_codes)
+def _mfa_required(db: DbSession, settings: Settings, user: User) -> bool:
+    """Admins and managers always (configuration); everyone else when an administrator says so."""
+    if user.role_codes & settings.mfa_required_role_codes:
+        return True
+    from app.modules.governance.settings import load  # deferred: governance builds on identity
+
+    return load(db).mfa_for_everyone
 
 
 def _principal(session: Session, ip: str | None) -> Principal:
@@ -151,7 +156,7 @@ def login(db: DbSession, settings: Settings, *, email: str, password: str,
 
     if user.mfa_enabled:
         stage = "mfa_pending"
-    elif _mfa_required(settings, user):
+    elif _mfa_required(db, settings, user):
         stage = "mfa_enrol"
     else:
         stage = "active"

@@ -622,6 +622,45 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Create Role",
+        "operationId": "create_role_api_v1_admin_roles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/admin/permissions": {
@@ -7683,6 +7722,568 @@
           }
         }
       }
+    },
+    "/api/v1/admin/security": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Get Security",
+        "operationId": "get_security_api_v1_admin_security_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Put Security",
+        "operationId": "put_security_api_v1_admin_security_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecuritySettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/roles/{code}": {
+      "patch": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Update Role",
+        "operationId": "update_role_api_v1_admin_roles__code__patch",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Delete Role",
+        "operationId": "delete_role_api_v1_admin_roles__code__delete",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/requests": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "List Requests",
+        "operationId": "list_requests_api_v1_privacy_requests_get",
+        "parameters": [
+          {
+            "name": "open_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Open Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DsrOut"
+                  },
+                  "title": "Response List Requests Api V1 Privacy Requests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Create Request",
+        "operationId": "create_request_api_v1_privacy_requests_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DsrIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DsrOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/requests/{request_id}": {
+      "patch": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Update Request",
+        "operationId": "update_request_api_v1_privacy_requests__request_id__patch",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DsrUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DsrOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/requests/{request_id}/withdraw-consent": {
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Withdraw Consent",
+        "operationId": "withdraw_consent_api_v1_privacy_requests__request_id__withdraw_consent_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DsrOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/requests/{request_id}/erase": {
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Erase",
+        "operationId": "erase_api_v1_privacy_requests__request_id__erase_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DsrOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/candidates/{candidate_id}/export": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Export Candidate",
+        "operationId": "export_candidate_api_v1_privacy_candidates__candidate_id__export_get",
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/retention": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Retention Preview",
+        "operationId": "retention_preview_api_v1_privacy_retention_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/retention/renewals": {
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Retention Renewals",
+        "operationId": "retention_renewals_api_v1_privacy_retention_renewals_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenewalOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/retention/anonymise": {
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Retention Anonymise",
+        "operationId": "retention_anonymise_api_v1_privacy_retention_anonymise_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymiseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Retention Anonymise Api V1 Privacy Retention Anonymise Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit/export": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Audit Export",
+        "operationId": "audit_export_api_v1_admin_audit_export_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7974,6 +8575,20 @@
           "hires_by_client"
         ],
         "title": "AdminDashboard"
+      },
+      "AnonymiseIn": {
+        "properties": {
+          "expected": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected"
+        ],
+        "title": "AnonymiseIn"
       },
       "ApplicationOut": {
         "properties": {
@@ -11920,6 +12535,266 @@
         ],
         "title": "DraftIn"
       },
+      "DsrIn": {
+        "properties": {
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "access",
+              "correction",
+              "erasure",
+              "consent_withdrawal",
+              "grievance"
+            ],
+            "title": "Kind"
+          },
+          "received_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received On"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Channel"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "channel"
+        ],
+        "title": "DsrIn"
+      },
+      "DsrOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "candidate_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Name"
+          },
+          "candidate_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Code"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "received_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Received On"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "assigned_to_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To Name"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "candidate_id",
+          "candidate_name",
+          "candidate_code",
+          "kind",
+          "status",
+          "received_on",
+          "due_on",
+          "overdue",
+          "channel",
+          "details",
+          "outcome",
+          "assigned_to_name",
+          "closed_at",
+          "created_at"
+        ],
+        "title": "DsrOut"
+      },
+      "DsrUpdateIn": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "in_progress",
+                  "completed",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "title": "DsrUpdateIn"
+      },
       "DuplicateOut": {
         "properties": {
           "candidate_id": {
@@ -15663,6 +16538,30 @@
         ],
         "title": "RejectIn"
       },
+      "RenewalOut": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "asked": {
+            "type": "integer",
+            "title": "Asked"
+          },
+          "not_contactable": {
+            "type": "integer",
+            "title": "Not Contactable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "asked",
+          "not_contactable"
+        ],
+        "title": "RenewalOut"
+      },
       "ReportColumn": {
         "properties": {
           "key": {
@@ -17200,6 +18099,74 @@
         ],
         "title": "ResumeUploadOut"
       },
+      "RetentionOut": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/SecuritySettings"
+          },
+          "renewal_due": {
+            "type": "integer",
+            "title": "Renewal Due"
+          },
+          "anonymise_due": {
+            "type": "integer",
+            "title": "Anonymise Due"
+          },
+          "renewal_sample": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionRow"
+            },
+            "type": "array",
+            "title": "Renewal Sample"
+          },
+          "anonymise_sample": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionRow"
+            },
+            "type": "array",
+            "title": "Anonymise Sample"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settings",
+          "renewal_due",
+          "anonymise_due",
+          "renewal_sample",
+          "anonymise_sample"
+        ],
+        "title": "RetentionOut"
+      },
+      "RetentionRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "last_activity": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "full_name",
+          "last_activity"
+        ],
+        "title": "RetentionRow"
+      },
       "RevealIn": {
         "properties": {
           "reason": {
@@ -17216,14 +18183,71 @@
         ],
         "title": "RevealIn"
       },
-      "Role": {
-        "type": "string",
-        "enum": [
-          "admin",
-          "manager",
-          "recruiter"
+      "RoleDetailOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_system": {
+            "type": "boolean",
+            "title": "Is System"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Permissions"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "is_system",
+          "permissions",
+          "members"
         ],
-        "title": "Role"
+        "title": "RoleDetailOut"
+      },
+      "RoleIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 3,
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Permissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "RoleIn"
       },
       "RoleOut": {
         "properties": {
@@ -17255,6 +18279,40 @@
           "permissions"
         ],
         "title": "RoleOut"
+      },
+      "RoleUpdateIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permissions"
+          }
+        },
+        "type": "object",
+        "title": "RoleUpdateIn"
       },
       "RowEditIn": {
         "properties": {
@@ -17779,6 +18837,43 @@
           "connectors"
         ],
         "title": "SearchOut"
+      },
+      "SecuritySettings": {
+        "properties": {
+          "mfa_for_everyone": {
+            "type": "boolean",
+            "title": "Mfa For Everyone",
+            "default": false
+          },
+          "dsr_due_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Dsr Due Days",
+            "default": 30
+          },
+          "retention_enabled": {
+            "type": "boolean",
+            "title": "Retention Enabled",
+            "default": false
+          },
+          "retention_inactive_months": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 6.0,
+            "title": "Retention Inactive Months",
+            "default": 24
+          },
+          "retention_grace_days": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 7.0,
+            "title": "Retention Grace Days",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "SecuritySettings"
       },
       "SessionOut": {
         "properties": {
@@ -19088,7 +20183,8 @@
           },
           "roles": {
             "items": {
-              "$ref": "#/components/schemas/Role"
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,29}$"
             },
             "type": "array",
             "minItems": 1,
@@ -19189,7 +20285,8 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/Role"
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{2,29}$"
                 },
                 "type": "array",
                 "minItems": 1

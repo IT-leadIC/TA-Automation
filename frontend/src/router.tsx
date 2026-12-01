@@ -37,6 +37,9 @@ const messagingAdmin = () => import("./pages/admin/MessagingPage");
 const notificationsAdmin = () => import("./pages/admin/NotificationSettingsPage");
 const notificationsPage = () => import("./pages/notifications/NotificationsPage");
 const reports = () => import("./pages/reports/ReportsPage");
+const rolesAdmin = () => import("./pages/admin/RolesPage");
+const securityAdmin = () => import("./pages/admin/SecurityPage");
+const privacyAdmin = () => import("./pages/admin/PrivacyPage");
 const messages = () => import("./pages/messages/MessagesPage");
 const approvals = () => import("./pages/hiring/ApprovalsPage");
 const imports = () => import("./pages/imports/ImportsPage");
@@ -85,6 +88,9 @@ export const routes: RouteObject[] = [
       { path: "clients/:clientId", element: guard("client.view", page(clientDetail, "ClientDetailPage")) },
       { path: "admin/users", element: guard("user.view", page(users, "UsersPage")) },
       { path: "admin/audit", element: guard("audit.view", page(audit, "AuditPage")) },
+      { path: "admin/roles", element: guard("role.manage", page(rolesAdmin, "RolesPage")) },
+      { path: "admin/security", element: guard("settings.manage", page(securityAdmin, "SecurityPage")) },
+      { path: "admin/privacy", element: guard("privacy.manage", page(privacyAdmin, "PrivacyPage")) },
       { path: "admin/messaging", element: guard("message.approve", page(messagingAdmin, "MessagingPage")) },
       { path: "admin/integrations", element: guard("integration.manage", page(integrations, "IntegrationsPage")) },
       { path: "admin/ai", element: guard("ai.manage", page(aiSettings, "AISettingsPage")) },

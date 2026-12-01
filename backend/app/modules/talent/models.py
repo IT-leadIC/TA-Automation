@@ -82,6 +82,7 @@ class Candidate(UUIDPrimaryKey, Timestamps, Base):
     owner_recruiter_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     do_not_contact: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retention_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # renewal asked (Phase 12)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     # Maintained by the service (name, title, employer, skills, current resume text).

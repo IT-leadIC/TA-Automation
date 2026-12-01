@@ -36,6 +36,7 @@ const integrations = () => import("./pages/admin/IntegrationsPage");
 const messagingAdmin = () => import("./pages/admin/MessagingPage");
 const notificationsAdmin = () => import("./pages/admin/NotificationSettingsPage");
 const notificationsPage = () => import("./pages/notifications/NotificationsPage");
+const reports = () => import("./pages/reports/ReportsPage");
 const messages = () => import("./pages/messages/MessagesPage");
 const approvals = () => import("./pages/hiring/ApprovalsPage");
 const imports = () => import("./pages/imports/ImportsPage");
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: "account", element: <AccountPage /> },
       { path: "notifications", element: page(notificationsPage, "NotificationsPage") },
+      { path: "reports", element: <RequirePermission anyOf={["report.view_own", "report.view_team", "report.view_all"]}>{page(reports, "ReportsPage")}</RequirePermission> },
       { path: "requirements", element: guard("requirement.view_assigned", page(requirements, "RequirementsPage")) },
       { path: "requirements/new", element: guard("requirement.manage", page(requirementForm, "RequirementFormPage")) },
       { path: "requirements/:requirementId", element: guard("requirement.view_assigned", page(requirementDetail, "RequirementDetailPage")) },

@@ -7270,6 +7270,419 @@
           }
         }
       }
+    },
+    "/api/v1/dashboard/admin": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Admin Dashboard",
+        "operationId": "admin_dashboard_api_v1_dashboard_admin_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/manager": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Manager Dashboard",
+        "operationId": "manager_dashboard_api_v1_dashboard_manager_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/me": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "My Dashboard",
+        "operationId": "my_dashboard_api_v1_dashboard_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruiterDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "List Reports",
+        "operationId": "list_reports_api_v1_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Reports Api V1 Reports Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{key}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Show Report",
+        "operationId": "show_report_api_v1_reports__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Requirement Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "recruiter_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recruiter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{key}/export": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Export Report",
+        "operationId": "export_report_api_v1_reports__key__export_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "type": "string",
+              "default": "xlsx",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Requirement Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "recruiter_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recruiter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report-targets": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Targets",
+        "operationId": "get_targets_api_v1_report_targets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Put Targets",
+        "operationId": "put_targets_api_v1_report_targets_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7505,6 +7918,62 @@
           "candidate_id"
         ],
         "title": "AddCandidateIn"
+      },
+      "AdminDashboard": {
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "candidate_growth": {
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            },
+            "type": "array",
+            "title": "Candidate Growth"
+          },
+          "sourcing": {
+            "items": {
+              "$ref": "#/components/schemas/SourcingRow"
+            },
+            "type": "array",
+            "title": "Sourcing"
+          },
+          "integration_health": {
+            "$ref": "#/components/schemas/Health"
+          },
+          "duplicates": {
+            "$ref": "#/components/schemas/DuplicateStats"
+          },
+          "funnel_30d": {
+            "$ref": "#/components/schemas/Funnel"
+          },
+          "hires_by_month": {
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            },
+            "type": "array",
+            "title": "Hires By Month"
+          },
+          "hires_by_client": {
+            "items": {
+              "$ref": "#/components/schemas/ClientHires"
+            },
+            "type": "array",
+            "title": "Hires By Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "candidate_growth",
+          "sourcing",
+          "integration_health",
+          "duplicates",
+          "funnel_30d",
+          "hires_by_month",
+          "hires_by_client"
+        ],
+        "title": "AdminDashboard"
       },
       "ApplicationOut": {
         "properties": {
@@ -10025,6 +10494,24 @@
         ],
         "title": "ClientFeedbackIn"
       },
+      "ClientHires": {
+        "properties": {
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "joined": {
+            "type": "integer",
+            "title": "Joined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client",
+          "joined"
+        ],
+        "title": "ClientHires"
+      },
       "ClientIn": {
         "properties": {
           "name": {
@@ -10762,6 +11249,24 @@
         ],
         "title": "ConfirmIn"
       },
+      "Connector": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "mode"
+        ],
+        "title": "Connector"
+      },
       "ConnectorChoiceOut": {
         "properties": {
           "key": {
@@ -11444,6 +11949,34 @@
         ],
         "title": "DuplicateOut"
       },
+      "DuplicateStats": {
+        "properties": {
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting"
+          },
+          "found_30d": {
+            "type": "integer",
+            "title": "Found 30D"
+          },
+          "merged_30d": {
+            "type": "integer",
+            "title": "Merged 30D"
+          },
+          "kept_separate_30d": {
+            "type": "integer",
+            "title": "Kept Separate 30D"
+          }
+        },
+        "type": "object",
+        "required": [
+          "waiting",
+          "found_30d",
+          "merged_30d",
+          "kept_separate_30d"
+        ],
+        "title": "DuplicateStats"
+      },
       "EducationIn": {
         "properties": {
           "degree": {
@@ -11947,6 +12480,67 @@
         ],
         "title": "FieldOut"
       },
+      "Funnel": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added",
+            "default": 0
+          },
+          "contacted": {
+            "type": "integer",
+            "title": "Contacted",
+            "default": 0
+          },
+          "screened": {
+            "type": "integer",
+            "title": "Screened",
+            "default": 0
+          },
+          "shortlisted": {
+            "type": "integer",
+            "title": "Shortlisted",
+            "default": 0
+          },
+          "submitted": {
+            "type": "integer",
+            "title": "Submitted",
+            "default": 0
+          },
+          "client_shortlisted": {
+            "type": "integer",
+            "title": "Client Shortlisted",
+            "default": 0
+          },
+          "interviewed": {
+            "type": "integer",
+            "title": "Interviewed",
+            "default": 0
+          },
+          "selected": {
+            "type": "integer",
+            "title": "Selected",
+            "default": 0
+          },
+          "offered": {
+            "type": "integer",
+            "title": "Offered",
+            "default": 0
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted",
+            "default": 0
+          },
+          "joined": {
+            "type": "integer",
+            "title": "Joined",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "Funnel"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -11959,6 +12553,57 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "connectors": {
+            "items": {
+              "$ref": "#/components/schemas/Connector"
+            },
+            "type": "array",
+            "title": "Connectors"
+          },
+          "mailboxes_ok": {
+            "type": "integer",
+            "title": "Mailboxes Ok"
+          },
+          "mailboxes_failed": {
+            "type": "integer",
+            "title": "Mailboxes Failed"
+          },
+          "mailboxes_unverified": {
+            "type": "integer",
+            "title": "Mailboxes Unverified"
+          },
+          "emails_failed_7d": {
+            "type": "integer",
+            "title": "Emails Failed 7D"
+          },
+          "notification_emails_failed_7d": {
+            "type": "integer",
+            "title": "Notification Emails Failed 7D"
+          },
+          "ai_calls_7d": {
+            "type": "integer",
+            "title": "Ai Calls 7D"
+          },
+          "ai_failures_7d": {
+            "type": "integer",
+            "title": "Ai Failures 7D"
+          }
+        },
+        "type": "object",
+        "required": [
+          "connectors",
+          "mailboxes_ok",
+          "mailboxes_failed",
+          "mailboxes_unverified",
+          "emails_failed_7d",
+          "notification_emails_failed_7d",
+          "ai_calls_7d",
+          "ai_failures_7d"
+        ],
+        "title": "Health"
       },
       "HistoryOut": {
         "properties": {
@@ -13064,6 +13709,42 @@
         ],
         "title": "MailboxStatusOut"
       },
+      "ManagerDashboard": {
+        "properties": {
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementProgress"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "workload": {
+            "items": {
+              "$ref": "#/components/schemas/Workload"
+            },
+            "type": "array",
+            "title": "Workload"
+          },
+          "funnel_30d": {
+            "$ref": "#/components/schemas/Funnel"
+          },
+          "recruiter_kpis": {
+            "items": {
+              "$ref": "#/components/schemas/RecruiterKpi"
+            },
+            "type": "array",
+            "title": "Recruiter Kpis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirements",
+          "workload",
+          "funnel_30d",
+          "recruiter_kpis"
+        ],
+        "title": "ManagerDashboard"
+      },
       "MappedSkillOut": {
         "properties": {
           "skill_id": {
@@ -13625,6 +14306,25 @@
           "mode"
         ],
         "title": "ModeIn"
+      },
+      "MonthCount": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "count"
+        ],
+        "title": "MonthCount"
       },
       "MoveIn": {
         "properties": {
@@ -14340,6 +15040,49 @@
         ],
         "title": "PastApplicationOut"
       },
+      "Pending": {
+        "properties": {
+          "drafts": {
+            "type": "integer",
+            "title": "Drafts"
+          },
+          "returned_messages": {
+            "type": "integer",
+            "title": "Returned Messages"
+          },
+          "awaiting_approval": {
+            "type": "integer",
+            "title": "Awaiting Approval"
+          },
+          "feedback_missing": {
+            "type": "integer",
+            "title": "Feedback Missing"
+          },
+          "offers_unanswered": {
+            "type": "integer",
+            "title": "Offers Unanswered"
+          },
+          "joining_overdue": {
+            "type": "integer",
+            "title": "Joining Overdue"
+          },
+          "unread_notifications": {
+            "type": "integer",
+            "title": "Unread Notifications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drafts",
+          "returned_messages",
+          "awaiting_approval",
+          "feedback_missing",
+          "offers_unanswered",
+          "joining_overdue",
+          "unread_notifications"
+        ],
+        "title": "Pending"
+      },
       "PermissionOut": {
         "properties": {
           "code": {
@@ -14786,6 +15529,125 @@
         ],
         "title": "ReasonOut"
       },
+      "RecruiterDashboard": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetProgress"
+            },
+            "type": "array",
+            "title": "Targets"
+          },
+          "this_month": {
+            "$ref": "#/components/schemas/ThisMonth"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementProgress"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "targets",
+          "this_month",
+          "requirements",
+          "pending"
+        ],
+        "title": "RecruiterDashboard"
+      },
+      "RecruiterKpi": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added",
+            "default": 0
+          },
+          "contacted": {
+            "type": "integer",
+            "title": "Contacted",
+            "default": 0
+          },
+          "screened": {
+            "type": "integer",
+            "title": "Screened",
+            "default": 0
+          },
+          "shortlisted": {
+            "type": "integer",
+            "title": "Shortlisted",
+            "default": 0
+          },
+          "submitted": {
+            "type": "integer",
+            "title": "Submitted",
+            "default": 0
+          },
+          "client_shortlisted": {
+            "type": "integer",
+            "title": "Client Shortlisted",
+            "default": 0
+          },
+          "interviewed": {
+            "type": "integer",
+            "title": "Interviewed",
+            "default": 0
+          },
+          "selected": {
+            "type": "integer",
+            "title": "Selected",
+            "default": 0
+          },
+          "offered": {
+            "type": "integer",
+            "title": "Offered",
+            "default": 0
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted",
+            "default": 0
+          },
+          "joined": {
+            "type": "integer",
+            "title": "Joined",
+            "default": 0
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "recruiter": {
+            "type": "string",
+            "title": "Recruiter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "recruiter"
+        ],
+        "title": "RecruiterKpi"
+      },
       "RejectIn": {
         "properties": {
           "note": {
@@ -14800,6 +15662,112 @@
           "note"
         ],
         "title": "RejectIn"
+      },
+      "ReportColumn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "kind"
+        ],
+        "title": "ReportColumn"
+      },
+      "ReportInfo": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description"
+        ],
+        "title": "ReportInfo"
+      },
+      "ReportOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ReportColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "start",
+          "end",
+          "scope",
+          "columns",
+          "rows",
+          "notes"
+        ],
+        "title": "ReportOut"
       },
       "RequirementCreateIn": {
         "properties": {
@@ -15376,6 +16344,110 @@
           "total"
         ],
         "title": "RequirementPageOut"
+      },
+      "RequirementProgress": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "priority": {
+            "type": "string",
+            "title": "Priority"
+          },
+          "vacancies": {
+            "type": "integer",
+            "title": "Vacancies"
+          },
+          "sourcing_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcing Target"
+          },
+          "sourced": {
+            "type": "integer",
+            "title": "Sourced"
+          },
+          "submitted": {
+            "type": "integer",
+            "title": "Submitted"
+          },
+          "interviewed": {
+            "type": "integer",
+            "title": "Interviewed"
+          },
+          "offered": {
+            "type": "integer",
+            "title": "Offered"
+          },
+          "joined": {
+            "type": "integer",
+            "title": "Joined"
+          },
+          "age_days": {
+            "type": "integer",
+            "title": "Age Days"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "title",
+          "client",
+          "status",
+          "priority",
+          "vacancies",
+          "sourcing_target",
+          "sourced",
+          "submitted",
+          "interviewed",
+          "offered",
+          "joined",
+          "age_days",
+          "deadline",
+          "overdue"
+        ],
+        "title": "RequirementProgress"
       },
       "RequirementSummaryOut": {
         "properties": {
@@ -17161,6 +18233,49 @@
         ],
         "title": "SourceOut"
       },
+      "SourcingRow": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "imports": {
+            "type": "integer",
+            "title": "Imports"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "attached": {
+            "type": "integer",
+            "title": "Attached"
+          },
+          "flagged": {
+            "type": "integer",
+            "title": "Flagged"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "imports",
+          "rows",
+          "created",
+          "attached",
+          "flagged",
+          "rejected"
+        ],
+        "title": "SourcingRow"
+      },
       "StageHistoryOut": {
         "properties": {
           "from_stage": {
@@ -17532,6 +18647,84 @@
         ],
         "title": "SuggestionsOut"
       },
+      "TargetProgress": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "done",
+          "target"
+        ],
+        "title": "TargetProgress"
+      },
+      "TargetSettings": {
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/Targets"
+          },
+          "people": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Targets"
+            },
+            "type": "object",
+            "title": "People"
+          }
+        },
+        "type": "object",
+        "title": "TargetSettings"
+      },
+      "Targets": {
+        "properties": {
+          "daily_sourced": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Daily Sourced",
+            "default": 10
+          },
+          "monthly_sourced": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Monthly Sourced",
+            "default": 150
+          },
+          "monthly_submissions": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Monthly Submissions",
+            "default": 10
+          },
+          "monthly_joins": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Monthly Joins",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "Targets"
+      },
       "TaskSettingsIO": {
         "properties": {
           "enabled": {
@@ -17684,6 +18877,82 @@
           "updated_at"
         ],
         "title": "TemplateOut"
+      },
+      "ThisMonth": {
+        "properties": {
+          "sourced": {
+            "type": "integer",
+            "title": "Sourced"
+          },
+          "matched": {
+            "type": "integer",
+            "title": "Matched"
+          },
+          "shortlisted": {
+            "type": "integer",
+            "title": "Shortlisted"
+          },
+          "contacted": {
+            "type": "integer",
+            "title": "Contacted"
+          },
+          "interviews": {
+            "type": "integer",
+            "title": "Interviews"
+          },
+          "offers": {
+            "type": "integer",
+            "title": "Offers"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "joined": {
+            "type": "integer",
+            "title": "Joined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sourced",
+          "matched",
+          "shortlisted",
+          "contacted",
+          "interviews",
+          "offers",
+          "accepted",
+          "joined"
+        ],
+        "title": "ThisMonth"
+      },
+      "Totals": {
+        "properties": {
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "clients": {
+            "type": "integer",
+            "title": "Clients"
+          },
+          "active_requirements": {
+            "type": "integer",
+            "title": "Active Requirements"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "users",
+          "clients",
+          "active_requirements",
+          "candidates"
+        ],
+        "title": "Totals"
       },
       "TypeInfo": {
         "properties": {
@@ -18033,6 +19302,45 @@
           "labels"
         ],
         "title": "WeightsOut"
+      },
+      "Workload": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "recruiter": {
+            "type": "string",
+            "title": "Recruiter"
+          },
+          "requirements": {
+            "type": "integer",
+            "title": "Requirements"
+          },
+          "open_candidates": {
+            "type": "integer",
+            "title": "Open Candidates"
+          },
+          "interviews_next_7d": {
+            "type": "integer",
+            "title": "Interviews Next 7D"
+          },
+          "awaiting_approval": {
+            "type": "integer",
+            "title": "Awaiting Approval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "recruiter",
+          "requirements",
+          "open_candidates",
+          "interviews_next_7d",
+          "awaiting_approval"
+        ],
+        "title": "Workload"
       }
     }
   }

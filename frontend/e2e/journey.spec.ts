@@ -30,7 +30,7 @@ async function signIn(page: Page, email: string, recovery?: string) {
 async function noSeriousAccessibilityProblems(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).disableRules(["color-contrast"]).analyze();
   const serious = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  expect(serious.map((v) => `${v.id} on ${page.url()}: ${v.nodes.map((x) => x.html.slice(0, 160)).join(" | ")}`)).toEqual([]);
 }
 
 test("a recruiter adds a candidate, screens them and asks for shortlist approval", async ({ page }) => {

@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown, IconLogout, IconUserCircle } from "@tabler/icons-react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { useMe, useSignOut } from "../auth/session";
+import { NotificationBell } from "../pages/notifications/NotificationBell";
 import { Brand } from "./AuthLayout";
 import { visibleNav } from "./navigation";
 
@@ -43,43 +44,46 @@ export function AppLayout() {
             <Brand size="sm" />
           </Group>
           {me && (
-            <Menu position="bottom-end" width={220} shadow="md">
-              <Menu.Target>
-                <UnstyledButton aria-label="Account menu">
-                  <Group gap="xs" wrap="nowrap">
-                    <Avatar color="leadic" radius="xl" size={32}>
-                      {initials(me.full_name)}
-                    </Avatar>
-                    <Stack gap={0} visibleFrom="sm">
-                      <Text size="sm" fw={500} lh={1.2}>
-                        {me.full_name}
-                      </Text>
-                      <Text size="xs" c="dimmed" lh={1.2}>
-                        {roleLabel(me.roles)}
-                      </Text>
-                    </Stack>
-                    <IconChevronDown size={14} />
-                  </Group>
-                </UnstyledButton>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Label>{me.email}</Menu.Label>
-                <Menu.Item component={Link} to="/account" leftSection={<IconUserCircle size={16} />}>
-                  My account
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  color="red"
-                  leftSection={<IconLogout size={16} />}
-                  onClick={async () => {
-                    await signOut();
-                    navigate("/login", { replace: true });
-                  }}
-                >
-                  Sign out
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+            <Group gap="sm" wrap="nowrap">
+              <NotificationBell />
+              <Menu position="bottom-end" width={220} shadow="md">
+                <Menu.Target>
+                  <UnstyledButton aria-label="Account menu">
+                    <Group gap="xs" wrap="nowrap">
+                      <Avatar color="leadic" radius="xl" size={32}>
+                        {initials(me.full_name)}
+                      </Avatar>
+                      <Stack gap={0} visibleFrom="sm">
+                        <Text size="sm" fw={500} lh={1.2}>
+                          {me.full_name}
+                        </Text>
+                        <Text size="xs" c="dimmed" lh={1.2}>
+                          {roleLabel(me.roles)}
+                        </Text>
+                      </Stack>
+                      <IconChevronDown size={14} />
+                    </Group>
+                  </UnstyledButton>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Label>{me.email}</Menu.Label>
+                  <Menu.Item component={Link} to="/account" leftSection={<IconUserCircle size={16} />}>
+                    My account
+                  </Menu.Item>
+                  <Menu.Divider />
+                  <Menu.Item
+                    color="red"
+                    leftSection={<IconLogout size={16} />}
+                    onClick={async () => {
+                      await signOut();
+                      navigate("/login", { replace: true });
+                    }}
+                  >
+                    Sign out
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            </Group>
           )}
         </Group>
       </AppShell.Header>

@@ -93,7 +93,8 @@ _MANAGER = {
 _RECRUITER = {
     "client.view",
     "requirement.view_assigned",
-    "candidate.view", "candidate.edit", "candidate.reveal_contact",
+    # Q6 (2026-12-01): every recruiter sees every candidate's contact details; CTC stays limited.
+    "candidate.view", "candidate.edit", "candidate.view_contact", "candidate.reveal_contact",
     "duplicate.review",
     "application.manage", "submission.prepare", "interview.manage", "offer.manage",
     "sourcing.run", "message.draft", "message.send",

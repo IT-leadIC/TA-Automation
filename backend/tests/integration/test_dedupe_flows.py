@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.modules.taxonomy.models import Skill, VlsiDomain
-from tests.integration.conftest import sign_in
+from tests.integration.conftest import revoke, sign_in
 
 pytestmark = pytest.mark.integration
 
@@ -155,6 +155,7 @@ def test_merge_and_unmerge_round_trip(client: TestClient, people, db: DbSession)
 
 
 def test_case_detail_masks_contact_for_recruiters(client: TestClient, people, db: DbSession) -> None:  # type: ignore[no-untyped-def]
+    revoke(db, "recruiter", "candidate.view_contact")  # the stricter rule an administrator may choose
     sign_in(client, MANAGER)
     _pair(client, db)  # owned by the manager, so masked for the recruiter
     sign_in(client, RAVI)

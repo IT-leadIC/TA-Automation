@@ -34,6 +34,8 @@ const audit = () => import("./pages/admin/AuditPage");
 const aiSettings = () => import("./pages/admin/AISettingsPage");
 const integrations = () => import("./pages/admin/IntegrationsPage");
 const messagingAdmin = () => import("./pages/admin/MessagingPage");
+const notificationsAdmin = () => import("./pages/admin/NotificationSettingsPage");
+const notificationsPage = () => import("./pages/notifications/NotificationsPage");
 const messages = () => import("./pages/messages/MessagesPage");
 const approvals = () => import("./pages/hiring/ApprovalsPage");
 const imports = () => import("./pages/imports/ImportsPage");
@@ -61,6 +63,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "account", element: <AccountPage /> },
+      { path: "notifications", element: page(notificationsPage, "NotificationsPage") },
       { path: "requirements", element: guard("requirement.view_assigned", page(requirements, "RequirementsPage")) },
       { path: "requirements/new", element: guard("requirement.manage", page(requirementForm, "RequirementFormPage")) },
       { path: "requirements/:requirementId", element: guard("requirement.view_assigned", page(requirementDetail, "RequirementDetailPage")) },
@@ -83,6 +86,7 @@ export const routes: RouteObject[] = [
       { path: "admin/messaging", element: guard("message.approve", page(messagingAdmin, "MessagingPage")) },
       { path: "admin/integrations", element: guard("integration.manage", page(integrations, "IntegrationsPage")) },
       { path: "admin/ai", element: guard("ai.manage", page(aiSettings, "AISettingsPage")) },
+      { path: "admin/notifications", element: guard("settings.manage", page(notificationsAdmin, "NotificationSettingsPage")) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

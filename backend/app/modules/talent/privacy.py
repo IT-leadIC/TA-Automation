@@ -1,10 +1,11 @@
 """Who may see a candidate's contact details and CTC (ADR-017).
 
 Contact (email, phone, LinkedIn):
-  - permission candidate.view_contact (managers, admins), or
+  - permission candidate.view_contact (recruiters, managers, admins by default: answer to Q6), or
   - the candidate's owner recruiter, or
   - a recruiter CURRENTLY assigned to a requirement the candidate is in, or
-  - a reveal by this user in the last 24 hours (audited).
+  - a reveal by this user in the last 24 hours (audited; used when an administrator removes the
+    permission from a role).
 Compensation (current / expected CTC): the same, except that a reveal does not include it.
 """
 

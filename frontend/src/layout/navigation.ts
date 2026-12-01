@@ -1,5 +1,5 @@
 import {
-  IconBriefcase, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
+  IconBell, IconBriefcase, IconBuildingSkyscraper, IconChecklist, IconFileImport, IconMail, IconMessages, IconPlugConnected, IconSparkles, IconCopy, IconHistory, IconLayoutDashboard, IconUserSearch, IconUsers, type Icon,
 } from "@tabler/icons-react";
 import { can, type Me } from "../auth/session";
 
@@ -33,6 +33,7 @@ export const NAV: NavSection[] = [
       { label: "Message templates", to: "/admin/messaging", icon: IconMessages, permission: "message.approve" },
       { label: "Sourcing platforms", to: "/admin/integrations", icon: IconPlugConnected, permission: "integration.manage" },
       { label: "AI and matching", to: "/admin/ai", icon: IconSparkles, permission: "ai.manage" },
+      { label: "Notification rules", to: "/admin/notifications", icon: IconBell, permission: "settings.manage" },
     ],
   },
 ];

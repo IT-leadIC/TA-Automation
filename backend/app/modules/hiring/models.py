@@ -129,6 +129,17 @@ class Interview(UUIDPrimaryKey, Timestamps, Base):
     notes: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
+    @property
+    def internal_user_ids(self) -> set[uuid.UUID]:
+        """Interviewers who are LeadIC users (client interviewers have no account)."""
+        out = set()
+        for i in self.interviewers:
+            try:
+                out.add(uuid.UUID(str(i["user_id"])))
+            except (KeyError, ValueError):
+                continue
+        return out
+
 
 class InterviewFeedback(UUIDPrimaryKey, Base):
     __tablename__ = "interview_feedback"

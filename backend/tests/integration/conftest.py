@@ -17,7 +17,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session as DbSession
 
@@ -30,7 +30,8 @@ from app.modules.files.scanner import NotScanned, get_scanner
 from app.modules.files.storage import LocalStorage, get_storage
 from app.modules.identity import passwords
 from app.modules.identity.bootstrap import sync_permissions_and_roles
-from app.modules.identity.models import Role, User
+from app.modules.identity.models import Permission, Role, User
+from app.modules.identity.permissions import DEFAULT_GRANTS
 from app.modules.pipeline.stages import sync_stages
 from app.modules.taxonomy.service import sync_reference_data
 
@@ -78,6 +79,16 @@ TABLES = (
 SEQUENCES = ("client_code_seq", "requirement_code_seq", "candidate_code_seq")
 
 
+def _reset_role_grants(session: DbSession) -> None:
+    """Roles are not truncated between tests, so a test that changes a role's grants (``revoke``)
+    must not leak into the next one: every test starts from the default grants."""
+    perms = {p.code: p for p in session.scalars(select(Permission))}
+    for role, codes in DEFAULT_GRANTS.items():
+        r = session.scalars(select(Role).where(Role.code == role.value)).one()
+        r.permissions = [perms[c] for c in sorted(codes)]
+    session.commit()
+
+
 @pytest.fixture
 def db(engine: Engine) -> Iterator[DbSession]:
     with engine.begin() as conn:  # TRUNCATE bypasses the audit row trigger by design
@@ -86,6 +97,7 @@ def db(engine: Engine) -> Iterator[DbSession]:
             conn.execute(text(f"ALTER SEQUENCE {seq} RESTART"))
     with DbSession(engine, expire_on_commit=False) as session:
         sync_permissions_and_roles(session)
+        _reset_role_grants(session)
         sync_reference_data(session)
         sync_stages(session)
         yield session

@@ -77,4 +77,29 @@ Use a test copy of the system, never real candidates. Mark each step Pass or Fai
 
 ## 5. Latest results
 
-Filled in from the CI run of this phase (see the pull request checks for the current figures).
+From the CI run of 2026-12-01 (GitHub-hosted runner, 4 vCPU; PostgreSQL in a container).
+
+| Measure | Result |
+|---|---|
+| Backend tests | 250+ unit and integration tests pass; **90 %** of backend lines are run by the tests |
+| Frontend tests | 52 pass |
+| Browser tests | The full journey (recruiter → manager approval → report download → recruiter notified) and the sign-in tests pass, with no serious or critical accessibility findings (axe, WCAG 2 A/AA; colour contrast is reviewed by hand) |
+| Static checks | Lint, types, bandit, pip-audit, npm audit: clean |
+
+**Performance with 100,000 synthetic candidates** (10,000 in pipelines over 40 requirements; median of 5 calls through the API):
+
+| Screen | Median | Budget |
+|---|---:|---:|
+| Candidate search, free text | 26 ms | 1,500 ms |
+| Candidate search, skill + experience | 73 ms | 1,500 ms |
+| Candidate list, first page | 76 ms | 1,000 ms |
+| Requirement pipeline | 52 ms | 1,000 ms |
+| Report: requirement-wise, one year | 22 ms | 3,000 ms |
+| Report: conversion, one year | 17 ms | 3,000 ms |
+| Company dashboard | 69 ms | 4,000 ms |
+| Team dashboard | 44 ms | 3,000 ms |
+| Duplicates list | 4 ms | 1,000 ms |
+
+The planning size is 500,000 candidates; run `perf_check.py` with `PERF_CANDIDATES=500000` on the production-like VM in Phase 14 to confirm the margins there.
+
+**Found and fixed by these checks in Phase 13:** the notification bell put its pop-up attributes on a wrapper instead of the button (accessibility); the older sign-in browser tests had never run and used a label that did not match the required-field marker.

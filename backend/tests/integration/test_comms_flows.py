@@ -13,7 +13,7 @@ from app.modules.comms import service
 from app.modules.comms.models import Communication, Mailbox
 from app.modules.comms.transport import MemoryTransport
 from app.modules.talent.models import CandidateConsent
-from tests.integration.conftest import sign_in
+from tests.integration.conftest import revoke, sign_in
 
 pytestmark = pytest.mark.integration
 
@@ -101,7 +101,7 @@ def test_send_email_through_company_mailbox(client: TestClient, people, transpor
     assert blocked.status_code == 422 and "consent_withdrawn" in blocked.json()["problems"]
 
 
-def test_server_side_checks_block_sending(client: TestClient, people) -> None:  # type: ignore[no-untyped-def]
+def test_server_side_checks_block_sending(client: TestClient, people, db: DbSession) -> None:  # type: ignore[no-untyped-def]
     sign_in(client, RAVI)
     dnc = _candidate(client, do_not_contact=True)
     r = client.post(f"/api/v1/communications/{_draft(client, dnc['id'])['id']}/send")
@@ -112,7 +112,9 @@ def test_server_side_checks_block_sending(client: TestClient, people) -> None:  
     r = client.post(f"/api/v1/communications/{leftover['id']}/send")
     assert r.status_code == 422 and "placeholders" in r.json()["problems"]
 
-    # Sita does not own the candidate and is not assigned: contact details are hidden from her.
+    # With the stricter rule (contact permission removed from recruiters), Sita does not own the
+    # candidate and is not assigned: contact details are hidden from her.
+    revoke(db, "recruiter", "candidate.view_contact")
     sign_in(client, SITA)
     hidden = _draft(client, ok["id"])
     assert hidden["to_address"] is None

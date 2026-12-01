@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session as DbSession
 from app.modules.files.storage import LocalStorage
 from app.modules.taxonomy.models import Skill, VlsiDomain
 from app.workers.housekeeping import purge_orphan_files
-from tests.integration.conftest import sign_in
+from tests.integration.conftest import revoke, sign_in
 
 pytestmark = pytest.mark.integration
 
@@ -93,7 +93,17 @@ def test_create_normalises_and_blocks_exact_duplicates(client: TestClient, peopl
 
 
 # --- privacy ---------------------------------------------------------------------------------
+def test_recruiters_see_every_contact_but_not_ctc(client: TestClient, people, db: DbSession) -> None:  # type: ignore[no-untyped-def]
+    sign_in(client, RAVI)
+    c = _candidate(client, db)
+    sign_in(client, SANA)  # not the owner, not assigned: contact by default (Q6), CTC still hidden
+    seen = client.get(f"/api/v1/candidates/{c['id']}").json()
+    assert seen["access"] == {"contact": True, "compensation": False, "basis": "permission"}
+    assert seen["primary_email"] == "priya.sharma@gmail.com" and seen["current_ctc"] is None
+
+
 def test_contact_and_ctc_are_masked_outside_ownership(client: TestClient, people, db: DbSession) -> None:  # type: ignore[no-untyped-def]
+    revoke(db, "recruiter", "candidate.view_contact")  # an administrator chose the stricter rule
     sign_in(client, RAVI)
     c = _candidate(client, db)
     up = client.post(f"/api/v1/candidates/{c['id']}/resumes",

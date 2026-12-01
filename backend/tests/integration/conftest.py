@@ -145,6 +145,13 @@ def make_user(db: DbSession):  # type: ignore[no-untyped-def]
     return _make
 
 
+def revoke(db: DbSession, role: str, code: str) -> None:
+    """An administrator's customisation: remove one permission from a system role."""
+    r = db.query(Role).filter_by(code=role).one()
+    r.permissions = [p for p in r.permissions if p.code != code]
+    db.commit()
+
+
 _RECOVERY: dict[str, list[str]] = {}
 
 

@@ -58,6 +58,10 @@ class MockProfile:
     skills: list[str]
 
 
+_SAMPLE_NAMES = ("Aarav Mehta", "Divya Iyer", "Rohan Das", "Priya Menon", "Karthik Bose", "Neha Kulkarni",
+                 "Vikram Shetty", "Ananya Ghosh")
+
+
 def mock_search(source: str, c: Criteria, limit: int = 5) -> list[MockProfile]:
     """Deterministic sample results for a query (same criteria, same results)."""
     seed = hashlib.sha256(f"{source}|{c.title}|{[s.name for s in c.mandatory]}".encode()).hexdigest()
@@ -66,7 +70,7 @@ def mock_search(source: str, c: Criteria, limit: int = 5) -> list[MockProfile]:
     for i in range(limit):
         out.append(MockProfile(
             external_id=f"MOCK-{source[:2].upper()}-{seed[:6]}-{i + 1:02d}",
-            full_name=f"Sample {source.title()} Profile {i + 1:02d}",
+            full_name=f"Sample {_SAMPLE_NAMES[(int(seed[6:10], 16) + i) % len(_SAMPLE_NAMES)]}",
             current_title=c.title,
             total_exp_years=round(base_exp + i * 0.5, 1),
             current_location=c.locations[i % len(c.locations)] if c.locations else "Bengaluru",

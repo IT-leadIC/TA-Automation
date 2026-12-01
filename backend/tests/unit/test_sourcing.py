@@ -176,5 +176,6 @@ def test_mock_search_is_deterministic_and_obviously_sample_data() -> None:
     assert a == b
     assert len(a) == 5
     assert all(p.full_name.startswith("Sample ") and p.external_id.startswith("MOCK-") for p in a)
+    assert len({p.full_name for p in a}) == 5  # distinct, so they do not look like duplicates of each other
     assert a[0].total_exp_years == 4
     assert a[0].skills == ["PrimeTime"]

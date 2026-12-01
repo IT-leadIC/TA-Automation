@@ -101,8 +101,11 @@ def test_spreadsheet_import_creates_attaches_flags_and_rejects(client: TestClien
     assert ok.status_code == 200, ok.text
     done = _run_to_end(client, batch["id"])
     assert done["status"] == "done"
-    assert done["counts"] == {"created": 1, "attached": 1, "flagged": 1, "rejected": 2} or \
-        done["counts"] == {"created": 2, "attached": 1, "rejected": 2}
+    c = done["counts"]
+    # Kiran, the phone twin and "Bad Contact" (imported without its invalid email and mobile) are new
+    # profiles; the duplicate scan may flag the twin for review.
+    assert c["attached"] == 1 and c["rejected"] == 1
+    assert c.get("created", 0) + c.get("flagged", 0) == 3
 
     rows = {r["row_number"]: r for r in client.get(f"/api/v1/imports/{batch['id']}/rows").json()}
     kiran = db.get(Candidate, rows[2]["candidate_id"])
@@ -116,7 +119,8 @@ def test_spreadsheet_import_creates_attaches_flags_and_rejects(client: TestClien
     twin = rows[4]
     assert twin["outcome"] in ("created", "flagged") and twin["candidate_id"] != kiran.id
     assert rows[5]["outcome"] == "rejected" and "No name" in rows[5]["message"]
-    assert rows[6]["outcome"] == "rejected" or "email ignored" in (rows[6]["message"] or "")
+    assert rows[6]["outcome"] in ("created", "flagged")
+    assert "email ignored" in rows[6]["message"] and "mobile ignored" in rows[6]["message"]
 
     # Raw data is gone after processing; the source is recorded against the batch.
     assert all(r.data is None for r in db.scalars(select(ImportRow)))
@@ -215,6 +219,7 @@ def test_connector_modes_are_admin_only_and_live_is_refused(client: TestClient, 
     batch = client.get(f"/api/v1/imports/{mock.json()['import_id']}").json()
     assert batch["kind"] == "connector" and batch["rows_total"] == 5 and batch["status"] == "pending"
     client.post(f"/api/v1/imports/{batch['id']}/confirm", json={"entitled": True})
-    assert _run_to_end(client, batch["id"])["counts"] == {"created": 5}
+    counts = _run_to_end(client, batch["id"])["counts"]
+    assert counts.get("created", 0) + counts.get("flagged", 0) == 5
     runs = client.get(f"/api/v1/requirements/{req['id']}/sourcing/runs").json()
-    assert runs[0]["mode"] == "mock" and runs[0]["imported"] == {"created": 5}
+    assert runs[0]["mode"] == "mock" and runs[0]["imported"] == counts

@@ -15,6 +15,7 @@ import json
 import sys
 from pathlib import Path
 
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
@@ -39,6 +40,12 @@ def _sync(db: DbSession) -> int:
 def _create_admin(db: DbSession, email: str, full_name: str, *, password_stdin: bool = False) -> int:
     settings = get_settings()
     email = email.strip().lower()
+    try:  # the same check as the sign-in form, so the account can actually sign in
+        TypeAdapter(EmailStr).validate_python(email)
+    except ValidationError:
+        print(f"'{email}' is not an address the sign-in page accepts (for example .local is refused). "
+              "Use a real-looking address such as name@company.com.", file=sys.stderr)
+        return 1
     if db.scalar(select(User.id).where(User.email == email)):
         print("A user with that email already exists.", file=sys.stderr)
         return 1

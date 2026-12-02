@@ -81,6 +81,31 @@ class ScreeningQuestions(_Out):
     questions: list[str] = Field(description="Six to ten questions for a 15-minute recruiter screening call")
 
 
+class PlatformQuery(_Out):
+    platform: Literal["naukri", "linkedin", "weekday"] = Field(description="Where the recruiter runs this search")
+    query: str = Field(description="Boolean search string in that platform's syntax (AND, OR, NOT, quotes, brackets)")
+    how_to_use: str = Field(description="One or two sentences: which search box or filters to use it with")
+
+
+class SearchFilter(_Out):
+    name: str = Field(description="Filter name, e.g. 'Experience', 'Location', 'Notice period'")
+    value: str = Field(description="Suggested setting for the filter")
+
+
+class SourcingStrategy(_Out):
+    summary: str = Field(description="Two or three sentences describing the ideal candidate profile")
+    title_variants: list[str] = Field(description="Job titles such candidates use, most common first")
+    must_have: list[str] = Field(description="Skills and tools a profile must show")
+    nice_to_have: list[str] = Field(description="Skills that make a profile stronger")
+    related_terms: list[str] = Field(description="Synonyms, abbreviations and adjacent tools worth searching")
+    exclude_terms: list[str] = Field(description="Words that bring in unrelated profiles")
+    target_companies: list[str] = Field(
+        description="Kinds of companies or well-known semiconductor and VLSI service companies where such people work")
+    filters: list[SearchFilter] = Field(description="Platform filters to set")
+    queries: list[PlatformQuery] = Field(description="One search string per platform: naukri, linkedin, weekday")
+    review_tips: list[str] = Field(description="What to check first when scanning the profiles found")
+
+
 class MessageDraft(_Out):
     subject: str = Field(description="Email subject line, under 80 characters; empty for chat messages")
     body: str = Field(description="Message text using only the placeholders given, no invented facts")

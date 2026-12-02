@@ -24,13 +24,13 @@ dependencies = [
   "anthropic>=2.15.0",
   "openpyxl>=3.1.5",
   "defusedxml>=0.7.1",
+  "httpx>=0.28",
 ]
 
 [dependency-groups]
 dev = [
   "pytest>=9",
   "pytest-cov>=7",
-  "httpx>=0.28",
   "ruff>=0.14",
   "mypy>=1.18",
   "bandit>=1.8",

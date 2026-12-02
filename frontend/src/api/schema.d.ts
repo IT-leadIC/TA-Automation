@@ -1146,6 +1146,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/requirements/{requirement_id}/sourcing/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Strategy */
+        get: operations["latest_strategy_api_v1_requirements__requirement_id__sourcing_assistant_get"];
+        put?: never;
+        /**
+         * Generate Strategy
+         * @description Ask the AI to plan the search. Only the requirement's structured fields are sent (ADR-027).
+         */
+        post: operations["generate_strategy_api_v1_requirements__requirement_id__sourcing_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/requirements/{requirement_id}/sourcing/search": {
         parameters: {
             query?: never;
@@ -2698,6 +2719,10 @@ export interface components {
             };
             /** Live Provider */
             live_provider: boolean;
+            /** Provider */
+            provider: string;
+            /** Candidate Data To Ai */
+            candidate_data_to_ai: boolean;
             /** Models */
             models: {
                 [key: string]: unknown;
@@ -5153,6 +5178,25 @@ export interface components {
             /** Requires Permission */
             requires_permission: string | null;
         };
+        /** PlatformQuery */
+        PlatformQuery: {
+            /**
+             * Platform
+             * @description Where the recruiter runs this search
+             * @enum {string}
+             */
+            platform: "naukri" | "linkedin" | "weekday";
+            /**
+             * Query
+             * @description Boolean search string in that platform's syntax (AND, OR, NOT, quotes, brackets)
+             */
+            query: string;
+            /**
+             * How To Use
+             * @description One or two sentences: which search box or filters to use it with
+             */
+            how_to_use: string;
+        };
         /** PreviewIn */
         PreviewIn: {
             /**
@@ -5987,6 +6031,19 @@ export interface components {
              */
             created_at: string;
         };
+        /** SearchFilter */
+        SearchFilter: {
+            /**
+             * Name
+             * @description Filter name, e.g. 'Experience', 'Location', 'Notice period'
+             */
+            name: string;
+            /**
+             * Value
+             * @description Suggested setting for the filter
+             */
+            value: string;
+        };
         /** SearchOut */
         SearchOut: {
             /** Boolean */
@@ -6196,6 +6253,59 @@ export interface components {
             /** Rejected */
             rejected: number;
         };
+        /** SourcingStrategy */
+        SourcingStrategy: {
+            /**
+             * Summary
+             * @description Two or three sentences describing the ideal candidate profile
+             */
+            summary: string;
+            /**
+             * Title Variants
+             * @description Job titles such candidates use, most common first
+             */
+            title_variants: string[];
+            /**
+             * Must Have
+             * @description Skills and tools a profile must show
+             */
+            must_have: string[];
+            /**
+             * Nice To Have
+             * @description Skills that make a profile stronger
+             */
+            nice_to_have: string[];
+            /**
+             * Related Terms
+             * @description Synonyms, abbreviations and adjacent tools worth searching
+             */
+            related_terms: string[];
+            /**
+             * Exclude Terms
+             * @description Words that bring in unrelated profiles
+             */
+            exclude_terms: string[];
+            /**
+             * Target Companies
+             * @description Kinds of companies or well-known semiconductor and VLSI service companies where such people work
+             */
+            target_companies: string[];
+            /**
+             * Filters
+             * @description Platform filters to set
+             */
+            filters: components["schemas"]["SearchFilter"][];
+            /**
+             * Queries
+             * @description One search string per platform: naukri, linkedin, weekday
+             */
+            queries: components["schemas"]["PlatformQuery"][];
+            /**
+             * Review Tips
+             * @description What to check first when scanning the profiles found
+             */
+            review_tips: string[];
+        };
         /** StageHistoryOut */
         StageHistoryOut: {
             /** From Stage */
@@ -6226,6 +6336,19 @@ export interface components {
             status: "draft" | "active" | "on_hold" | "closed" | "cancelled";
             /** Reason */
             reason?: string | null;
+        };
+        /** StrategyOut */
+        StrategyOut: {
+            strategy: components["schemas"]["SourcingStrategy"];
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** SubdomainOut */
         SubdomainOut: {
@@ -9143,6 +9266,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_strategy_api_v1_requirements__requirement_id__sourcing_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_strategy_api_v1_requirements__requirement_id__sourcing_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
                 };
             };
             /** @description Validation Error */

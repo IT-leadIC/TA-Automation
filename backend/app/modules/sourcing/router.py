@@ -12,6 +12,9 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.errors import Unprocessable
+from app.modules.ai.models import AIAnalysisResult
+from app.modules.ai.outputs import SourcingStrategy
+from app.modules.ai.providers import AIProvider, get_provider
 from app.modules.files.scanner import Scanner, get_scanner
 from app.modules.files.storage import Storage, get_storage
 from app.modules.identity.deps import DbDep, require_permission
@@ -51,6 +54,31 @@ class SearchOut(BaseModel):
     keywords: list[str]
     filters: dict[str, str]
     connectors: list[ConnectorChoiceOut]
+
+
+class StrategyOut(BaseModel):
+    strategy: SourcingStrategy
+    provider: str  # "gemini", "anthropic" or "mock" (built-in rules)
+    model: str
+    created_at: datetime
+
+
+def _strategy_out(record: AIAnalysisResult) -> StrategyOut:
+    return StrategyOut(strategy=SourcingStrategy.model_validate(record.output), provider=record.provider,
+                       model=record.model, created_at=record.created_at)
+
+
+@router.post("/requirements/{requirement_id}/sourcing/assistant", response_model=StrategyOut)
+def generate_strategy(requirement_id: uuid.UUID, principal: CanSource, db: DbDep,
+                      provider: Annotated[AIProvider, Depends(get_provider)]) -> StrategyOut:
+    """Ask the AI to plan the search. Only the requirement's structured fields are sent (ADR-027)."""
+    return _strategy_out(service.ai_strategy(db, provider, principal, requirement_id).record)
+
+
+@router.get("/requirements/{requirement_id}/sourcing/assistant", response_model=StrategyOut | None)
+def latest_strategy(requirement_id: uuid.UUID, principal: CanSource, db: DbDep) -> StrategyOut | None:
+    record = service.latest_strategy(db, principal, requirement_id)
+    return _strategy_out(record) if record else None
 
 
 @router.get("/requirements/{requirement_id}/sourcing/search", response_model=SearchOut)

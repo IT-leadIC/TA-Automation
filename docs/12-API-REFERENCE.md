@@ -11,7 +11,7 @@ Generated from the code by `backend/scripts/api_reference.py`; a unit test fails
 - **Interactive documentation** (`/api/v1/docs`) is available in development only.
 - The machine-readable schema is `frontend/openapi.json` (regenerate with `python -m app.cli export-openapi --out ../frontend/openapi.json`).
 
-181 endpoints.
+183 endpoints.
 
 ## Sign-in and account
 
@@ -175,6 +175,8 @@ Generated from the code by `backend/scripts/api_reference.py`; a unit test fails
 | `POST` | `/imports/{import_id}/process` | `sourcing.run` |  | BatchOut |
 | `GET` | `/imports/{import_id}/rows` | `sourcing.run` |  | list of RowOut |
 | `PATCH` | `/imports/{import_id}/rows/{row_id}` | `sourcing.run` | RowEditIn | RowOut |
+| `POST` | `/requirements/{requirement_id}/sourcing/assistant` | `sourcing.run` |  | StrategyOut |
+| `GET` | `/requirements/{requirement_id}/sourcing/assistant` | `sourcing.run` |  | Response Latest Strategy Api V1 Requirements  Requirement Id  Sourcing Assistant Get |
 | `POST` | `/requirements/{requirement_id}/sourcing/mock-search` | `sourcing.run` | MockSearchIn | MockSearchOut |
 | `GET` | `/requirements/{requirement_id}/sourcing/runs` | `sourcing.run` |  | list of RunOut |
 | `POST` | `/requirements/{requirement_id}/sourcing/runs` | `sourcing.run` | RunIn | RunOut |

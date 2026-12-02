@@ -18,15 +18,27 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.core.clock import BUSINESS_TZ, utcnow
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.modules.ai.models import AIAnalysisResult
 from app.modules.ai.prompts import PROMPTS
-from app.modules.ai.providers import MODELS, AIBadOutput, AIProvider, AIRefused, AIRequest, AIUnavailable
+from app.modules.ai.providers import (
+    MODELS,
+    AIBadOutput,
+    AIProvider,
+    AIRefused,
+    AIRequest,
+    AIUnavailable,
+    MockProvider,
+)
 from app.modules.ai.redact import Redacted
 from app.modules.identity.models import SystemSetting
 
 SETTINGS_KEY = "ai"
-TASKS = ("jd.parse", "resume.parse", "match.explain", "message.draft", "screening.questions")
+TASKS = ("jd.parse", "resume.parse", "match.explain", "message.draft", "screening.questions", "sourcing.strategy")
+# Tasks whose input contains candidate data. With Gemini's free tier they use the built-in rules unless
+# GEMINI_CANDIDATE_DATA is switched on after LeadIC approves Google's data terms (ADR-027).
+CANDIDATE_TASKS = frozenset({"resume.parse", "match.explain", "message.draft"})
 EFFORTS = ("low", "medium", "high")
 
 
@@ -43,6 +55,7 @@ def _default_tasks() -> dict[str, TaskSettings]:
         "match.explain": TaskSettings(effort="medium"),
         "message.draft": TaskSettings(model="claude-sonnet-5-5", effort="low"),
         "screening.questions": TaskSettings(model="claude-sonnet-5-5", effort="low"),
+        "sourcing.strategy": TaskSettings(model="claude-sonnet-5-5", effort="medium"),
     }
 
 
@@ -109,6 +122,8 @@ def run_task(db: DbSession, provider: AIProvider, *, task: str, document: Redact
     ts = settings.task(task)
     if not ts.enabled:
         raise AIDisabled()
+    if provider.name == "gemini" and task in CANDIDATE_TASKS and not get_settings().gemini_candidate_data:
+        provider = MockProvider()  # candidate data never goes to the free tier without approval
     if provider.name != "mock" and spent_this_month(db) >= Decimal(str(settings.monthly_budget_usd)):
         raise AIBudgetExceeded("Ask an administrator to raise the monthly AI budget, or wait until next month.")
     prompt = PROMPTS[task]

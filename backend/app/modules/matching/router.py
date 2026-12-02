@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core import audit
+from app.core.config import get_settings
 from app.core.errors import Unprocessable
 from app.modules.ai import service as ai
 from app.modules.ai.outputs import JdExtraction, ResumeExtraction
@@ -154,6 +155,8 @@ class AISettingsIn(BaseModel):
 
 class AISettingsOut(AISettingsIn):
     live_provider: bool
+    provider: str  # "anthropic", "gemini" or "mock"
+    candidate_data_to_ai: bool  # False with Gemini's free tier unless GEMINI_CANDIDATE_DATA is set (ADR-027)
     models: list[dict[str, Any]]
     spent_this_month_usd: float
 
@@ -215,9 +218,11 @@ def _settings_out(db: DbDep, s: ai.AISettings, provider: AIProvider) -> AISettin
     return AISettingsOut(
         monthly_budget_usd=s.monthly_budget_usd,
         tasks={name: TaskSettingsIO(**s.task(name).model_dump()) for name in ai.TASKS},
-        live_provider=provider.name != "mock",
+        live_provider=provider.name != "mock", provider=provider.name,
+        candidate_data_to_ai=provider.name == "anthropic" or (provider.name == "gemini"
+                                                               and get_settings().gemini_candidate_data),
         models=[{"id": m, "input_per_million_usd": PRICES[m][0], "output_per_million_usd": PRICES[m][1]}
-                for m in MODELS],
+                for m in MODELS if m.startswith("gemini") == (provider.name == "gemini")],
         spent_this_month_usd=float(ai.spent_this_month(db)))
 
 

@@ -114,6 +114,12 @@ class Settings(BaseSettings):
 
     anthropic_api_key: str = ""
     ai_provider: str = "mock"
+    # Google Gemini (ADR-027). The free tier may use submitted content to improve Google's products, so
+    # by default only requirement data goes to Gemini; candidate tasks keep the built-in rules.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-latest"
+    gemini_fallback_model: str = "gemini-flash-lite-latest"  # used when the main model is busy (free tier)
+    gemini_candidate_data: bool = False
 
     @classmethod
     def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):  # type: ignore[no-untyped-def]  # noqa: E501
@@ -126,8 +132,8 @@ class Settings(BaseSettings):
     @field_validator("ai_provider")
     @classmethod
     def _check_provider(cls, value: str) -> str:
-        if value not in {"mock", "anthropic"}:
-            raise ValueError("AI_PROVIDER must be 'mock' or 'anthropic'")
+        if value not in {"mock", "anthropic", "gemini"}:
+            raise ValueError("AI_PROVIDER must be 'mock', 'anthropic' or 'gemini'")
         return value
 
     @model_validator(mode="after")

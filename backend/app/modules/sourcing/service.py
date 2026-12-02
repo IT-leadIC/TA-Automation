@@ -14,6 +14,7 @@ runs, so phone or name+employer look-alikes are *flagged* for human review, neve
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from collections.abc import Sequence
@@ -28,6 +29,11 @@ from app.core import audit
 from app.core.clock import utcnow
 from app.core.config import Environment, get_settings
 from app.core.errors import AppError, Conflict, NotFound, PermissionDenied, Unprocessable
+from app.modules.ai import service as ai
+from app.modules.ai.models import AIAnalysisResult
+from app.modules.ai.outputs import SourcingStrategy
+from app.modules.ai.providers import AIProvider
+from app.modules.ai.redact import Redacted
 from app.modules.dedupe import service as dedupe
 from app.modules.files import service as files
 from app.modules.files.extract import extract_text
@@ -665,3 +671,43 @@ def process_next(db: DbSession, actor: Principal, storage: Storage, batch_id: uu
         _notify_finished(db, batch)
         db.commit()
     return batch
+
+
+# --- AI sourcing assistant (ADR-027) ---------------------------------------------------------
+STRATEGY_TASK = "sourcing.strategy"
+
+
+def strategy_facts(c: boolean.Criteria) -> dict[str, Any]:
+    """Only the requirement's structured fields: no client name, no job-description text, no candidates."""
+    return {
+        "title": c.title, "domain": c.domain, "subdomain": c.subdomain,
+        "experience_years": {"min": c.exp_min, "max": c.exp_max},
+        "mandatory_skills": [{"name": s.name, "aliases": list(s.aliases)} for s in c.mandatory],
+        "preferred_skills": [{"name": s.name, "aliases": list(s.aliases)} for s in c.preferred],
+        "locations": list(c.locations), "notice_max_days": c.notice_max_days,
+    }
+
+
+def ai_strategy(db: DbSession, provider: AIProvider, actor: Principal, requirement_id: uuid.UUID) -> ai.TaskOutcome:
+    _require_import_rights(actor)
+    req = requirements.get_visible(db, actor, requirement_id)
+    crit = criteria_for(db, req)
+    if not crit.mandatory:
+        raise Unprocessable("Add at least one mandatory skill to the requirement first.")
+    built = boolean.build(crit)
+    hints = {"boolean": built.boolean, "broad": built.broad, "filters": built.filters,
+             "title_variants": boolean.title_variants(crit),
+             "mandatory": [s.name for s in crit.mandatory], "preferred": [s.name for s in crit.preferred],
+             "aliases": sorted({a for s in (*crit.mandatory, *crit.preferred) for a in s.aliases})}
+    outcome = ai.run_task(db, provider, task=STRATEGY_TASK, document=Redacted(json.dumps(strategy_facts(crit)), {}),
+                          output_model=SourcingStrategy, entity_type="requirement", entity_id=req.id,
+                          related_id=None, actor_id=actor.user_id, hints=hints)
+    return outcome
+
+
+def latest_strategy(db: DbSession, actor: Principal, requirement_id: uuid.UUID) -> AIAnalysisResult | None:
+    req = requirements.get_visible(db, actor, requirement_id)
+    return db.scalar(select(AIAnalysisResult).where(
+        AIAnalysisResult.task == STRATEGY_TASK, AIAnalysisResult.entity_type == "requirement",
+        AIAnalysisResult.entity_id == req.id, AIAnalysisResult.status == "success")
+        .order_by(AIAnalysisResult.created_at.desc()).limit(1))

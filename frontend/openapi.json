@@ -4022,6 +4022,99 @@
         }
       }
     },
+    "/api/v1/requirements/{requirement_id}/sourcing/assistant": {
+      "post": {
+        "tags": [
+          "sourcing"
+        ],
+        "summary": "Generate Strategy",
+        "description": "Ask the AI to plan the search. Only the requirement's structured fields are sent (ADR-027).",
+        "operationId": "generate_strategy_api_v1_requirements__requirement_id__sourcing_assistant_post",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrategyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sourcing"
+        ],
+        "summary": "Latest Strategy",
+        "operationId": "latest_strategy_api_v1_requirements__requirement_id__sourcing_assistant_get",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/StrategyOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Strategy Api V1 Requirements  Requirement Id  Sourcing Assistant Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/requirements/{requirement_id}/sourcing/search": {
       "get": {
         "tags": [
@@ -8446,6 +8539,14 @@
             "type": "boolean",
             "title": "Live Provider"
           },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "candidate_data_to_ai": {
+            "type": "boolean",
+            "title": "Candidate Data To Ai"
+          },
           "models": {
             "items": {
               "additionalProperties": true,
@@ -8465,6 +8566,8 @@
           "monthly_budget_usd",
           "tasks",
           "live_provider",
+          "provider",
+          "candidate_data_to_ai",
           "models",
           "spent_this_month_usd"
         ],
@@ -16201,6 +16304,38 @@
         ],
         "title": "PipelineStageOut"
       },
+      "PlatformQuery": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "naukri",
+              "linkedin",
+              "weekday"
+            ],
+            "title": "Platform",
+            "description": "Where the recruiter runs this search"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "description": "Boolean search string in that platform's syntax (AND, OR, NOT, quotes, brackets)"
+          },
+          "how_to_use": {
+            "type": "string",
+            "title": "How To Use",
+            "description": "One or two sentences: which search box or filters to use it with"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "query",
+          "how_to_use"
+        ],
+        "title": "PlatformQuery"
+      },
       "PreviewIn": {
         "properties": {
           "candidate_id": {
@@ -18832,6 +18967,27 @@
         ],
         "title": "ScreeningOut"
       },
+      "SearchFilter": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Filter name, e.g. 'Experience', 'Location', 'Notice period'"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Suggested setting for the filter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "SearchFilter"
+      },
       "SearchOut": {
         "properties": {
           "boolean": {
@@ -19407,6 +19563,102 @@
         ],
         "title": "SourcingRow"
       },
+      "SourcingStrategy": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Two or three sentences describing the ideal candidate profile"
+          },
+          "title_variants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Title Variants",
+            "description": "Job titles such candidates use, most common first"
+          },
+          "must_have": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Must Have",
+            "description": "Skills and tools a profile must show"
+          },
+          "nice_to_have": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Nice To Have",
+            "description": "Skills that make a profile stronger"
+          },
+          "related_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related Terms",
+            "description": "Synonyms, abbreviations and adjacent tools worth searching"
+          },
+          "exclude_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclude Terms",
+            "description": "Words that bring in unrelated profiles"
+          },
+          "target_companies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Target Companies",
+            "description": "Kinds of companies or well-known semiconductor and VLSI service companies where such people work"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/SearchFilter"
+            },
+            "type": "array",
+            "title": "Filters",
+            "description": "Platform filters to set"
+          },
+          "queries": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformQuery"
+            },
+            "type": "array",
+            "title": "Queries",
+            "description": "One search string per platform: naukri, linkedin, weekday"
+          },
+          "review_tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Review Tips",
+            "description": "What to check first when scanning the profiles found"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "title_variants",
+          "must_have",
+          "nice_to_have",
+          "related_terms",
+          "exclude_terms",
+          "target_companies",
+          "filters",
+          "queries",
+          "review_tips"
+        ],
+        "title": "SourcingStrategy"
+      },
       "StageHistoryOut": {
         "properties": {
           "from_stage": {
@@ -19507,6 +19759,34 @@
           "status"
         ],
         "title": "StatusChangeIn"
+      },
+      "StrategyOut": {
+        "properties": {
+          "strategy": {
+            "$ref": "#/components/schemas/SourcingStrategy"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "provider",
+          "model",
+          "created_at"
+        ],
+        "title": "StrategyOut"
       },
       "SubdomainOut": {
         "properties": {

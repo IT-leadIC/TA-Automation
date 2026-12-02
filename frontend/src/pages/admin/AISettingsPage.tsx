@@ -21,6 +21,8 @@ const TASKS: Record<string, { label: string; hint: string }> = {
   "resume.parse": { label: "Read resumes", hint: "Suggests profile details. Contact details are removed first." },
   "match.explain": { label: "Explain matches", hint: "Writes a short explanation of a score. It never changes the score." },
   "message.draft": { label: "Draft messages", hint: "Suggests wording with placeholders; no candidate details are sent." },
+  "screening.questions": { label: "Screening questions", hint: "Suggests questions from the requirement only." },
+  "sourcing.strategy": { label: "Plan sourcing searches", hint: "Titles, search strings and filters from the requirement only." },
 };
 const EFFORT = [
   { value: "low", label: "Low (fastest, cheapest)" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" },
@@ -37,11 +39,18 @@ function ProviderCard({ settings, usage }: { settings: Settings; usage?: Usage }
           {settings.live_provider ? <IconPlugConnected size={28} color="var(--mantine-color-teal-6)" />
             : <IconPlugConnectedX size={28} color="var(--mantine-color-gray-6)" />}
           <div>
-            <Text fw={500}>{settings.live_provider ? "Anthropic Claude is connected" : "Built-in rules only"}</Text>
+            <Text fw={500}>
+              {settings.provider === "gemini" ? "Google Gemini is connected (free tier)"
+                : settings.live_provider ? "Anthropic Claude is connected" : "Built-in rules only"}
+            </Text>
             <Text size="sm" c="dimmed">
-              {settings.live_provider
-                ? "Redacted text is sent to the AI service. Every call is recorded with its cost."
-                : "No AI key is configured on the server, so suggestions use simple built-in rules and cost nothing."}
+              {settings.provider === "gemini"
+                ? settings.candidate_data_to_ai
+                  ? "Redacted text, including candidates' resumes, is sent to Gemini. Every call is recorded."
+                  : "Only requirement details go to Gemini (sourcing plans, job descriptions, screening questions). Tasks that involve candidates use the built-in rules, because Google's free tier may use submitted content to improve its products."
+                : settings.live_provider
+                  ? "Redacted text is sent to the AI service. Every call is recorded with its cost."
+                  : "No AI key is configured on the server, so suggestions use simple built-in rules and cost nothing."}
             </Text>
           </div>
         </Group>

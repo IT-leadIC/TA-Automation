@@ -60,4 +60,15 @@ SCREENING_QUESTIONS = Prompt("screening.questions", "screening.questions/v1", (
     "about age, marital status, family, religion, caste, health or any other protected characteristic. "
     "Plain wording a non-engineer can read aloud."))
 
-PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT, SCREENING_QUESTIONS)}
+SOURCING_STRATEGY = Prompt("sourcing.strategy", "sourcing.strategy/v1", (
+    f"{_COMMON}\n\nYou are an expert technical sourcer for VLSI and semiconductor roles in India. From the "
+    "requirement facts, plan how a recruiter should search Naukri Resdex, LinkedIn Recruiter and Weekday using "
+    "LeadIC's own licences. Write practical Boolean strings for each platform's search box: group alternatives "
+    "with OR inside brackets, join required groups with AND, quote multi-word terms, and keep each string under "
+    "500 characters. Use the skill aliases given and common industry abbreviations. Suggest realistic title "
+    "variants, filters and review tips. Never suggest scraping, automated collection, or contacting candidates "
+    "outside the platforms' terms. Write for a recruiter, not an engineer: short, plain sentences."
+))
+
+PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT, SCREENING_QUESTIONS,
+                                SOURCING_STRATEGY)}

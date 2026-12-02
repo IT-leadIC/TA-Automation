@@ -26,10 +26,13 @@ from app.modules.ai.outputs import (
     JdExtraction,
     MatchExplanation,
     MessageDraft,
+    PlatformQuery,
     ResumeExtraction,
     ScreeningQuestions,
+    SearchFilter,
     SkillMention,
     SkillYears,
+    SourcingStrategy,
     strict_json_schema,
 )
 
@@ -41,6 +44,10 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
+    # Gemini free tier: no charge. If LeadIC moves to Google's paid tier, enter its prices here.
+    "gemini-flash-latest": (0.0, 0.0),
+    "gemini-flash-lite-latest": (0.0, 0.0),
+    "gemini-pro-latest": (0.0, 0.0),
 }
 MODELS = tuple(PRICES)
 # Server-side refusal fallbacks exist for these models (not for Haiku).
@@ -153,6 +160,101 @@ def parse_response(response: Any, req: AIRequest, latency_ms: int) -> AIResult:
                     latency_ms)
 
 
+# --- Google Gemini (ADR-027) ----------------------------------------------------------------------
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
+    """Gemini's response schema is most reliable without $ref: inline the definitions."""
+    defs = schema.pop("$defs", {})
+
+    def walk(node: Any) -> Any:
+        if isinstance(node, list):
+            return [walk(n) for n in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return walk(dict(defs[node["$ref"].rsplit("/", 1)[-1]]))
+        return {k: walk(v) for k, v in node.items()}
+
+    result: dict[str, Any] = walk(schema)
+    return result
+
+
+class GeminiProvider:
+    """Google's Gemini API (REST, documented at ai.google.dev): JSON output constrained by the task's schema,
+    validated again on receipt. Usage on the free tier costs nothing; cost is recorded as 0."""
+
+    name = "gemini"
+
+    def __init__(self, api_key: str, default_model: str, client: Any | None = None,
+                 fallback_model: str | None = None) -> None:
+        import httpx
+
+        self._httpx = httpx
+        self._key, self._default, self._fallback = api_key, default_model, fallback_model
+        self._client = client or httpx.Client(timeout=45.0)
+
+    def run(self, req: AIRequest) -> AIResult:
+        model = req.model if req.model.startswith(("gemini", "gemma")) else self._default
+        body = {
+            "systemInstruction": {"parts": [{"text": req.system}]},
+            "contents": [{"role": "user", "parts": [{"text": f"<document>\n{req.document}\n</document>"}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
+                                 "responseJsonSchema": _inline_refs(strict_json_schema(req.output_model))},
+        }
+        started = time.monotonic()
+        r = self._post(model, body)
+        # The free tier's larger models are often overloaded: answer from the lighter model instead.
+        if (r is None or r.status_code in (429, 500, 503, 504)) and self._fallback and self._fallback != model:
+            log.warning("Gemini model %s busy; using %s", model, self._fallback)
+            model = self._fallback
+            r = self._post(model, body)
+        if r is None:
+            raise AIUnavailable("The AI service could not be reached. Try again later.")
+        if r.status_code in (401, 403):
+            log.error("Gemini rejected the API key or its permissions")
+            raise AIUnavailable("The AI service rejected LeadIC's API key. Ask an administrator.")
+        if r.status_code == 429:
+            raise AIUnavailable("The free AI quota is used up for now. Try again in a minute, or tomorrow.")
+        if r.status_code in (500, 503, 504):
+            raise AIUnavailable("The AI service is busy right now. Try again in a few minutes.")
+        if r.status_code >= 400:
+            log.error("Gemini request failed with HTTP %s", r.status_code)
+            raise AIUnavailable("The AI service could not process this request.")
+        return parse_gemini(r.json(), req, model, int((time.monotonic() - started) * 1000))
+
+    def _post(self, model: str, body: dict[str, Any]) -> Any:
+        """The HTTP response, or None when the service could not be reached in time."""
+        try:
+            return self._client.post(GEMINI_URL.format(model=model), json=body,
+                                     headers={"x-goog-api-key": self._key, "Content-Type": "application/json"})
+        except self._httpx.HTTPError:
+            return None
+
+
+def parse_gemini(data: dict[str, Any], req: AIRequest, model: str, latency_ms: int) -> AIResult:
+    if (data.get("promptFeedback") or {}).get("blockReason"):
+        raise AIRefused()
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise AIBadOutput()
+    first = candidates[0]
+    reason = first.get("finishReason")
+    if reason in ("SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"):
+        raise AIRefused()
+    if reason == "MAX_TOKENS":
+        raise AIBadOutput("The AI answer was cut off. Try a shorter document.")
+    text = "".join(p.get("text", "") for p in (first.get("content") or {}).get("parts", []) if not p.get("thought"))
+    try:
+        output = req.output_model.model_validate_json(text)
+    except ValidationError as exc:
+        raise AIBadOutput() from exc
+    usage = data.get("usageMetadata") or {}
+    return AIResult(output, "gemini", data.get("modelVersion") or model, int(usage.get("promptTokenCount") or 0),
+                    int(usage.get("candidatesTokenCount") or 0), 0.0, latency_ms)
+
+
 # --- mock -----------------------------------------------------------------------------------------
 # The en dashes below are deliberate: JDs often write ranges with one ("4 to 8 years" style).
 _RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\+|to|-|–)\s*(\d+(?:\.\d+)?)?\s*(?:years|yrs|yr)", re.I)  # noqa: RUF001
@@ -242,6 +344,20 @@ class MockProvider:
                 f"Are you comfortable working from {', '.join(facts.get('locations') or ['the job location'])}"
                 f" ({facts.get('work_mode') or 'as required'})?",
             ])
+        elif req.output_model is SourcingStrategy:
+            out = SourcingStrategy(
+                summary=h.get("summary", "Profiles matching the requirement's title and mandatory skills."),
+                title_variants=list(h.get("title_variants", [])), must_have=list(h.get("mandatory", [])),
+                nice_to_have=list(h.get("preferred", [])), related_terms=list(h.get("aliases", [])),
+                exclude_terms=[], target_companies=[],
+                filters=[SearchFilter(name=k, value=v) for k, v in h.get("filters", {}).items()],
+                queries=[PlatformQuery(platform=p, query=h.get("boolean", ""),
+                                       how_to_use=tip) for p, tip in (
+                    ("naukri", "Paste into Resdex 'Any keywords' with Boolean on; set experience and location."),
+                    ("linkedin", "Paste into LinkedIn Recruiter 'Keywords'; add titles under 'Job titles'."),
+                    ("weekday", "Share with Weekday or paste into its search; import the results they send."))],
+                review_tips=["Check the mandatory skills appear in recent projects, not only in a skills list.",
+                             "Check notice period and location early."])
         else:  # pragma: no cover - every task has a branch above
             raise AIBadOutput()
         return AIResult(out, "mock", "mock", 0, 0, 0.0, 0)
@@ -270,4 +386,6 @@ def get_provider() -> AIProvider:
     s = get_settings()
     if s.ai_provider == "anthropic" and s.anthropic_api_key:
         return ClaudeProvider(s.anthropic_api_key)
+    if s.ai_provider == "gemini" and s.gemini_api_key:
+        return GeminiProvider(s.gemini_api_key, s.gemini_model, fallback_model=s.gemini_fallback_model)
     return MockProvider()

@@ -86,6 +86,14 @@ Steps:
 3. **AI and matching**: set the monthly budget, choose which tasks may use AI and their models. The page then shows *Anthropic Claude is connected*.
 4. Only redacted text is sent (ADR-016). Every call is recorded with its cost; when the budget is reached AI stops until next month or until the budget is raised.
 
+### Google Gemini (built; chosen by LeadIC, ADR-027)
+
+1. Create a key in Google AI Studio under LeadIC's Google account. Do not paste it into chat or email: put it straight into the server's `.env`.
+2. `.env`: `AI_PROVIDER=gemini`, `GEMINI_API_KEY=…`; optional `GEMINI_MODEL` (default `gemini-flash-latest`) and `GEMINI_FALLBACK_MODEL` (default `gemini-flash-lite-latest`, used when the main model is busy, which is common on the free tier). Restart.
+3. **AI and matching** then shows *Google Gemini is connected (free tier)*.
+4. On the free tier Google may use what is sent to improve its products. LeadIC Recruit therefore sends Gemini only requirement details; resume reading, match explanations and message drafts keep the built-in rules. To change that, LeadIC must first accept Google's paid-tier or data terms, then set `GEMINI_CANDIDATE_DATA=true`.
+5. Free-tier limits: if the quota runs out, users see "The free AI quota is used up for now" and can try again later.
+
 ### Naukri, LinkedIn, Weekday (built: file import; live access needs the provider)
 
 Day to day: recruiters run the Boolean searches from **External sourcing** on the requirement in the provider's own site, export the results (spreadsheet or resumes) under LeadIC's subscription, and import them under **Imports**. Common Naukri and Weekday column names are recognised automatically; the mapping can be adjusted.

@@ -131,6 +131,10 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report
           retention-days: 7
+      # The API was started with "uv run"; stop it so setup-uv's cache clean-up at the end of the job can finish.
+      - name: Stop the API
+        if: always()
+        run: pkill -f "uvicorn app.asgi:app" || true
 
   # Timings of the busiest screens with synthetic candidates (backend/scripts/perf_check.py).
   performance:

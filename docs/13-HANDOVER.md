@@ -1,24 +1,24 @@
 # 13 · Handover
 
-For: LeadIC management, the IT administrator, and any developer who maintains LeadIC Recruit after delivery. Status on 2026-12-01: all 15 phases built, tested in CI, and merged; **not yet installed** on LeadIC's server.
+For: LeadIC management, the IT administrator, and any developer who maintains LeadIC Recruit after delivery. Status on 2026-12-03: all 15 phases built, tested in CI, and merged; **not yet installed** on LeadIC's server.
 
 ## 1. Deliverables (specification §25)
 
 | # | Deliverable | Where |
 |---|---|---|
 | 1 | Application source code | this repository (`backend/`, `frontend/`, `deploy/`) |
-| 2 | System architecture documentation | docs/01, decisions in docs/06 (24 ADRs) |
+| 2 | System architecture documentation | docs/01, decisions in docs/06 (27 ADRs) |
 | 3 | Database schema and ER diagram | docs/02; 11 Alembic migrations in `backend/alembic/versions` |
 | 4 | API documentation | docs/12 (181 endpoints, generated from the code and checked by a test); `frontend/openapi.json` |
 | 5 | Frontend and backend implementation | React + TypeScript SPA; FastAPI + PostgreSQL + Redis/Celery |
-| 6 | AI integration modules | `backend/app/modules/ai` (Claude provider with redaction, budget and audit; a built-in mock), matching in `modules/matching` |
+| 6 | AI integration modules | `backend/app/modules/ai` (Google Gemini, LeadIC's choice, ADR-027, and Claude providers with redaction, budget and audit; built-in rules when no AI is used); AI sourcing assistant in `modules/sourcing`, matching in `modules/matching` |
 | 7 | Candidate sourcing connectors | `modules/sourcing`: Boolean search builder, spreadsheet and resume imports, mock connectors; live APIs await providers (docs/03) |
 | 8 | Centralised candidate database | `modules/talent` |
 | 9 | Duplicate management | `modules/dedupe`: detection, review, merge and reverse |
 | 10 | Candidate rediscovery engine | matching against the existing database on every requirement (`modules/matching`) |
 | 11 | Recruitment workflow automation | pipeline, approvals, interviews, offers (`modules/hiring`), notifications and reminders (`modules/notifications`) |
 | 12 | Dashboards and reports | `modules/reports`; three dashboards, nine reports, Excel/CSV |
-| 13 | Automated test suite | 133 unit test functions, 65 PostgreSQL integration tests, 52 frontend tests, browser journey with accessibility checks, performance check, production-stack test (docs/07) |
+| 13 | Automated test suite | 266 unit tests, 68 PostgreSQL integration tests, 54 frontend tests (2026-12-03), browser journey with accessibility checks, performance check, production-stack test (docs/07) |
 | 14 | Docker configuration | `deploy/docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/Caddyfile` |
 | 15 | Internal server deployment guide | docs/08 |
 | 16 | Environment configuration template | `.env.example`, `deploy/generate-env.sh` |
@@ -46,7 +46,7 @@ Nothing in the specification was silently dropped. These parts depend on outside
 | # | Needed | Blocks |
 |---|---|---|
 | Q12 | The Linux server with Docker, when LeadIC sets it up after the portal (ADR-025) | Installation |
-| Q4 | Only if AI is wanted: a LeadIC owner accepts Anthropic's terms and generates the API key (LeadIC will provide it) | Using Claude instead of built-in rules |
+| ADR-027 | The Gemini API key for the server; approval of Google's terms before candidate data (resumes, match explanations, message drafts) goes to Gemini | Live AI on the server; candidate tasks use the built-in rules until then |
 | — | Providers' answers on API access and data reuse (docs/03 §4) | Live sourcing connectors |
 
 Decided on 2026-12-01: no retention period with a 1-month reply window (ADR-026); sealed secrets held by IT and the Super admin. Everything else in docs/09 can be done during installation.

@@ -64,7 +64,8 @@ function PeopleTable({ batch, rows }: { batch: Batch; rows: Row[] }) {
           <Table.Th>Email</Table.Th><Table.Th>Mobile</Table.Th><Table.Th w={90}>Import</Table.Th></Table.Tr></Table.Thead>
         <Table.Tbody>
           {rows.map((r) => {
-            const d = (r.data ?? {}) as Record<string, string | boolean | undefined>;
+            const d = (r.data ?? {}) as Record<string, string | boolean | string[] | undefined>;
+            const skills = batch.kind === "resumes" && Array.isArray(d.skills) ? d.skills : [];
             const rejected = r.outcome === "rejected";
             return (
               <Table.Tr key={r.id} opacity={r.outcome ? 0.6 : 1}>
@@ -72,6 +73,9 @@ function PeopleTable({ batch, rows }: { batch: Batch; rows: Row[] }) {
                   <Text size="sm" lineClamp={1} maw={220}>{String(d.file_name ?? d.external_id ?? r.row_number)}</Text>
                   {rejected && <Text size="xs" c="red">{r.message}</Text>}
                   {d.text_found === false && <Text size="xs" c="orange">No text found (scanned image?)</Text>}
+                  {skills.length > 0 && (
+                    <Text size="xs" c="dimmed" lineClamp={2} maw={220}>Skills found: {skills.join(", ")}</Text>
+                  )}
                 </Table.Td>
                 <Table.Td>
                   {rejected ? "—" : (

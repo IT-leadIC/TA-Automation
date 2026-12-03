@@ -73,7 +73,8 @@ sudo nano .env                        # set the values below
 | `LAN_BIND_IP` | the server's LAN address, so the site listens only there |
 | `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | the GoDaddy system mailbox (use an app password if GoDaddy offers one) |
 | `IMAP_HOST` | `imap.secureserver.net` if replies to the company mailbox should be collected |
-| `AI_PROVIDER`, `ANTHROPIC_API_KEY` | keep `mock` until a LeadIC owner has accepted Anthropic's data-processing terms (Q4) |
+| `AI_PROVIDER`, `GEMINI_API_KEY` | LeadIC chose Google Gemini (ADR-027): `AI_PROVIDER=gemini` with the key LeadIC generates. Leave `GEMINI_CANDIDATE_DATA` unset (false) until LeadIC approves Google's terms for candidate data; until then resume reading, match explanations and message drafts use the built-in rules. Use `mock` if no key is available |
+| `ANTHROPIC_API_KEY` | only if LeadIC later switches to `AI_PROVIDER=anthropic`, after a LeadIC owner accepts Anthropic's data-processing terms (Q4) |
 
 **Sealed secrets.** Print `.env`, the restic password (§7) and the disk encryption passphrase; seal them in two envelopes, one held by **IT** and one by the **Super admin**. If `ENCRYPTION_KEYS` is lost, encrypted mailbox passwords and two-step verification secrets cannot be read even from a good backup.
 

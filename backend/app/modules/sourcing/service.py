@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -272,6 +273,7 @@ def start_resumes(db: DbSession, actor: Principal, storage: Storage, scanner: Sc
                         created_by=actor.user_id)
     db.add(batch)
     db.flush()
+    skills = SkillIndex(db)
     for i, item in enumerate(items, start=1):
         row = ImportRow(batch_id=batch.id, row_number=i, data={"file_name": item.name})
         try:
@@ -290,6 +292,7 @@ def start_resumes(db: DbSession, actor: Principal, storage: Storage, scanner: Sc
                     "email": found.emails[0] if found.emails else "",
                     "phone": found.phones[0] if found.phones else "",
                     "linkedin_url": found.linkedin_urls[0] if found.linkedin_urls else "",
+                    "skills": skills.names_in_text(text),
                     "text_found": bool(text.strip())}
         db.add(row)
     audit.record(db, "import.started", actor_id=actor.user_id, entity_type="import", entity_id=batch.id,
@@ -440,6 +443,33 @@ class SkillIndex:
             if s is not None:
                 out.setdefault(s.id, {"skill_id": s.id, "years": None, "evidence": "resume"})
         return list(out.values())
+
+    def names_in_text(self, text: str) -> list[str]:
+        """Known skills mentioned in resume text, by their catalogue names. Built-in rules only: no AI.
+
+        Free text is noisier than a skills column, so: abbreviations of two letters ("pt", "dc") are ignored;
+        three-letter ones ("STA", "CDC") count only in capitals; all-capital names ("UVM", "SKILL") only in
+        capitals; a few everyday words ("formal", "scan") are not taken as skills."""
+        found: dict[uuid.UUID, str] = {}
+        for key, s in self.by_key.items():
+            if s.id in found:
+                continue
+            if key == norm_key(s.name):
+                if len(s.name) < 2:
+                    continue
+                pattern, flags = s.name, (0 if s.name.isupper() else re.IGNORECASE)
+            else:
+                if len(key) < 3 or key in _EVERYDAY_WORDS:
+                    continue
+                pattern, flags = (key.upper(), 0) if len(key) == 3 and key.isalpha() else (key, re.IGNORECASE)
+            regex = re.escape(pattern).replace(r"\ ", r"\s+")
+            if re.search(rf"(?<![\w+]){regex}(?![\w+])", text, flags):
+                found[s.id] = s.name
+        return sorted(found.values())
+
+
+# Skill aliases that are also ordinary words in a resume.
+_EVERYDAY_WORDS = frozenset({"formal", "scan", "shell", "assertions", "coverage"})
 
 
 def _contacts(inc: Incoming, email: str, phone: str, linkedin: str) -> None:

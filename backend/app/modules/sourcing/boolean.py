@@ -82,7 +82,8 @@ def title_variants(c: Criteria) -> list[str]:
 
 
 def _skill_group(s: SkillTerm) -> str:
-    return any_of([s.name, *[a for a in s.aliases if len(a) > 1][:MAX_ALIASES]])
+    # Aliases of one or two letters ("pt", "dc") match unrelated words on the job sites, so they are left out.
+    return any_of([s.name, *[a for a in s.aliases if len(a) > 2][:MAX_ALIASES]])
 
 
 def _years(c: Criteria) -> str:

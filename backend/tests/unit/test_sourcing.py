@@ -23,7 +23,7 @@ STA = Criteria(
 # --- Boolean strings ------------------------------------------------------------------------
 def test_strict_string_requires_title_and_every_mandatory_skill() -> None:
     s = boolean.build(STA)
-    assert s.boolean == ('("Senior STA Engineer" OR "STA Engineer") AND (PrimeTime OR pt OR "primetime si") '
+    assert s.boolean == ('("Senior STA Engineer" OR "STA Engineer") AND (PrimeTime OR "primetime si") '
                          "AND Tcl")
     # Broad: title or domain, and only the first two mandatory skills.
     assert s.broad.startswith('("Senior STA Engineer" OR "STA Engineer" OR STA OR "Physical Design")')

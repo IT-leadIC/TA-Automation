@@ -178,6 +178,8 @@ def test_resume_bundle_review_names_then_import(client: TestClient, people, db: 
     assert by_file["Meera_Nair_Resume.txt"]["data"]["email"] == "meera@example.com"
     assert by_file["Arun Kumar.txt"]["data"]["full_name"] == "Arun Kumar"
     assert by_file["unnamed.txt"]["data"]["full_name"] == ""
+    # Known skills are spotted in the resume text by built-in rules, so the match score can use them.
+    assert by_file["Meera_Nair_Resume.txt"]["data"]["skills"] == ["PrimeTime", "Static timing analysis"]
 
     # The recruiter names the unnamed resume, then imports.
     fix = client.patch(f"/api/v1/imports/{b['id']}/rows/{by_file['unnamed.txt']['id']}", json={"full_name": "Divya S"})
@@ -188,9 +190,23 @@ def test_resume_bundle_review_names_then_import(client: TestClient, people, db: 
     divya = db.scalars(select(Candidate).where(Candidate.full_name == "Divya S")).one()
     resumes = client.get(f"/api/v1/candidates/{divya.id}/resumes").json()
     assert len(resumes) == 1 and resumes[0]["is_current"] is True
+    meera = db.scalars(select(Candidate).where(Candidate.full_name == "Meera Nair")).one()
+    assert {s.skill.name for s in meera.skills} == {"PrimeTime", "Static timing analysis"}
     # Resume text is searchable straight away.
     found = client.get("/api/v1/candidates?q=timing").json()
     assert any(c["id"] == str(divya.id) for c in found["items"])
+
+
+def test_skills_in_resume_text_ignore_noise(db: DbSession) -> None:
+    from app.modules.sourcing.service import SkillIndex
+
+    idx = SkillIndex(db)
+    assert idx.names_in_text(
+        "Timing closure with PrimeTime SI and Tcl/Tk scripts; UVM testbenches in SystemVerilog; C++ models; CDC checks"
+    ) == ["C++", "Clock domain crossing (CDC)", "PrimeTime", "Static timing analysis", "SystemVerilog", "Tcl", "UVM"]
+    # Two-letter abbreviations, lower-case short forms and everyday words are not taken as skills.
+    assert idx.names_in_text("pt dc sv fc; skills in uvm and sta; formal scan of the shell; C grade; a cdc note") == []
+    assert idx.names_in_text("Ran SKILL scripts in Virtuoso") == sorted(["SKILL", *idx.names_in_text("Virtuoso")])
 
 
 def test_connector_modes_are_admin_only_and_live_is_refused(client: TestClient, people,  # type: ignore[no-untyped-def]

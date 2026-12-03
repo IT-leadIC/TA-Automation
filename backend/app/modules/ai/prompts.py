@@ -60,14 +60,23 @@ SCREENING_QUESTIONS = Prompt("screening.questions", "screening.questions/v1", (
     "about age, marital status, family, religion, caste, health or any other protected characteristic. "
     "Plain wording a non-engineer can read aloud."))
 
-SOURCING_STRATEGY = Prompt("sourcing.strategy", "sourcing.strategy/v1", (
+SOURCING_STRATEGY = Prompt("sourcing.strategy", "sourcing.strategy/v2", (
     f"{_COMMON}\n\nYou are an expert technical sourcer for VLSI and semiconductor roles in India. From the "
     "requirement facts, plan how a recruiter should search Naukri Resdex, LinkedIn Recruiter and Weekday using "
-    "LeadIC's own licences. Write practical Boolean strings for each platform's search box: group alternatives "
+    "LeadIC's own licences. Write practical Boolean strings for each platform's keyword box: group alternatives "
     "with OR inside brackets, join required groups with AND, quote multi-word terms, and keep each string under "
-    "500 characters. Use the skill aliases given and common industry abbreviations. Suggest realistic title "
-    "variants, filters and review tips. Never suggest scraping, automated collection, or contacting candidates "
-    "outside the platforms' terms. Write for a recruiter, not an engineer: short, plain sentences."
+    "500 characters.\n"
+    "Keep the searches wide enough to find people:\n"
+    "- Build the keyword string from the mandatory skills: one bracketed OR group per mandatory skill, joined "
+    "with AND. Do not AND job titles into the keyword string, because engineers use many different titles; "
+    "put the title variants in how_to_use, for the platform's designation or title field, or leave them out.\n"
+    "- Never use a search word of one or two letters (such as PT, DC, SV or FC): they match unrelated text. "
+    "Use the full tool or skill name and longer aliases instead.\n"
+    "- Put good-to-have skills and title variants in the advice, not as required terms.\n"
+    "- Put experience and location in filters and how_to_use, not in the keyword string.\n"
+    "Suggest realistic title variants, filters and review tips. Never suggest scraping, automated collection, "
+    "or contacting candidates outside the platforms' terms. Write for a recruiter, not an engineer: short, plain "
+    "sentences."
 ))
 
 PROMPTS = {p.task: p for p in (JD_PARSE, RESUME_PARSE, MATCH_EXPLAIN, MESSAGE_DRAFT, SCREENING_QUESTIONS,

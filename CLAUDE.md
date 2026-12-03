@@ -2,7 +2,7 @@
 
 Read `docs/05-ROADMAP.md` (progress checklist), `docs/06-DECISIONS.md` (ADRs, open questions) and `docs/13-HANDOVER.md` (what is built, what is not, open decisions) at the start of every session. Update them when a phase, decision or answer changes.
 
-Status 2026-12-01: all 15 phases delivered; next step is installation on LeadIC's server (docs/08, docs/09).
+Status 2026-12-03: all 15 phases delivered, plus post-handover improvements (docs/05, last section); next step is installation on LeadIC's server (docs/08, docs/09).
 
 ## Project rules
 - Work phase by phase. Do not start a phase until the previous phase's checklist is ticked and its tests pass.
@@ -13,7 +13,7 @@ Status 2026-12-01: all 15 phases delivered; next step is installation on LeadIC'
 - Redact PII before any external AI call; never send or use protected characteristics.
 - Do not invent external API endpoints or capabilities. Connectors start in mock/assisted/file-import mode; live code only from official docs after approval. No LinkedIn scraping.
 - Secrets only via environment/secret files; nothing hard-coded. Every schema change is a new Alembic migration.
-- Default Claude model `claude-opus-5-5` via the official `anthropic` SDK with structured outputs; per-task model is admin-configurable.
+- AI providers: Google Gemini is LeadIC's choice (ADR-027: only requirement data on the free tier unless `GEMINI_CANDIDATE_DATA=true`); Claude stays available with default model `claude-opus-5-5` via the official `anthropic` SDK with structured outputs; per-task model is admin-configurable.
 
 ## Working notes (dev PC)
 - No `uv` on PATH: use `py -m uv sync` in `backend/`; run tools from `backend/.venv/Scripts/`. Do not call bare `python` (it opens the Windows Store stub and hangs).
